@@ -1,16 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import request from 'supertest';
 import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { COOKIE_NAME } from '../lib/jwt.js';
 import { ADMIN_EMAIL } from '../lib/admin.js';
 
-vi.mock('../lib/google-id-token.js', () => ({ verifyGoogleIdToken: vi.fn() }));
-import { verifyGoogleIdToken } from '../lib/google-id-token.js';
+import * as googleIdToken from '../lib/google-id-token.js';
 
-const verifyMock = vi.mocked(verifyGoogleIdToken);
+// spyOn (not vi.mock): the suite runs with isolate:false, so a module another
+// test file already loaded would not pick up a hoisted vi.mock.
+let verifyMock: MockInstance<typeof googleIdToken.verifyGoogleIdToken>;
 
 beforeEach(() => {
-  verifyMock.mockReset();
+  verifyMock = vi.spyOn(googleIdToken, 'verifyGoogleIdToken');
+});
+
+afterEach(() => {
+  verifyMock.mockRestore();
 });
 
 describe('POST /api/auth/google', () => {

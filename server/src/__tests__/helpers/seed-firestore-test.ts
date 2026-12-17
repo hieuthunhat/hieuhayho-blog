@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { postsCol } from '../../lib/firestore.js';
-import type { PostDoc, PostStatus } from '../../types.js';
+import { postsCol, projectsCol } from '../../lib/firestore.js';
+import type { PostDoc, PostStatus, ProjectDoc } from '../../types.js';
 
 type Override = Partial<PostDoc> & { slug: string };
 
@@ -21,5 +21,34 @@ export async function seedPost(o: Override): Promise<PostDoc> {
     coverImageUrl: o.coverImageUrl ?? null,
   };
   await postsCol().doc(o.slug).set(doc);
+  return doc;
+}
+type ProjectOverride = Partial<ProjectDoc> & { slug: string };
+
+export async function seedProject(o: ProjectOverride): Promise<ProjectDoc> {
+  const now = Timestamp.now();
+  const doc: ProjectDoc = {
+    kind: 'work',
+    name: 'Project ' + o.slug,
+    summary: 'Summary ' + o.slug,
+    highlights: [],
+    role: null,
+    company: null,
+    startDate: '2026-01',
+    endDate: null,
+    tags: [],
+    links: {},
+    githubRepo: null,
+    order: 0,
+    visible: true,
+    bg: '#E6F1FB',
+    accent: '#185FA5',
+    shape: 'square',
+    image: null,
+    createdAt: now,
+    updatedAt: now,
+    ...o,
+  };
+  await projectsCol().doc(o.slug).set(doc);
   return doc;
 }
