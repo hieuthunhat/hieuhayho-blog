@@ -1,8 +1,7 @@
-import { FormEvent, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/lib/auth-provider';
+import { getGoogleClientId, loadGoogleIdentity } from '@/lib/google-identity';
 
 export type LoginFormProps = {
   onSuccess: () => void;
@@ -10,51 +9,71 @@ export type LoginFormProps = {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const clientId = getGoogleClientId();
+  const buttonRef = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    try {
-      await login(email, password);
-      onSuccess();
-    } catch (err) {
-      setError((err as { message?: string }).message ?? 'Login failed');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  // Google keeps the callback from initialize(); route it through a ref so it
+  // always sees the latest props without re-initialising the button.
+  const handlers = useRef({ login, onSuccess });
+  handlers.current = { login, onSuccess };
+
+  useEffect(() => {
+    if (!clientId) return;
+    let cancelled = false;
+    loadGoogleIdentity()
+      .then((gis) => {
+        if (cancelled || !buttonRef.current) return;
+        gis.initialize({
+          client_id: clientId,
+          cancel_on_tap_outside: true,
+          callback: async ({ credential }) => {
+            setSubmitting(true);
+            setError(null);
+            try {
+              await handlers.current.login(credential);
+              handlers.current.onSuccess();
+            } catch (err) {
+              setError((err as { message?: string }).message ?? 'Login failed');
+            } finally {
+              setSubmitting(false);
+            }
+          },
+        });
+        gis.renderButton(buttonRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'pill',
+          logo_alignment: 'left',
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setError('Could not load Google Sign-In. Check your connection and reload.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [clientId]);
 
   return (
-    <Card className="mx-auto mt-12 max-w-md">
+    <Card className="mx-auto max-w-md">
       <CardContent className="p-8">
         <h1 className="text-2xl font-medium text-blue-950">admin</h1>
-        <p className="mt-1 text-sm text-muted-foreground">sign in to author posts</p>
-        <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-sm font-medium text-blue-950">
-              email
-            </label>
-            <Input id="email" type="email" autoComplete="email" value={email}
-              onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="password" className="text-sm font-medium text-blue-950">
-              password
-            </label>
-            <Input id="password" type="password" autoComplete="current-password"
-              value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <Button type="submit" disabled={submitting}
-            className="bg-blue-700 hover:bg-blue-800">
-            {submitting ? 'signing in…' : 'sign in'}
-          </Button>
-        </form>
+        <p className="mt-1 text-sm text-muted-foreground">sign in with Google to author posts</p>
+        <div className="mt-6 flex flex-col items-start gap-4">
+          {clientId ? (
+            <div ref={buttonRef} aria-busy={submitting} />
+          ) : (
+            <p className="text-sm text-destructive">
+              Google Sign-In is not configured: set VITE_GOOGLE_CLIENT_ID and rebuild.
+            </p>
+          )}
+          {submitting && <p className="text-sm text-muted-foreground">signing in…</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </div>
       </CardContent>
     </Card>
   );

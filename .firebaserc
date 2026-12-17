@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "hieublog-local"
+    "default": "hieublog-local",
+    "prod": "hieublog-6d1a4"
   }
 }

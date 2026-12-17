@@ -7,7 +7,7 @@ vi.mock('@/lib/api', () => {
     api: {
       auth: {
         me: vi.fn(),
-        login: vi.fn(),
+        google: vi.fn(),
         logout: vi.fn(),
       },
     },
@@ -22,7 +22,7 @@ function Probe() {
     <div>
       <span data-testid="loading">{loading ? 'yes' : 'no'}</span>
       <span data-testid="admin">{isAdmin ? 'yes' : 'no'}</span>
-      <button onClick={() => login('a', 'b')}>do-login</button>
+      <button onClick={() => login('google-cred')}>do-login</button>
       <button onClick={() => logout()}>do-logout</button>
     </div>
   );
@@ -57,7 +57,7 @@ describe('<AuthProvider />', () => {
 
   it('flips to admin after login()', async () => {
     (api.auth.me as ReturnType<typeof vi.fn>).mockResolvedValue({ admin: false });
-    (api.auth.login as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: true });
+    (api.auth.google as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: true });
     render(
       <AuthProvider>
         <Probe />
@@ -68,6 +68,7 @@ describe('<AuthProvider />', () => {
       screen.getByText('do-login').click();
     });
     await waitFor(() => expect(screen.getByTestId('admin').textContent).toBe('yes'));
+    expect(api.auth.google).toHaveBeenCalledWith('google-cred');
   });
 
   it('flips back after logout()', async () => {

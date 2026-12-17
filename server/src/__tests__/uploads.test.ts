@@ -1,15 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
-import { getTestApp } from './helpers/test-app.js';
+import { adminAgent, getTestApp } from './helpers/test-app.js';
 import * as cloudinaryLib from '../lib/cloudinary.js';
-
-const goodCreds = { email: 'admin@test.local', password: 'hunter2' };
-
-async function adminAgent() {
-  const a = request.agent(getTestApp());
-  await a.post('/api/auth/login').send(goodCreds);
-  return a;
-}
 
 let uploadSpy: ReturnType<typeof vi.spyOn>;
 
@@ -33,7 +25,7 @@ describe('POST /api/admin/uploads', () => {
   });
 
   it('returns { url, publicId } on a valid jpeg upload', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a
       .post('/api/admin/uploads')
       .attach('file', Buffer.from([0xff, 0xd8, 0xff]), { filename: 'x.jpg', contentType: 'image/jpeg' });
@@ -45,7 +37,7 @@ describe('POST /api/admin/uploads', () => {
   });
 
   it('rejects bad MIME with 400', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a
       .post('/api/admin/uploads')
       .attach('file', Buffer.from('hello'), { filename: 'x.txt', contentType: 'text/plain' });
@@ -53,7 +45,7 @@ describe('POST /api/admin/uploads', () => {
   });
 
   it('rejects files larger than 5 MB with 400', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const big = Buffer.alloc(5 * 1024 * 1024 + 1, 0xff);
     const res = await a
       .post('/api/admin/uploads')

@@ -4,7 +4,8 @@ import { api } from '@/lib/api';
 type AuthCtx = {
   isAdmin: boolean;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Exchange a Google ID token (from Sign in with Google) for the admin session cookie. */
+  login: (googleCredential: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -31,8 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = async (email: string, password: string) => {
-    await api.auth.login(email, password);
+  const login = async (googleCredential: string) => {
+    await api.auth.google(googleCredential);
     setIsAdmin(true);
   };
 

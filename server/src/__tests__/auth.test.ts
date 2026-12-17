@@ -1,34 +1,71 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
-import { getTestApp } from './helpers/test-app.js';
+import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { COOKIE_NAME } from '../lib/jwt.js';
+import { ADMIN_EMAIL } from '../lib/admin.js';
 
-const goodCreds = { email: 'admin@test.local', password: 'hunter2' };
+vi.mock('../lib/google-id-token.js', () => ({ verifyGoogleIdToken: vi.fn() }));
+import { verifyGoogleIdToken } from '../lib/google-id-token.js';
 
-describe('POST /api/auth/login', () => {
-  it('returns 200 + sets cookie on valid creds', async () => {
-    const res = await request(getTestApp()).post('/api/auth/login').send(goodCreds);
+const verifyMock = vi.mocked(verifyGoogleIdToken);
+
+beforeEach(() => {
+  verifyMock.mockReset();
+});
+
+describe('POST /api/auth/google', () => {
+  it('returns 200 + sets cookie when the admin Google account signs in', async () => {
+    verifyMock.mockResolvedValue({ email: ADMIN_EMAIL, emailVerified: true });
+    const res = await request(getTestApp())
+      .post('/api/auth/google')
+      .send({ credential: 'good-id-token' });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true });
+    expect(verifyMock).toHaveBeenCalledWith('good-id-token');
     const setCookie = res.headers['set-cookie']?.[0] ?? '';
     expect(setCookie).toMatch(new RegExp(`^${COOKIE_NAME}=`));
     expect(setCookie.toLowerCase()).toContain('httponly');
     expect(setCookie.toLowerCase()).toContain('samesite=strict');
   });
 
-  it('returns 401 on bad email', async () => {
-    const res = await request(getTestApp())
-      .post('/api/auth/login')
-      .send({ email: 'wrong@x.com', password: 'hunter2' });
+  it('accepts the admin email regardless of letter case', async () => {
+    verifyMock.mockResolvedValue({ email: ADMIN_EMAIL.toUpperCase(), emailVerified: true });
+    const res = await request(getTestApp()).post('/api/auth/google').send({ credential: 'x' });
+    expect(res.status).toBe(200);
+  });
+
+  it('returns 403 for a valid Google account that is not the admin', async () => {
+    verifyMock.mockResolvedValue({ email: 'someone@gmail.com', emailVerified: true });
+    const res = await request(getTestApp()).post('/api/auth/google').send({ credential: 'x' });
+    expect(res.status).toBe(403);
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('returns 403 when the admin email is not verified', async () => {
+    verifyMock.mockResolvedValue({ email: ADMIN_EMAIL, emailVerified: false });
+    const res = await request(getTestApp()).post('/api/auth/google').send({ credential: 'x' });
+    expect(res.status).toBe(403);
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('returns 401 when the ID token fails verification', async () => {
+    verifyMock.mockRejectedValue(new Error('Wrong recipient'));
+    const res = await request(getTestApp()).post('/api/auth/google').send({ credential: 'bad' });
     expect(res.status).toBe(401);
     expect(res.headers['set-cookie']).toBeUndefined();
   });
 
-  it('returns 401 on bad password', async () => {
+  it('returns 400 when credential is missing', async () => {
+    const res = await request(getTestApp()).post('/api/auth/google').send({});
+    expect(res.status).toBe(400);
+    expect(verifyMock).not.toHaveBeenCalled();
+  });
+
+  it('no longer accepts email/password login', async () => {
     const res = await request(getTestApp())
       .post('/api/auth/login')
-      .send({ ...goodCreds, password: 'nope' });
-    expect(res.status).toBe(401);
+      .send({ email: ADMIN_EMAIL, password: 'anything' });
+    expect(res.status).toBe(404);
   });
 });
 
@@ -39,9 +76,7 @@ describe('GET /api/auth/me', () => {
   });
 
   it('returns { admin: true } with valid cookie', async () => {
-    const agent = request.agent(getTestApp());
-    await agent.post('/api/auth/login').send(goodCreds);
-    const res = await agent.get('/api/auth/me');
+    const res = await adminAgent().get('/api/auth/me');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ admin: true });
   });
@@ -49,9 +84,7 @@ describe('GET /api/auth/me', () => {
 
 describe('POST /api/auth/logout', () => {
   it('clears the cookie', async () => {
-    const agent = request.agent(getTestApp());
-    await agent.post('/api/auth/login').send(goodCreds);
-    const res = await agent.post('/api/auth/logout');
+    const res = await adminAgent().post('/api/auth/logout');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true });
     const setCookie = res.headers['set-cookie']?.[0] ?? '';

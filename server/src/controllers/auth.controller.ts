@@ -5,14 +5,13 @@ import { httpError } from '../lib/http-error.js';
 import { COOKIE_NAME } from '../lib/jwt.js';
 
 export const AuthController = {
-  login(ctx: Context) {
-    const body = ctx.request.body as { email?: string; password?: string };
-    const email = body?.email?.trim();
-    const password = body?.password ?? '';
-    if (!email || !password) {
-      throw httpError(400, 'Email and password are required');
+  async google(ctx: Context) {
+    const body = ctx.request.body as { credential?: unknown };
+    const credential = typeof body?.credential === 'string' ? body.credential.trim() : '';
+    if (!credential) {
+      throw httpError(400, 'Google credential is required');
     }
-    const token = AuthService.login(email, password);
+    const token = await AuthService.loginWithGoogle(credential);
     setAuthCookie(ctx, token);
     ctx.body = { ok: true };
   },

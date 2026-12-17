@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { getTestApp } from './helpers/test-app.js';
+import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { contactCol } from '../lib/firestore.js';
 
-const goodCreds = { email: 'admin@test.local', password: 'hunter2' };
 
 describe('POST /api/contact', () => {
   it('writes to Firestore and returns ok', async () => {
@@ -50,8 +49,7 @@ describe('GET /api/admin/contact-submissions', () => {
       createdAt: new Date(),
       ip: null,
     });
-    const a = request.agent(getTestApp());
-    await a.post('/api/auth/login').send(goodCreds);
+    const a = adminAgent();
     const res = await a.get('/api/admin/contact-submissions');
     expect(res.status).toBe(200);
     expect(res.body.length).toBe(1);
