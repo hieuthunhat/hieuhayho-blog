@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
+import { rehypeColorTags } from '@/lib/text-colors';
 
 /**
  * Typography shared by the public article body, the admin preview and the
@@ -12,7 +13,7 @@ export const PROSE_CLASSES =
 export function MarkdownContent({ content, className }: { content: string; className?: string }) {
   return (
     <div className={cn(PROSE_CLASSES, className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeColorTags]}>{content}</ReactMarkdown>
     </div>
   );
 }

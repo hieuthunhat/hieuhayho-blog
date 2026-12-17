@@ -1,5 +1,4 @@
 import { Link, NavLink } from 'react-router-dom';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-provider';
 import { useUnreadMessages } from '@/lib/use-unread-messages';
@@ -23,11 +22,7 @@ export default function Nav() {
     <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-blue-100 bg-white/85 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-white/70 in-data-[page-tone=dark]:bg-white! in-data-[home-intro]:-translate-y-full focus-within:translate-y-0!">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-4">
         <Link to="/" className="flex items-center gap-2.5">
-          <Avatar className="h-8 w-8 rounded-md">
-            <AvatarFallback className="rounded-md bg-blue-700 text-sm font-medium text-white">
-              H
-            </AvatarFallback>
-          </Avatar>
+          <img src="/brand/logo-mark.svg" alt="" className="size-8 rounded-md" />
           <span className="sr-only text-sm font-semibold text-blue-950 sm:not-sr-only">hieu.dev</span>
         </Link>
 

@@ -60,8 +60,8 @@ background-position: 0 0;
 ## Cấu trúc trang (theo thứ tự từ trên xuống)
 
 ### 1. Navigation
-- Logo bên trái: avatar vuông `rounded-md` 32x32px, nền `blue-700`, chữ "M" trắng
-- Tên brand "minh.dev" cạnh logo, font-weight 500, màu `blue-950`
+- Logo bên trái: ảnh `/brand/logo-mark.svg`, vuông bo góc 32x32px. Hình người mặc vest ngồi viết, in phẳng 5 màu xanh, không có chi tiết mặt.
+- Tên brand "hieu.dev" cạnh logo, font-weight 500, màu `blue-950`.
 - Menu bên phải: 4 link text (`work`, `about`, `writing`, `contact`), text-sm, hover underline
 - Margin-bottom 48px (mb-12)
 

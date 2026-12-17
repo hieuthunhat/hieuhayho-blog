@@ -22,7 +22,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-x-5 gap-y-7 min-[560px]:gap-8 min-[860px]:grid-cols-[1.6fr_1fr_1fr]">
           <div className="col-span-2 min-[860px]:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5 font-semibold text-white">
-              <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-primary">H</span>
+              <img src="/brand/logo-mark.svg" alt="" className="size-8 rounded-lg" />
               hieu.dev
             </Link>
             <p className="mb-[18px] mt-3.5 max-w-[300px] text-sm leading-relaxed text-blue-100/75">

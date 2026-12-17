@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
@@ -8,7 +8,10 @@ import { TableKit } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import {
+  Baseline,
+  Ban,
   Bold,
+  Highlighter,
   Code,
   Heading2,
   Heading3,
@@ -32,6 +35,8 @@ import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { PROSE_CLASSES } from '@/components/blog/markdown-content';
+import { HIGHLIGHTS, TEXT_COLORS, findSwatch, type Swatch } from '@/lib/text-colors';
+import { Highlight, TextColor } from '@/components/admin/color-marks';
 
 type Props = {
   /** Markdown source. Read once on mount; the editor owns the document afterwards. */
@@ -53,6 +58,8 @@ export default function RichTextEditor({ value, onChange, placeholder, className
       TableKit.configure({ table: { resizable: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      TextColor,
+      Highlight,
       Placeholder.configure({ placeholder: placeholder ?? 'Start writing…' }),
       Markdown,
     ],
@@ -110,6 +117,8 @@ function Toolbar({ editor }: { editor: Editor | null }) {
             blockquote: e.isActive('blockquote'),
             codeBlock: e.isActive('codeBlock'),
             link: e.isActive('link'),
+            textColor: (e.getAttributes('textColor').color as string | undefined) ?? null,
+            highlight: (e.getAttributes('highlight').color as string | undefined) ?? null,
             canUndo: e.can().undo(),
             canRedo: e.can().redo(),
           }
@@ -138,7 +147,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
     <div
       role="toolbar"
       aria-label="formatting"
-      className="sticky top-[calc(4rem+3.25rem)] z-10 flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5"
+      className="sticky top-[calc(4rem+3.25rem)] z-[25] flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5"
     >
       <Group>
         <Tool label="Undo" shortcut={`${MOD}Z`} onClick={() => chain().undo().run()} disabled={!state.canUndo}>
@@ -206,9 +215,17 @@ function Toolbar({ editor }: { editor: Editor | null }) {
   );
 }
 
-type InlineState = { bold: boolean; italic: boolean; strike: boolean; code: boolean; link: boolean };
+type InlineState = {
+  bold: boolean;
+  italic: boolean;
+  strike: boolean;
+  code: boolean;
+  link: boolean;
+  textColor: string | null;
+  highlight: string | null;
+};
 
-/** Bold / italic / strike / code / link — shared by the toolbar and the selection menu. */
+/** Bold / italic / strike / code / link / color — shared by the toolbar and the selection menu. */
 function InlineTools({ editor, state }: { editor: Editor; state: InlineState }) {
   const chain = () => editor.chain().focus();
   return (
@@ -228,6 +245,8 @@ function InlineTools({ editor, state }: { editor: Editor; state: InlineState }) 
       <Tool label="Link" active={state.link} onClick={() => editLink(editor)}>
         <Link2 />
       </Tool>
+      <PaletteTool editor={editor} mark="textColor" active={state.textColor} />
+      <PaletteTool editor={editor} mark="highlight" active={state.highlight} />
     </>
   );
 }
@@ -242,6 +261,8 @@ function SelectionMenu({ editor }: { editor: Editor }) {
       strike: e.isActive('strike'),
       code: e.isActive('code'),
       link: e.isActive('link'),
+      textColor: (e.getAttributes('textColor').color as string | undefined) ?? null,
+      highlight: (e.getAttributes('highlight').color as string | undefined) ?? null,
     }),
   });
   return (
@@ -255,6 +276,127 @@ function SelectionMenu({ editor }: { editor: Editor }) {
     >
       <InlineTools editor={editor} state={state} />
     </BubbleMenu>
+  );
+}
+
+const PALETTE_TOOLS = {
+  textColor: { label: 'Text color', title: 'Text', list: TEXT_COLORS, shortcut: undefined },
+  highlight: { label: 'Highlight', title: 'Highlight', list: HIGHLIGHTS, shortcut: `${MOD}⇧H` },
+} as const;
+
+/** Text color or highlight picker over the fixed palette. */
+function PaletteTool({ editor, mark, active }: { editor: Editor; mark: 'textColor' | 'highlight'; active: string | null }) {
+  const { label, title, list, shortcut } = PALETTE_TOOLS[mark];
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const current = findSwatch(list, active);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        editor.commands.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, editor]);
+
+  const apply = (color: string | null) => {
+    const chain = editor.chain().focus();
+    (color ? chain.setMark(mark, { color }) : chain.unsetMark(mark)).run();
+    setOpen(false);
+  };
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        title={shortcut ? `${label} (${shortcut})` : label}
+        aria-label={label}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          'inline-flex size-8 flex-col items-center justify-center gap-0.5 rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&_svg]:size-4',
+          (open || active) && 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200'
+        )}
+      >
+        {mark === 'textColor' ? <Baseline /> : <Highlighter />}
+        <span aria-hidden className={cn('h-0.5 w-3.5 rounded-full', current?.swatch ?? 'bg-slate-300')} />
+      </button>
+      {open && (
+        <div
+          role="group"
+          aria-label={label}
+          className="absolute left-0 top-full z-30 mt-1.5 w-max rounded-lg bg-white p-2.5 shadow-lg ring-1 ring-slate-200"
+        >
+          <SwatchRow title={title} kind={mark === 'textColor' ? 'text' : 'highlight'} list={list} active={active} onPick={apply} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SwatchRow({
+  title,
+  kind,
+  list,
+  active,
+  onPick,
+}: {
+  title: 'Text' | 'Highlight';
+  kind: 'text' | 'highlight';
+  list: Swatch[];
+  active: string | null;
+  onPick: (color: string | null) => void;
+}) {
+  const cell =
+    'inline-flex size-7 items-center justify-center rounded-md ring-1 ring-inset ring-slate-200 transition-shadow hover:ring-2 hover:ring-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+  return (
+    <div>
+      <p className="mb-1.5 text-xs font-medium text-slate-500">{title}</p>
+      <div className="flex gap-1">
+        <button
+          type="button"
+          title={kind === 'text' ? 'Default color' : 'No highlight'}
+          aria-label={`${title}: ${kind === 'text' ? 'Default' : 'None'}`}
+          aria-pressed={!active}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onPick(null)}
+          className={cn(cell, 'text-slate-400 [&_svg]:size-3.5', !active && 'ring-2 ring-blue-600')}
+        >
+          <Ban />
+        </button>
+        {list.map((s) => (
+          <button
+            key={s.name}
+            type="button"
+            title={s.label}
+            aria-label={`${title}: ${s.label}`}
+            aria-pressed={active === s.name}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(s.name)}
+            className={cn(cell, active === s.name && 'ring-2 ring-blue-600')}
+          >
+            {kind === 'text' ? (
+              <span aria-hidden className={cn('text-sm font-semibold', s.className)}>A</span>
+            ) : (
+              <span aria-hidden className={cn('size-4 rounded-sm', s.swatch)} />
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

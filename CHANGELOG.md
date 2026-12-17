@@ -8,6 +8,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 - Admin post editor rebuilt on Tiptap v3 with Markdown in/out and a Write/Preview toggle; ⌘S saves. Preview uses the same article component as the public page.
 - Shared `PageHeader` / `SectionHeader`, `PostArticle`, and `MarkdownContent` components.
+- Editor text color and highlight: separate "Text color" and "Highlight" buttons (fixed 6-color palettes) in the toolbar and selection menu, ⌘⇧H toggles a yellow highlight. Stored in the Markdown as `<span data-color>` / `<mark data-color>`; the public page renders only those palette tags plus bare `<strong>`/`<em>`, and any other HTML stays dropped.
 - Local dev admin sign-in: a "sign in (local dev)" button on `/admin/login` (`POST /api/auth/dev`), only against the Firestore emulator and never in production.
 - Home v13 sequence: full-bleed greeting → panel → about card → work reveal and experience, followed by the paper project list, sky stack (05), night contact (06) and detailed footer. Reduced motion shows static final states. Scroll-driven stages ease toward the scroll position, the header stays hidden over the greeting and panel, and a fixed section index (about → contact, from 1280px) tracks the current section and stops before the footer.
 - Home intro editable at `/admin/intro` (`site/intro`: 1–5 slides with optional images, up to 4 stats; no heading or badge). The old hero, slider and standalone stats components are replaced by the greeting and about card. Work projects link to their Shopify App Store listings ("app store").
@@ -19,6 +20,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 ### Changed
 
+- Logo: the "H" placeholder in the header and footer and Vite's default favicon are replaced by the hieu.dev mark (a figure writing at a desk, flat blue screen-print). The full-size mark is at `/brand/logo.svg`.
 - Home: stack chips no longer show project counts, the contact section lists the email once, and the footer drops its "on this page" column.
 - Consistent layout pass: equal-height post cards, left-aligned sections, centered article and contact columns, theme tokens instead of hard-coded blues, fixed-width status badges.
 - Editor route is lazy-loaded (main bundle ~1005 kB -> ~443 kB).
