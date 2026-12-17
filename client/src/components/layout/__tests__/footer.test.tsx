@@ -12,6 +12,14 @@ function renderFooter(path = '/') {
 }
 
 describe('Footer', () => {
+  it('shows the logo mark instead of the "H" placeholder', () => {
+    const { container } = renderFooter();
+    const mark = container.querySelector('img[src="/brand/logo-mark.svg"]');
+    expect(mark).toBeInTheDocument();
+    expect(mark).toHaveAttribute('alt', '');
+    expect(screen.queryByText('H')).not.toBeInTheDocument();
+  });
+
   it('has no on-this-page column (the section index covers it)', () => {
     renderFooter();
     expect(screen.queryByRole('navigation', { name: 'on this page' })).toBeNull();

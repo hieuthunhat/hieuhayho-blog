@@ -19,10 +19,13 @@ function renderNav(initialEntries = ['/']) {
 }
 
 describe('<Nav />', () => {
-  it('renders the brand text "hieu.dev" and the logo letter "H"', () => {
-    renderNav();
+  it('renders the brand text "hieu.dev" and the logo mark', () => {
+    const { container } = renderNav();
     expect(screen.getByText('hieu.dev')).toBeInTheDocument();
-    expect(screen.getByText('H')).toBeInTheDocument();
+    const mark = container.querySelector('img[src="/brand/logo-mark.svg"]');
+    expect(mark).toBeInTheDocument();
+    expect(mark).toHaveAttribute('alt', '');
+    expect(screen.queryByText('H')).not.toBeInTheDocument();
   });
 
   it('renders three nav links: work, writing, contact', () => {

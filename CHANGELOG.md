@@ -19,6 +19,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 ### Changed
 
+- Logo: the "H" placeholder in the header and footer and Vite's default favicon are replaced by the hieu.dev mark (a figure writing at a desk, flat blue screen-print). The full-size mark is at `/brand/logo.svg`.
 - Home: stack chips no longer show project counts, the contact section lists the email once, and the footer drops its "on this page" column.
 - Consistent layout pass: equal-height post cards, left-aligned sections, centered article and contact columns, theme tokens instead of hard-coded blues, fixed-width status badges.
 - Editor route is lazy-loaded (main bundle ~1005 kB -> ~443 kB).
