@@ -6,16 +6,24 @@ export type ExperienceRow = {
   role: string;
   org: string;
   line: string;
+  /** What the role covered, one point per line. */
+  points?: string[];
   tags: string[];
 };
 
 export const experience: ExperienceRow[] = [
   {
-    years: '2025 — now',
+    years: '2025 — 2026',
     role: 'NodeJS Developer',
     org: 'Avada Group · AOV.ai',
-    line: 'Shopify apps that thousands of stores run on — post-purchase and checkout upsell, from the Koa + Firebase services to the React admin merchants use every day.',
-    tags: ['Koa', 'Firebase', 'Shopify Functions', 'React'],
+    line: 'Full-stack on Shopify apps thousands of stores run on, in a team of five.',
+    points: [
+      'Built features end to end in Koa and React — recommendations, upsell widgets, an MCP server.',
+      'Designed features before building them: the flows, the screens and the database schema.',
+      'Integrated Shopify APIs, Functions and Checkout UI Extensions.',
+      'Debugged production issues and handled merchant support tickets.',
+    ],
+    tags: ['Koa', 'Firebase', 'GraphQL', 'Shopify Functions', 'React'],
   },
   {
     years: '2022 — now',

@@ -103,7 +103,7 @@ describe('<WorkGrid />', () => {
       'href',
       'https://github.com/me/battle'
     );
-    expect(within(personal).getByRole('link', { name: /live/i })).toHaveAttribute(
+    expect(within(personal).getByRole('link', { name: 'Battle Replay' })).toHaveAttribute(
       'href',
       'https://demo.example/'
     );
@@ -154,29 +154,40 @@ describe('<WorkGrid />', () => {
     );
   });
 
-  it('labels a Shopify App Store link "app store" and other live links "live"', async () => {
+  it('puts the live link on the project name, with no separate link beside it', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([
       { ...workProject, links: { live: 'https://apps.shopify.com/aov-post-purchase-upsell' } },
       personalProject,
     ]);
     render(<WorkGrid />);
 
-    expect(await screen.findByRole('link', { name: /app store/ })).toHaveAttribute(
-      'href',
-      'https://apps.shopify.com/aov-post-purchase-upsell'
-    );
-    expect(screen.getAllByRole('link', { name: /live/ })).toHaveLength(1);
+    const name = await screen.findByRole('link', { name: 'AOV.ai Post Purchase Upsell' });
+    expect(name).toHaveAttribute('href', 'https://apps.shopify.com/aov-post-purchase-upsell');
+    expect(name).toHaveAttribute('target', '_blank');
+    expect(screen.queryByRole('link', { name: /app store|live/ })).toBeNull();
+  });
+
+  it('shows a project without a live link as plain text', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([{ ...workProject, links: {} }]);
+    render(<WorkGrid />);
+
+    expect(await screen.findByText('AOV.ai Post Purchase Upsell')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'AOV.ai Post Purchase Upsell' })).toBeNull();
   });
 
   it('links the three work projects to their App Store listings in the bundled list', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([]);
     render(<WorkGrid />);
 
-    const links = await screen.findAllByRole('link', { name: /app store/ });
+    const work = await screen.findByRole('region', { name: 'highlight projects' });
+    const links = within(work).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([
       'https://apps.shopify.com/aov-ai-checkout-upsell',
       'https://apps.shopify.com/aov-post-purchase-upsell',
       'https://apps.shopify.com/avada-shop-sim',
     ]);
+    // The Avada role ended in December 2026, so none of its projects reads "present".
+    expect(within(work).getAllByText(/ — Dec 2026$/)).toHaveLength(3);
+    expect(within(work).queryByText(/present/)).toBeNull();
   });
 });

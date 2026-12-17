@@ -73,7 +73,19 @@ function ProjectCard({ project: p }: { project: Project }) {
         )}
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-blue-950">{p.name}</p>
+            {live ? (
+              <a
+                href={live}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-0.5 text-sm font-medium text-blue-950 hover:text-blue-700 hover:underline"
+              >
+                {p.name}
+                <ArrowUpRight className="h-3.5 w-3.5 text-blue-700" aria-hidden />
+              </a>
+            ) : (
+              <p className="text-sm font-medium text-blue-950">{p.name}</p>
+            )}
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
           </div>
           <div className="shrink-0 text-right text-xs text-muted-foreground">
@@ -95,15 +107,9 @@ function ProjectCard({ project: p }: { project: Project }) {
               {t}
             </Badge>
           ))}
-          {(live || repo) && (
-            <span className="ml-auto flex gap-3">
-              {live && (
-                <ExternalLink
-                  href={live}
-                  label={live.startsWith('https://apps.shopify.com/') ? 'app store' : 'live'}
-                />
-              )}
-              {repo && <ExternalLink href={repo} label="code" />}
+          {repo && (
+            <span className="ml-auto">
+              <ExternalLink href={repo} label="code" />
             </span>
           )}
         </div>

@@ -35,6 +35,14 @@ describe('<ContactCTA />', () => {
     expect(screen.getAllByRole('link', { name: /@gmail\.com/ })).toHaveLength(1);
   });
 
+  it('lists the phone number as a tel link that stays in this tab', () => {
+    renderContact();
+    const phone = screen.getByRole('link', { name: 'Phone' });
+    expect(phone).toHaveAttribute('href', 'tel:+84981335106');
+    expect(phone).toHaveTextContent('0981 335 106');
+    expect(phone).not.toHaveAttribute('target');
+  });
+
   it('links the contact form', () => {
     renderContact();
     expect(screen.getByRole('link', { name: /open the contact form/ })).toHaveAttribute(

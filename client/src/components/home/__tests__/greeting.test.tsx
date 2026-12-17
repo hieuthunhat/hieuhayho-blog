@@ -115,6 +115,34 @@ describe('animated greeting timeline', () => {
     rerender(<Greeting />);
     expect(screen.getByText(defaultIntro.slides.at(-1)!.label)).toBeVisible();
   });
+  it('a clicked tab stays selected once the scroll lands on whole pixels', async () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.5);
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    const user = userEvent.setup();
+    const { rerender, container } = render(<Greeting />);
+    const section = container.querySelector<HTMLElement>('#xin-chao')!;
+    // Section top at the page top, 7311px tall: a span whose slide starts fall between pixels.
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({ top: 0, height: 7311 + window.innerHeight } as DOMRect);
+    for (const index of [1, 2, 0]) {
+      await user.click(await screen.findByRole('tab', { name: new RegExp(defaultIntro.slides[index].label) }));
+      const { top } = scrollTo.mock.lastCall![0] as ScrollToOptions;
+      // The browser settles on a whole pixel, rounding down.
+      progress.mockReturnValue(Math.floor(top!) / 7311);
+      rerender(<Greeting />);
+      expect(screen.getByRole('tab', { name: new RegExp(defaultIntro.slides[index].label) })).toHaveAttribute('aria-selected', 'true');
+    }
+  });
+
+  it('takes clicks as soon as the about card has finished revealing', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.4 * 0.7);
+    const { rerender, container } = render(<Greeting />);
+    const about = container.querySelector<HTMLElement>('#about')!;
+    expect(about.style.pointerEvents).toBe('none');
+    progress.mockReturnValue(0.4 * 0.76);
+    rerender(<Greeting />);
+    expect(about.style.pointerEvents).toBe('auto');
+  });
 });
 
 // Intro content contracts carried forward from the retired hero.

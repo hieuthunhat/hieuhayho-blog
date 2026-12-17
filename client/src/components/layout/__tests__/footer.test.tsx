@@ -38,4 +38,13 @@ describe('Footer', () => {
     expect(pages.getByRole('link', { name: 'blog' })).toHaveAttribute('href', '/blogs');
     expect(pages.getByRole('link', { name: 'contact' })).toHaveAttribute('href', '/contact');
   });
+
+  it('keeps the phone out of the elsewhere column, which only lists profiles', () => {
+    renderFooter();
+    const elsewhere = within(screen.getByRole('navigation', { name: 'elsewhere' }));
+    expect(elsewhere.queryByRole('link', { name: /phone/i })).toBeNull();
+    for (const link of elsewhere.getAllByRole('link')) {
+      expect(link.getAttribute('href')).toMatch(/^(https:|mailto:)/);
+    }
+  });
 });

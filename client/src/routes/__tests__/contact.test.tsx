@@ -76,6 +76,10 @@ describe('<Contact />', () => {
     const gmail = screen.getByRole('link', { name: /gmail/i });
     expect(gmail).toHaveAttribute('href', 'mailto:hieunguyentrong520@gmail.com');
     expect(gmail).not.toHaveAttribute('target');
+    const phone = screen.getByRole('link', { name: /phone/i });
+    expect(phone).toHaveAttribute('href', 'tel:+84981335106');
+    expect(phone).toHaveTextContent('0981 335 106');
+    expect(phone).not.toHaveAttribute('target');
 
     const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(hrefs).not.toContain('https://github.com/');

@@ -46,7 +46,8 @@ export default function Footer() {
           </nav>
           <nav aria-label="elsewhere" className={columnClass}>
             <p className={headingClass}>elsewhere</p>
-            {socials.filter((social) => !social.href.startsWith('mailto:')).map((social) => (
+            {/* Profiles only: mail gets its own row below, and the phone lives on /contact. */}
+            {socials.filter((social) => social.href.startsWith('https://')).map((social) => (
               <a key={social.label} href={social.href} target="_blank" rel="noreferrer" className={linkClass}>
                 {social.label} <span aria-hidden="true">↗</span>
               </a>

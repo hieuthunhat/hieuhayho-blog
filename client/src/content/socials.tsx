@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 
 // lucide dropped brand icons; these paths are from Simple Icons (CC0), 24×24.
 const brand = (d: string) =>
@@ -32,6 +32,7 @@ export const CONTACT_EMAIL = 'hieunguyentrong520@gmail.com';
 // Where readers can reach Hiếu, shown on /contact.
 export const socials: Social[] = [
   { label: 'Gmail', handle: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, Icon: Mail },
+  { label: 'Phone', handle: '0981 335 106', href: 'tel:+84981335106', Icon: Phone },
   { label: 'GitHub', handle: 'hieuthunhat', href: 'https://github.com/hieuthunhat', Icon: GithubIcon },
   {
     label: 'LinkedIn',
