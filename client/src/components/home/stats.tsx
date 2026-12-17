@@ -1,23 +1,20 @@
 import { Card, CardContent } from '@/components/ui/card';
+import type { IntroStat } from '@/lib/types';
 
-const stats = [
-  { label: 'projects shipped', value: '42' },
-  { label: 'years building', value: '7' },
-  { label: 'happy clients', value: '28' },
-  { label: 'coffee per week', value: '∞' },
-];
-
-export default function Stats() {
+export default function Stats({ stats }: { stats: IntroStat[] }) {
+  if (stats.length === 0) return null;
   return (
-    <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <ul aria-label="at a glance" className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
       {stats.map((s) => (
-        <Card key={s.label}>
-          <CardContent>
-            <p className="mb-1 text-xs text-muted-foreground">{s.label}</p>
-            <p className="text-2xl font-medium text-blue-950">{s.value}</p>
-          </CardContent>
-        </Card>
+        <li key={s.label}>
+          <Card className="h-full">
+            <CardContent>
+              <p className="mb-1 text-xs text-muted-foreground">{s.label}</p>
+              <p className="text-2xl font-medium text-blue-950">{s.value}</p>
+            </CardContent>
+          </Card>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

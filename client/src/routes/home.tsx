@@ -1,5 +1,4 @@
-import Hero from '@/components/home/hero';
-import Stats from '@/components/home/stats';
+import Intro from '@/components/home/intro';
 import WorkGrid from '@/components/home/work-grid';
 import ToolsCard from '@/components/home/tools-card';
 import ContactCTA from '@/components/home/contact-cta';
@@ -10,12 +9,7 @@ const CHAPTERS: Chapter[] = [
     id: 'intro',
     label: 'intro',
     tone: 'paper',
-    content: (
-      <>
-        <Hero />
-        <Stats />
-      </>
-    ),
+    content: <Intro />,
   },
   {
     id: 'chapter-work',

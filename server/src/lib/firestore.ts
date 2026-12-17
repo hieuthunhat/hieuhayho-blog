@@ -40,3 +40,5 @@ export const db = getFirestore();
 export const postsCol = () => db.collection('posts');
 export const contactCol = () => db.collection('contact_submissions');
 export const projectsCol = () => db.collection('projects');
+/** Singleton site content, one doc per block (e.g. `site/intro`). */
+export const siteCol = () => db.collection('site');

@@ -149,4 +149,30 @@ describe('<WorkGrid />', () => {
       withRepo.map((p) => `https://github.com/${p.githubRepo}`).sort()
     );
   });
+
+  it('labels a Shopify App Store link "app store" and other live links "live"', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([
+      { ...workProject, links: { live: 'https://apps.shopify.com/aov-post-purchase-upsell' } },
+      personalProject,
+    ]);
+    render(<WorkGrid />);
+
+    expect(await screen.findByRole('link', { name: /app store/ })).toHaveAttribute(
+      'href',
+      'https://apps.shopify.com/aov-post-purchase-upsell'
+    );
+    expect(screen.getAllByRole('link', { name: /live/ })).toHaveLength(1);
+  });
+
+  it('links the three work projects to their App Store listings in the bundled list', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([]);
+    render(<WorkGrid />);
+
+    const links = await screen.findAllByRole('link', { name: /app store/ });
+    expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([
+      'https://apps.shopify.com/aov-ai-checkout-upsell',
+      'https://apps.shopify.com/aov-post-purchase-upsell',
+      'https://apps.shopify.com/avada-shop-sim',
+    ]);
+  });
 });

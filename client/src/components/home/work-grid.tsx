@@ -99,7 +99,12 @@ function ProjectCard({ project: p }: { project: Project }) {
           ))}
           {(live || repo) && (
             <span className="ml-auto flex gap-3">
-              {live && <ExternalLink href={live} label="live" />}
+              {live && (
+                <ExternalLink
+                  href={live}
+                  label={live.startsWith('https://apps.shopify.com/') ? 'app store' : 'live'}
+                />
+              )}
               {repo && <ExternalLink href={repo} label="code" />}
             </span>
           )}
