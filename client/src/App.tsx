@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import Nav from '@/components/layout/nav';
 import Footer from '@/components/layout/footer';
+import RouteArea from '@/components/layout/route-area';
 import { AuthProvider } from '@/lib/auth-provider';
 import RequireAdmin from '@/components/admin/require-admin';
 import Home from '@/routes/home';
@@ -20,8 +21,9 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <RouteArea />
         <Nav />
-        <main className="mx-auto max-w-7xl px-8 pb-16 pt-4">
+        <main className="mx-auto max-w-7xl px-8 pb-16 pt-4 in-data-[layout=full]:max-w-none in-data-[layout=full]:p-0">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/blogs" element={<Blogs />} />
