@@ -28,12 +28,28 @@ export type PostInput = {
   coverImageUrl: string | null;
 };
 
+export type ContactStatus = 'new' | 'read' | 'replied';
+
+export type ContactReply = {
+  body: string;
+  sentAt: Timestamp;
+};
+
 export type ContactDoc = {
   name: string;
   email: string;
   message: string;
   createdAt: Timestamp;
   ip: string | null;
+  /** Missing on messages stored before the admin inbox existed: treat as 'new'. */
+  status?: ContactStatus;
+  replies?: ContactReply[];
+};
+
+/** Fixed-window counter, one doc per rate-limited key. */
+export type RateLimitDoc = {
+  windowStart: number;
+  count: number;
 };
 
 export type ContactPayload = {

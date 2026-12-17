@@ -58,6 +58,9 @@ export default function AdminDashboard() {
             <Button asChild variant="outline">
               <Link to="/admin/projects">projects</Link>
             </Button>
+            <Button asChild variant="outline">
+              <Link to="/admin/messages">messages</Link>
+            </Button>
             <Button asChild>
               <Link to="/admin/posts/new">new post</Link>
             </Button>

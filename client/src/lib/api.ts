@@ -1,4 +1,6 @@
 import type {
+  ContactInbox,
+  ContactMessage,
   ContactPayload,
   GithubRepoInfo,
   ImportDefaultsResult,
@@ -121,6 +123,24 @@ export const api = {
         }),
       importDefaults: () =>
         http<ImportDefaultsResult>('/api/admin/projects/import-defaults', { method: 'POST' }),
+    },
+    messages: {
+      list: () => http<ContactInbox>('/api/admin/contact-submissions'),
+      unreadCount: () => http<{ count: number }>('/api/admin/contact-submissions/unread-count'),
+      setStatus: (id: string, status: 'new' | 'read') =>
+        http<ContactMessage>(`/api/admin/contact-submissions/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        }),
+      reply: (id: string, body: string) =>
+        http<ContactMessage>(`/api/admin/contact-submissions/${encodeURIComponent(id)}/reply`, {
+          method: 'POST',
+          body: JSON.stringify({ body }),
+        }),
+      delete: (id: string) =>
+        http<{ ok: true }>(`/api/admin/contact-submissions/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
     },
     github: {
       repo: (name: string) =>

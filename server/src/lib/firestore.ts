@@ -40,3 +40,4 @@ export const db = getFirestore();
 export const postsCol = () => db.collection('posts');
 export const contactCol = () => db.collection('contact_submissions');
 export const projectsCol = () => db.collection('projects');
+export const rateLimitsCol = () => db.collection('rate_limits');

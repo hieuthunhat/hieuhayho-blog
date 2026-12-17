@@ -68,6 +68,9 @@ export default function AdminProjects() {
           <Button asChild variant="outline">
             <Link to="/admin">posts</Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link to="/admin/messages">messages</Link>
+          </Button>
           <Button asChild className="bg-blue-700 hover:bg-blue-800">
             <Link to="/admin/projects/new">new project</Link>
           </Button>

@@ -18,7 +18,8 @@ In scope: the deployed site and API, this repository's code and config. Out of s
 
 | Input | Where handled | Control |
 |---|---|---|
-| Contact form body | `validators/contact.validator.ts` | Trim, required fields, min length |
+| Contact form body | `validators/contact.validator.ts`, `services/contact.service.ts` | Trim, required fields, email format, length caps; hidden `website` honeypot (filled = answered ok, not stored); 3 messages per client IP per 10 minutes (`rate_limits` collection, IP hashed) |
+| Admin reply body | `validators/contact.validator.ts` | Trim, non-empty, 5000-char cap; sent only to the stored sender address via Gmail SMTP (`lib/mailer.ts`, `GMAIL_APP_PASSWORD` is a secret) |
 | Post fields from admin | `validators/posts.validator.ts` | Required fields, `status` enum, `tags` array. Slug format and field lengths are **not** validated yet (admin-only input) |
 | Uploaded files | `middleware/upload.ts` | Memory storage, 5 MB cap, jpeg/png/webp/gif only, admin-only |
 | Google ID token | `lib/google-id-token.ts` | Signature, audience, issuer, expiry via `google-auth-library`; verified email must equal the admin email |
@@ -36,7 +37,7 @@ In scope: the deployed site and API, this repository's code and config. Out of s
 
 ### Known limits
 
-- No rate limiting on `POST /api/contact` or `POST /api/auth/google`. Vercel's platform protections are the only throttle.
+- No rate limiting on `POST /api/auth/google`. Vercel's platform protections are the only throttle. `POST /api/contact` is limited per IP (fixed window), which a botnet with many IPs can still get around.
 - No CSRF token: `sameSite: strict` on the admin cookie is the CSRF defense. Do not loosen it to `lax`/`none` without adding one.
 - A leaked `JWT_SECRET` lets anyone mint admin cookies. Rotate it (Vercel env + redeploy) if it is ever exposed; rotation logs the admin out everywhere.
 
