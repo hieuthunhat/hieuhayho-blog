@@ -28,6 +28,7 @@ const base: Project = {
   bg: '#fff',
   accent: '#000',
   shape: 'square',
+  image: null,
   createdAt: '',
   updatedAt: '',
   github: null,
@@ -124,5 +125,17 @@ describe('<WorkGrid />', () => {
     vi.mocked(api.projects.list).mockReturnValue(new Promise(() => {}));
     const { container } = render(<WorkGrid />);
     expect(container.querySelector('#work')).not.toBeNull();
+  });
+
+  it('shows the project image when set, with the project name as alt text', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([
+      { ...workProject, image: '/projects/ppu.jpg' },
+      personalProject,
+    ]);
+    render(<WorkGrid />);
+
+    const img = await screen.findByRole('img', { name: 'AOV.ai Post Purchase Upsell' });
+    expect(img).toHaveAttribute('src', '/projects/ppu.jpg');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
   });
 });

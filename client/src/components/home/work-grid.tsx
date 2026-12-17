@@ -52,12 +52,22 @@ function ProjectCard({ project: p }: { project: Project }) {
   return (
     <Card className="transition-colors hover:border-blue-300">
       <CardContent className="flex h-full flex-col p-5">
-        <div
-          className="mb-3 flex h-24 items-center justify-center rounded-md"
-          style={{ background: p.bg }}
-        >
-          <ShapeBlock project={p} />
-        </div>
+        {p.image ? (
+          <img
+            src={p.image}
+            alt={p.name}
+            loading="lazy"
+            decoding="async"
+            className="mb-3 aspect-[2/1] w-full rounded-md border object-cover"
+          />
+        ) : (
+          <div
+            className="mb-3 flex h-24 items-center justify-center rounded-md"
+            style={{ background: p.bg }}
+          >
+            <ShapeBlock project={p} />
+          </div>
+        )}
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-blue-950">{p.name}</p>

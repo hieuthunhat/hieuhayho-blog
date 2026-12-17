@@ -12,6 +12,8 @@ export function toApiProject(doc: ProjectDoc & { github?: GithubRepoInfo | null 
   const { createdAt, updatedAt, ...rest } = doc;
   return {
     ...rest,
+    // Projects saved before images existed have no field.
+    image: rest.image ?? null,
     createdAt: toIso(createdAt)!,
     updatedAt: toIso(updatedAt)!,
   };

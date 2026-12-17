@@ -45,6 +45,7 @@ const existing: Project = {
   bg: '#e6f1fb',
   accent: '#185fa5',
   shape: 'square',
+  image: '/projects/aov-ppu.jpg',
   createdAt: '2026-12-17T00:00:00Z',
   updatedAt: '2026-12-17T00:00:00Z',
 };
@@ -84,6 +85,7 @@ describe('<AdminProjectEditor mode="new" />', () => {
       githubRepo: null,
       links: {},
       visible: true,
+      image: null,
     });
   });
 
@@ -129,15 +131,23 @@ describe('<AdminProjectEditor mode="edit" />', () => {
       'Serves ~5,000 stores\nMCP Server'
     );
     expect(screen.getByLabelText<HTMLInputElement>(/end/)).toBeDisabled();
+    expect(screen.getByLabelText<HTMLInputElement>(/image/).value).toBe('/projects/aov-ppu.jpg');
 
     await user.click(screen.getByLabelText(/ongoing/));
     await user.type(screen.getByLabelText(/end/), '2026-12');
+    await user.clear(screen.getByLabelText(/image/));
+    await user.type(screen.getByLabelText(/image/), ' https://cdn.example/ppu.png ');
     await user.click(screen.getByRole('button', { name: 'save' }));
 
     await waitFor(() => expect(api.admin.projects.update).toHaveBeenCalledTimes(1));
     const [slug, input] = vi.mocked(api.admin.projects.update).mock.calls[0];
     expect(slug).toBe('aov-ppu');
-    expect(input).toMatchObject({ endDate: '2026-12', order: 1, slug: 'aov-ppu' });
+    expect(input).toMatchObject({
+      endDate: '2026-12',
+      order: 1,
+      slug: 'aov-ppu',
+      image: 'https://cdn.example/ppu.png',
+    });
   });
 
   it('shows not found for an unknown slug', async () => {

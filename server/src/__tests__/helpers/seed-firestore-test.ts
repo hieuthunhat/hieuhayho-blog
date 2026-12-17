@@ -44,6 +44,7 @@ export async function seedProject(o: ProjectOverride): Promise<ProjectDoc> {
     bg: '#E6F1FB',
     accent: '#185FA5',
     shape: 'square',
+    image: null,
     createdAt: now,
     updatedAt: now,
     ...o,

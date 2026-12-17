@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import { FieldValue } from 'firebase-admin/firestore';
 import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { seedProject } from './helpers/seed-firestore-test.js';
 import { clearGithubCache } from '../lib/github.js';
+import { projectsCol } from '../lib/firestore.js';
 
 const realFetch = globalThis.fetch;
 let githubCalls: string[] = [];
@@ -61,6 +63,7 @@ const baseInput = {
   bg: '#E6F1FB',
   accent: '#185FA5',
   shape: 'square' as const,
+  image: null,
 };
 
 describe('GET /api/projects', () => {
@@ -80,6 +83,13 @@ describe('GET /api/projects', () => {
       'p-two',
     ]);
     expect(res.headers['cache-control']).toContain('s-maxage');
+  });
+
+  it('returns image null for a project stored before images existed', async () => {
+    await seedProject({ slug: 'legacy' });
+    await projectsCol().doc('legacy').update({ image: FieldValue.delete() });
+    const res = await request(getTestApp()).get('/api/projects');
+    expect(res.body[0]).toMatchObject({ slug: 'legacy', image: null });
   });
 
   it('breaks order ties by newer startDate first', async () => {
@@ -158,6 +168,16 @@ describe('POST /api/admin/projects', () => {
     expect(typeof res.body.createdAt).toBe('string');
   });
 
+  it.each([
+    ['a site path', '/projects/aov-ppu.jpg'],
+    ['an https URL', 'https://res.cloudinary.com/demo/image/upload/x.jpg'],
+  ])('stores an image given as %s', async (_label, image) => {
+    const a = adminAgent();
+    const res = await a.post('/api/admin/projects').send({ ...baseInput, image });
+    expect(res.status).toBe(201);
+    expect(res.body.image).toBe(image);
+  });
+
   it('rejects a duplicate slug with 409', async () => {
     await seedProject({ slug: 'aov-ppu' });
     const a = adminAgent();
@@ -173,6 +193,8 @@ describe('POST /api/admin/projects', () => {
     ['bad slug', { slug: 'Has Spaces' }],
     ['bad githubRepo', { githubRepo: 'not a repo' }],
     ['bad shape', { shape: 'star' }],
+    ['non-URL image', { image: 'javascript:alert(1)' }],
+    ['protocol-relative image', { image: '//evil.example/x.png' }],
   ])('rejects %s with 400', async (_label, patch) => {
     const a = adminAgent();
     const res = await a.post('/api/admin/projects').send({ ...baseInput, ...patch });

@@ -48,6 +48,9 @@ function parseLinks(v: unknown): ProjectLinks {
   return out;
 }
 
+// Absolute http(s) URL, or a same-site path ('/x', not protocol-relative '//x').
+const IMAGE_RE = /^(https?:\/\/|\/(?!\/))\S+$/;
+
 export function parseProjectInput(body: unknown): ProjectInput {
   const b = (body ?? {}) as Record<string, unknown>;
 
@@ -73,6 +76,11 @@ export function parseProjectInput(body: unknown): ProjectInput {
   const shape = (b.shape ?? 'square') as ProjectShape;
   if (!SHAPES.includes(shape)) throw httpError(400, 'shape is invalid');
 
+  const image = optionalString(b, 'image');
+  if (image !== null && !IMAGE_RE.test(image)) {
+    throw httpError(400, 'image must be an http(s) URL or a path starting with /');
+  }
+
   const order = b.order === undefined || b.order === null ? 0 : Number(b.order);
   if (!Number.isFinite(order)) throw httpError(400, 'order must be a number');
 
@@ -94,5 +102,6 @@ export function parseProjectInput(body: unknown): ProjectInput {
     bg: optionalString(b, 'bg') ?? '#E6F1FB',
     accent: optionalString(b, 'accent') ?? '#185FA5',
     shape,
+    image,
   };
 }

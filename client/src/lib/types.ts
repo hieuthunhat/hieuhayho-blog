@@ -76,6 +76,8 @@ export type ProjectInput = {
   bg: string;
   accent: string;
   shape: ProjectShape;
+  /** Card image: an http(s) URL or a site path like '/projects/x.jpg'; null shows the shape. */
+  image: string | null;
 };
 
 export type Project = ProjectInput & {

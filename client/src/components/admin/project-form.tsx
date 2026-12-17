@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import ImageUploader from '@/components/admin/image-uploader';
 import { api } from '@/lib/api';
 import type { Project, ProjectInput, ProjectKind, ProjectShape } from '@/lib/types';
 
@@ -49,6 +50,7 @@ export default function ProjectForm(props: Props) {
   const [shape, setShape] = useState<ProjectShape>(seed?.shape ?? 'square');
   const [bg, setBg] = useState(seed?.bg ?? '#E6F1FB');
   const [accent, setAccent] = useState(seed?.accent ?? '#185FA5');
+  const [image, setImage] = useState(seed?.image ?? '');
   const [submitting, setSubmitting] = useState(false);
   const [fetching, setFetching] = useState(false);
 
@@ -94,6 +96,7 @@ export default function ProjectForm(props: Props) {
     bg,
     accent,
     shape,
+    image: image.trim() || null,
   });
 
   const save = async () => {
@@ -260,6 +263,25 @@ export default function ProjectForm(props: Props) {
           />
         </Field>
       </div>
+
+      <Field id="image" label="image (URL or /projects/… path; empty shows the shape)">
+        <div className="flex items-center gap-2">
+          <Input
+            id="image"
+            placeholder="https://"
+            value={image}
+            onChange={(e) => setImage(e.target.value)}
+          />
+          <ImageUploader label="upload" onUploaded={setImage} />
+        </div>
+        {image.trim() && (
+          <img
+            src={image.trim()}
+            alt="image preview"
+            className="mt-2 aspect-[2/1] w-full max-w-sm rounded-md border object-cover"
+          />
+        )}
+      </Field>
 
       <div className="grid grid-cols-2 items-end gap-4 md:grid-cols-5">
         <Field id="order" label="order">

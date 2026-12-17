@@ -27,6 +27,7 @@ const data: ProjectInput[] = [
     bg: '#E6F1FB',
     accent: '#185FA5',
     shape: 'square',
+    image: '/projects/aov-post-purchase-upsell.jpg',
   },
   {
     slug: 'aov-checkout-upsell',
@@ -52,6 +53,7 @@ const data: ProjectInput[] = [
     bg: '#FAECE7',
     accent: '#D85A30',
     shape: 'parallelogram',
+    image: '/projects/aov-checkout-upsell.jpg',
   },
   {
     slug: 'avada-shop-sim',
@@ -72,6 +74,7 @@ const data: ProjectInput[] = [
     bg: '#E1F5EE',
     accent: '#1D9E75',
     shape: 'circle',
+    image: '/projects/avada-shop-sim.jpg',
   },
   {
     slug: 'napoleonic-battle-replay',
@@ -94,6 +97,7 @@ const data: ProjectInput[] = [
     bg: '#EEEDFE',
     accent: '#534AB7',
     shape: 'square',
+    image: '/projects/napoleonic-battle-replay.jpg',
   },
   {
     slug: 'hr-management',
@@ -113,6 +117,7 @@ const data: ProjectInput[] = [
     bg: '#E6F1FB',
     accent: '#185FA5',
     shape: 'circle',
+    image: '/projects/hr-management.jpg',
   },
   {
     slug: 'avada-search-tool',
@@ -133,6 +138,7 @@ const data: ProjectInput[] = [
     bg: '#FAECE7',
     accent: '#D85A30',
     shape: 'square',
+    image: '/projects/avada-search-tool.jpg',
   },
   {
     slug: 'ati-crawl-data',
@@ -153,6 +159,7 @@ const data: ProjectInput[] = [
     bg: '#E1F5EE',
     accent: '#1D9E75',
     shape: 'parallelogram',
+    image: '/projects/ati-crawl-data.jpg',
   },
 ];
 
