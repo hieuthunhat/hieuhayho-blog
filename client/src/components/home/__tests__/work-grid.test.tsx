@@ -138,4 +138,15 @@ describe('<WorkGrid />', () => {
     expect(img).toHaveAttribute('src', '/projects/ppu.jpg');
     expect(screen.getAllByRole('img')).toHaveLength(1);
   });
+
+  it('links personal projects to their GitHub repo even without GitHub data', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([]);
+    render(<WorkGrid />);
+
+    const withRepo = seedProjects.filter((p) => p.githubRepo);
+    const codeLinks = await screen.findAllByRole('link', { name: /code/ });
+    expect(codeLinks.map((a) => a.getAttribute('href')).sort()).toEqual(
+      withRepo.map((p) => `https://github.com/${p.githubRepo}`).sort()
+    );
+  });
 });

@@ -43,7 +43,12 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
 function ProjectCard({ project: p }: { project: Project }) {
   const summary = p.summary || p.github?.description || '';
   const live = p.links.live ?? p.github?.homepage ?? undefined;
-  const repo = p.links.repo ?? p.github?.url ?? undefined;
+  // githubRepo alone is enough: the GitHub lookup can fail and the bundled
+  // fallback list has no GitHub data at all.
+  const repo =
+    p.links.repo ??
+    p.github?.url ??
+    (p.githubRepo ? `https://github.com/${p.githubRepo}` : undefined);
   const subtitle =
     p.kind === 'work'
       ? [p.role, p.company].filter(Boolean).join(' · ')
