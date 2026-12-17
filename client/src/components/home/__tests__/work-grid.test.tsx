@@ -125,10 +125,10 @@ describe('<WorkGrid />', () => {
     expect(await screen.findByText(seedProjects[0].name)).toBeInTheDocument();
   });
 
-  it('exposes an anchor target for in-page nav (id="work")', () => {
+  it('leaves the work anchor to WorkReveal', () => {
     vi.mocked(api.projects.list).mockReturnValue(new Promise(() => {}));
     const { container } = render(<WorkGrid />);
-    expect(container.querySelector('#work')).not.toBeNull();
+    expect(container.querySelector('#work')).toBeNull();
   });
 
   it('shows the project image when set, with the project name as alt text', async () => {

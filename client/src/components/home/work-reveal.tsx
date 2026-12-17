@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { defaultIntro } from '@/content/default-intro';
-import { experience } from '@/content/experience';
+import { experience, slideLetterNames } from '@/content/experience';
 import { seedProjects } from '@/content/seed-projects';
 import { clamp, ease, lerp, range, usePrefersReducedMotion, useScrollProgress } from '@/lib/scroll-stage';
 import type { IntroSlide, Project } from '@/lib/types';
@@ -180,7 +180,7 @@ export default function WorkReveal(): JSX.Element {
           ctx.fillRect(x + widths[index] / 2, base + 10, 1, 12);
           const number = project ? String(projects.filter((item) => item.kind === 'work').indexOf(project) + 1).padStart(2, '0') : '—';
           ctx.fillText(number, x + widths[index] / 2, base + 38);
-          if (!mobile) ctx.fillText(project?.name ?? (slide?.label === 'study' ? 'HANU' : slide?.label ?? ''), x + widths[index] / 2, base + 54, widths[index] - 8);
+          if (!mobile) ctx.fillText(project?.name ?? (slide ? slideLetterNames[slide.label] ?? slide.label : ''), x + widths[index] / 2, base + 54, widths[index] - 8);
           ctx.restore();
         }
         x += widths[index];
