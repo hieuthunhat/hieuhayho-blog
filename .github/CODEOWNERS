@@ -1,0 +1,8 @@
+# Single-owner repo. Security-sensitive paths are listed explicitly so they
+# stay owned even if a broader rule is added above them later.
+*                                @hieuthunhat
+/firestore.rules                 @hieuthunhat
+/server/src/lib/admin.ts         @hieuthunhat
+/server/src/middleware/          @hieuthunhat
+/vercel.json                     @hieuthunhat
+/.husky/                         @hieuthunhat

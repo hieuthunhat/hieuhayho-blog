@@ -16,6 +16,11 @@ export const AuthController = {
     ctx.body = { ok: true };
   },
 
+  dev(ctx: Context) {
+    setAuthCookie(ctx, AuthService.loginForLocalDev());
+    ctx.body = { ok: true };
+  },
+
   me(ctx: Context) {
     AuthService.verify(ctx.cookies.get(COOKIE_NAME));
     ctx.body = { admin: true };

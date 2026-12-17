@@ -6,6 +6,8 @@ type AuthCtx = {
   loading: boolean;
   /** Exchange a Google ID token (from Sign in with Google) for the admin session cookie. */
   login: (googleCredential: string) => Promise<void>;
+  /** Local dev only: sign in without Google (API allows it only on the emulator). */
+  devLogin: () => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -37,12 +39,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAdmin(true);
   };
 
+  const devLogin = async () => {
+    await api.auth.dev();
+    setIsAdmin(true);
+  };
+
   const logout = async () => {
     await api.auth.logout();
     setIsAdmin(false);
   };
 
-  return <Ctx.Provider value={{ isAdmin, loading, login, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ isAdmin, loading, login, devLogin, logout }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth(): AuthCtx {

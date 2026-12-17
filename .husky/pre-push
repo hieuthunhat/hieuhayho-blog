@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Installed by `npm install` (prepare -> git config core.hooksPath .husky).
+# Local gate only: green here does not mean CI or Vercel is green.
+set -e
+
+# Git exports GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE to hooks; strip them so
+# child tools discover the repo from cwd (each worktree checks itself).
+for _v in $(git rev-parse --local-env-vars 2>/dev/null); do unset "$_v" 2>/dev/null || true; done
+
+cd "$(git rev-parse --show-toplevel)"
+
+echo "[pre-push] unicode safety"
+node scripts/check-unicode-safety.mjs
+
+echo "[pre-push] typecheck"
+npm run --silent typecheck
+
+echo "[pre-push] client tests"
+npm run --silent test:client
+
+if curl -fsS -o /dev/null "http://${FIRESTORE_EMULATOR_HOST:-localhost:8080}" 2>/dev/null; then
+  echo "[pre-push] server tests (emulator up)"
+  npm run --silent test:server
+else
+  echo "[pre-push] SKIP server tests: Firestore emulator not running (npm run dev:emu)."
+fi

@@ -73,6 +73,8 @@ export const api = {
         throw e;
       }
     },
+    /** Local-dev admin sign-in; the API answers 404 unless it runs on the Firestore emulator. */
+    dev: () => http<{ ok: true }>('/api/auth/dev', { method: 'POST' }),
     logout: () => http<{ ok: true }>('/api/auth/logout', { method: 'POST' }),
   },
   admin: {

@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
   return (
-    <Card className="mt-12">
-      <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
+    <Card className="mx-auto max-w-md">
+      <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
         <p className="text-base text-blue-950">This page doesn't exist.</p>
-        <Button asChild className="bg-blue-700 hover:bg-blue-800">
+        <Button asChild>
           <Link to="/">back home</Link>
         </Button>
       </CardContent>

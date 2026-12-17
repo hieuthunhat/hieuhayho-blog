@@ -13,8 +13,9 @@ server/secrets/
 # emulator persisted data (Firestore --import/--export-on-exit)
 emulator-data/
 
-# claude code local state
-.claude/
+# claude code local state (skills are shared, symlinked from .agents/skills)
+.claude/*
+!.claude/skills/
 
 # vercel cli link state
 .vercel

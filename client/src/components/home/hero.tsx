@@ -7,11 +7,8 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 export default function Hero() {
   return (
     <Card className="mb-6">
-      <CardContent className="p-10">
-        <Badge
-          variant="secondary"
-          className="mb-4 bg-blue-50 text-blue-900 hover:bg-blue-50"
-        >
+      <CardContent className="px-6 py-10">
+        <Badge variant="secondary" className="mb-4">
           <Sparkles className="mr-1.5 h-3 w-3" />
           available for work · 2026
         </Badge>
@@ -23,7 +20,7 @@ export default function Hero() {
           quiet details: tight type, sensible defaults, and code that reads like prose.
         </p>
         <div className="flex gap-2.5">
-          <Button asChild className="bg-blue-700 hover:bg-blue-800">
+          <Button asChild>
             <a href="#work">
               view work
               <ArrowRight className="ml-1.5 h-4 w-4" />

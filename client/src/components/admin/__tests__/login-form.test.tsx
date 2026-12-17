@@ -5,7 +5,7 @@ import { AuthProvider } from '@/lib/auth-provider';
 import AdminLogin from '@/routes/admin/login';
 
 vi.mock('@/lib/api', () => ({
-  api: { auth: { me: vi.fn(), google: vi.fn(), logout: vi.fn() } },
+  api: { auth: { me: vi.fn(), google: vi.fn(), dev: vi.fn(), logout: vi.fn() } },
 }));
 
 // Fake Google Identity Services: renderButton draws a plain button, and the test
@@ -83,6 +83,18 @@ describe('<AdminLogin />', () => {
     await signInWithGoogle();
     await waitFor(() => expect(screen.getByText(/not allowed/i)).toBeInTheDocument());
     expect(screen.queryByTestId('dash')).not.toBeInTheDocument();
+  });
+
+  it('offers a local dev sign-in that goes to /admin (dev builds only)', async () => {
+    clientId = '';
+    (api.auth.dev as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: true });
+    render(<App />);
+    const btn = await screen.findByRole('button', { name: /sign in \(local dev\)/i });
+    await act(async () => {
+      btn.click();
+    });
+    expect(api.auth.dev).toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId('dash')).toBeInTheDocument());
   });
 
   it('explains the missing config when VITE_GOOGLE_CLIENT_ID is not set', async () => {

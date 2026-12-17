@@ -1,9 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import Nav from '@/components/layout/nav';
 import Footer from '@/components/layout/footer';
+import RouteArea from '@/components/layout/route-area';
 import { AuthProvider } from '@/lib/auth-provider';
 import RequireAdmin from '@/components/admin/require-admin';
+import { EditorSkeleton } from '@/components/admin/admin-states';
 import Home from '@/routes/home';
 import Blogs from '@/routes/blogs';
 import BlogDetail from '@/routes/blog-detail';
@@ -11,16 +14,19 @@ import Contact from '@/routes/contact';
 import NotFound from '@/routes/not-found';
 import AdminLogin from '@/routes/admin/login';
 import AdminDashboard from '@/routes/admin/index';
-import AdminPostEditor from '@/routes/admin/post-editor';
 import AdminProjects from '@/routes/admin/projects';
 import AdminProjectEditor from '@/routes/admin/project-editor';
+// Tiptap is heavy and only admins need it: keep it out of the public bundle.
+const AdminPostEditor = lazy(() => import('@/routes/admin/post-editor'));
+const editorFallback = <EditorSkeleton />;
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <RouteArea />
         <Nav />
-        <main className="mx-auto max-w-7xl px-8 pb-16 pt-4">
+        <main className="mx-auto max-w-7xl px-8 pb-16 pt-4 in-data-[layout=full]:max-w-none in-data-[layout=full]:p-0">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/blogs" element={<Blogs />} />
@@ -39,7 +45,9 @@ export default function App() {
               path="/admin/posts/new"
               element={
                 <RequireAdmin>
-                  <AdminPostEditor mode="new" />
+                  <Suspense fallback={editorFallback}>
+                    <AdminPostEditor mode="new" />
+                  </Suspense>
                 </RequireAdmin>
               }
             />
@@ -47,7 +55,9 @@ export default function App() {
               path="/admin/posts/:slug/edit"
               element={
                 <RequireAdmin>
-                  <AdminPostEditor mode="edit" />
+                  <Suspense fallback={editorFallback}>
+                    <AdminPostEditor mode="edit" />
+                  </Suspense>
                 </RequireAdmin>
               }
             />
