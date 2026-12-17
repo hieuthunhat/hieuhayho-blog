@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-provider';
 import { getGoogleClientId, loadGoogleIdentity } from '@/lib/google-identity';
 
@@ -8,7 +9,7 @@ export type LoginFormProps = {
 };
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
-  const { login } = useAuth();
+  const { login, devLogin } = useAuth();
   const clientId = getGoogleClientId();
   const buttonRef = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -58,6 +59,19 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     };
   }, [clientId]);
 
+  const signInForDev = async () => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      await devLogin();
+      onSuccess();
+    } catch (err) {
+      setError((err as { message?: string }).message ?? 'Local sign-in failed — is the API on the emulator?');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <Card className="mx-auto max-w-md">
       <CardContent className="p-8">
@@ -67,9 +81,15 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
           {clientId ? (
             <div ref={buttonRef} aria-busy={submitting} />
           ) : (
-            <p className="text-sm text-destructive">
+            <p className={import.meta.env.DEV ? 'text-sm text-muted-foreground' : 'text-sm text-destructive'}>
               Google Sign-In is not configured: set VITE_GOOGLE_CLIENT_ID and rebuild.
             </p>
+          )}
+          {/* Vite drops this branch from production builds; the API also refuses it off the emulator. */}
+          {import.meta.env.DEV && (
+            <Button variant="outline" onClick={signInForDev} disabled={submitting}>
+              sign in (local dev)
+            </Button>
           )}
           {submitting && <p className="text-sm text-muted-foreground">signing in…</p>}
           {error && <p className="text-sm text-destructive">{error}</p>}

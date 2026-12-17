@@ -23,6 +23,7 @@ In scope: the deployed site and API, this repository's code and config. Out of s
 | Uploaded files | `middleware/upload.ts` | Memory storage, 5 MB cap, jpeg/png/webp/gif only, admin-only |
 | Google ID token | `lib/google-id-token.ts` | Signature, audience, issuer, expiry via `google-auth-library`; verified email must equal the admin email |
 | Admin cookie | `middleware/require-admin.ts` | HS256 verify with `JWT_SECRET`, `sub === 'admin'` |
+| Local dev sign-in `POST /api/auth/dev` | `lib/dev-login.ts`, `services/auth.service.ts` | Issues the admin cookie without Google **only** when `FIRESTORE_EMULATOR_HOST` is set, `NODE_ENV !== 'production'` and `VERCEL` is unset; otherwise 404. The client button exists only in Vite dev builds. Never set `FIRESTORE_EMULATOR_HOST` in a deployed environment |
 | Markdown content | `components/blog/markdown-content.tsx` | Rendered by react-markdown without raw HTML; keep it that way |
 | URL params (`:slug`) | Repositories | Used as a Firestore doc id only, never in a query string or path elsewhere |
 
