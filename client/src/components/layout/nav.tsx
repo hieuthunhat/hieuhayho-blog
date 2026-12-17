@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-provider';
+import { useUnreadMessages } from '@/lib/use-unread-messages';
 
 const baseLinks = [
   { to: '/#work', label: 'work' },
@@ -11,6 +12,7 @@ const baseLinks = [
 
 export default function Nav() {
   const { isAdmin } = useAuth();
+  const unread = useUnreadMessages(isAdmin);
   const links = isAdmin
     ? [...baseLinks, { to: '/admin', label: 'admin' }]
     : baseLinks;
@@ -57,6 +59,17 @@ export default function Nav() {
               </li>
             );
           })}
+          {unread > 0 && (
+            <li>
+              <Link
+                to="/admin/messages"
+                aria-label={`${unread} unread message${unread === 1 ? '' : 's'}`}
+                className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+              >
+                {unread > 99 ? '99+' : unread} new
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
     </nav>

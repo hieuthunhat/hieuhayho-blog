@@ -10,8 +10,9 @@ import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { api } from '@/lib/api';
 import type { ApiError } from '@/lib/types';
 
-type FormState = { name: string; email: string; message: string };
-const empty: FormState = { name: '', email: '', message: '' };
+// `website` is a honeypot: visually hidden, so only bots fill it in.
+type FormState = { name: string; email: string; message: string; website: string };
+const empty: FormState = { name: '', email: '', message: '', website: '' };
 
 export default function Contact() {
   const [form, setForm] = useState<FormState>(empty);
@@ -36,11 +37,16 @@ export default function Contact() {
     setSubmitting(true);
     try {
       await api.contact.send(form);
-      toast.success('Thanks — message received.');
+      toast.success("Thanks — message received. I'll reply to your email.");
       setForm(empty);
     } catch (err) {
-      const msg = (err as ApiError).message ?? 'Something went wrong.';
-      toast.error(`${msg} Try again or email me at ${CONTACT_EMAIL}.`);
+      const { message, status } = err as ApiError;
+      // 429 already says when to retry.
+      toast.error(
+        status === 429
+          ? message
+          : `${message ?? 'Something went wrong.'} Try again or email me at ${CONTACT_EMAIL}.`
+      );
     } finally {
       setSubmitting(false);
     }
@@ -87,6 +93,19 @@ export default function Contact() {
               value={form.message}
               onChange={update('message')}
               rows={6}
+            />
+          </div>
+
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="website">website</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.website}
+              onChange={update('website')}
             />
           </div>
 

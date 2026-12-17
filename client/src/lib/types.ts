@@ -30,6 +30,31 @@ export type ContactPayload = {
   name: string;
   email: string;
   message: string;
+  /** Honeypot: hidden from people, filled by bots. Must stay empty. */
+  website?: string;
+};
+
+export type ContactStatus = 'new' | 'read' | 'replied';
+
+export type ContactReply = {
+  body: string;
+  sentAt: string;
+};
+
+export type ContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  createdAt: string;
+  status: ContactStatus;
+  replies: ContactReply[];
+};
+
+export type ContactInbox = {
+  messages: ContactMessage[];
+  /** Server has Gmail credentials, so replies can be sent from the admin. */
+  emailConfigured: boolean;
 };
 
 export type ApiError = {
