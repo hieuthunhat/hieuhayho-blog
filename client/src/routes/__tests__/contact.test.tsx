@@ -60,6 +60,12 @@ describe('<Contact />', () => {
     await waitFor(() =>
       expect((screen.getByLabelText(/name/i) as HTMLInputElement).value).toBe('')
     );
+    expect(api.contact.send).toHaveBeenCalledWith({
+      name: 'Hieu',
+      email: 'hi@hieu.dev',
+      message: 'This is a test message that is long enough.',
+      website: '',
+    });
   });
 
   it('links to the real profiles, each in a new tab, and no placeholder links', () => {
