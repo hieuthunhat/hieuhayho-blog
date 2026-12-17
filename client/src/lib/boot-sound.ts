@@ -1,7 +1,7 @@
-// The home greeting's boot sound. A recorded file at BOOT_SOUND_URL
-// (client/public/sounds/boot.m4a) wins when deployed; only use one whose licence
-// allows it on a public site (credit it in CHANGELOG). Otherwise a console-boot style chime is synthesised with Web Audio: a low
-// drone swells, an airy whoosh rises, then glassy bells ring over a long tail.
+// The home greeting's boot sound, started by the "press any key" gesture. The
+// recorded file at BOOT_SOUND_URL (client/public/sounds/boot.m4a) wins when
+// deployed; otherwise a console-boot style chime is synthesised with Web Audio:
+// a low drone swells, an airy whoosh rises, then glassy bells ring out.
 
 export const BOOT_SOUND_URL = '/sounds/boot.m4a';
 
@@ -85,11 +85,8 @@ export function playBootSound(ctx: Ctx): void {
 
 // A static asset, not an API call, so it skips lib/api.ts. Anything that is not
 // decodable audio (404, or the SPA's index.html fallback) means "no file".
-function loadBootFile(ctx: Ctx): Promise<AudioBuffer | null> {
-  return fetch(BOOT_SOUND_URL)
-    .then((res) => (res.ok ? res.arrayBuffer() : null))
-    .then((data) => (data ? ctx.decodeAudioData(data) : null))
-    .catch(() => null);
+function decodeBootFile(ctx: Ctx, data: Promise<ArrayBuffer | null>): Promise<AudioBuffer | null> {
+  return data.then((bytes) => (bytes ? ctx.decodeAudioData(bytes) : null)).catch(() => null);
 }
 
 function playBuffer(ctx: Ctx, buffer: AudioBuffer): void {
@@ -99,41 +96,28 @@ function playBuffer(ctx: Ctx, buffer: AudioBuffer): void {
   source.start();
 }
 
-let played = false;
+/** Once per page load: the greeting's "press any key" boot only runs on the first visit to home. */
+export const bootSession = { done: false };
 
 /**
- * Plays the boot chime once per page load. Browsers block audio until the
- * visitor interacts, so if the context starts suspended we wait for the first
- * click/tap/key and play then, as long as `stillRelevant()` says the greeting
- * is still on screen. Returns a cleanup that drops the pending listeners.
+ * Starts downloading the boot sound now; `play()` must be called from inside a
+ * click/tap/key handler. Browsers only let audio start from a user gesture, so
+ * the AudioContext is created there, which makes playback reliable.
  */
-export function bootSoundOnce(stillRelevant: () => boolean): () => void {
-  const AudioCtor = typeof window === 'undefined' ? undefined : window.AudioContext;
-  if (played || !AudioCtor) return () => {};
-  let ctx: AudioContext;
-  try { ctx = new AudioCtor(); } catch { return () => {}; }
-  // Fetch while the visitor is still on the boot bar, so playback starts on time.
-  const file = loadBootFile(ctx);
-  const events = ['pointerdown', 'keydown', 'touchstart'] as const;
-  const detach = () => { for (const e of events) window.removeEventListener(e, onGesture); };
-  const start = () => {
-    if (played) return;
-    played = true;
-    detach();
-    void file.then((buffer) => (buffer ? playBuffer(ctx, buffer) : playBootSound(ctx)));
-  };
-  function onGesture(): void {
-    if (!stillRelevant()) { detach(); return; }
-    void ctx.resume().then(start, () => {});
-  }
-  if (ctx.state === 'running') start();
-  else {
-    for (const e of events) window.addEventListener(e, onGesture);
-    // Some browsers allow autoplay (e.g. high media engagement): try once.
-    void ctx.resume().then(() => { if (ctx.state === 'running' && stillRelevant()) start(); }, () => {});
-  }
-  return () => {
-    detach();
-    if (!played) void ctx.close().catch(() => {});
+export function createBootSound(): { play(): void } {
+  const data = fetch(BOOT_SOUND_URL)
+    .then((res) => (res.ok ? res.arrayBuffer() : null))
+    .catch(() => null);
+  let ctx: Ctx | null = null;
+  return {
+    play() {
+      const AudioCtor = typeof window === 'undefined' ? undefined : window.AudioContext;
+      if (ctx || !AudioCtor) return;
+      let context: Ctx;
+      try { context = new AudioCtor(); } catch { return; }
+      ctx = context;
+      void context.resume().catch(() => {});
+      void decodeBootFile(context, data).then((buffer) => (buffer ? playBuffer(context, buffer) : playBootSound(context)));
+    },
   };
 }

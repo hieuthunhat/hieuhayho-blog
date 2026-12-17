@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createBootSound } from '../boot-sound';
 
 // Any audio node/param: every method chains and returns another stub.
 const stub = (): any => new Proxy(function () {}, {
@@ -7,73 +8,58 @@ const stub = (): any => new Proxy(function () {}, {
   apply: () => stub(),
 });
 
+let contexts = 0;
 let oscillators = 0;
 let sources = 0;
-let resumeNow = () => {};
-// A suspended context, like a browser before the visitor interacts.
 class FakeContext {
-  state: AudioContextState = 'suspended';
+  state: AudioContextState = 'running';
   currentTime = 0;
   sampleRate = 8;
   destination = stub();
-  resume = () => new Promise<void>((done) => { resumeNow = () => { this.state = 'running'; done(); }; });
-  close = vi.fn(() => Promise.resolve());
+  constructor() { contexts++; }
+  resume = () => Promise.resolve();
+  // Like a browser: HTML is not decodable audio.
+  decodeAudioData = (bytes: ArrayBuffer) => (new Uint8Array(bytes)[0] === 0x3c ? Promise.reject(new Error('not audio')) : Promise.resolve(stub()));
   createOscillator = () => { oscillators++; return stub(); };
   createBufferSource = () => { sources++; return stub(); };
-  decodeAudioData = () => Promise.resolve(stub());
-  createGain = stub; createBuffer = stub; createConvolver = stub; createBiquadFilter = stub; createDynamicsCompressor = stub;
+  createGain = stub; createBuffer = stub; createConvolver = stub;
+  createBiquadFilter = stub; createDynamicsCompressor = stub;
 }
 
-const flush = () => new Promise((r) => setTimeout(r, 0));
-async function load() {
-  vi.resetModules();
-  return import('../boot-sound');
-}
+const flush = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
+const respond = (body: BodyInit, status = 200) => vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(body, { status }))));
 
-describe('bootSoundOnce', () => {
+describe('createBootSound', () => {
   beforeEach(() => {
-    oscillators = 0; sources = 0;
+    contexts = 0; oscillators = 0; sources = 0;
     vi.stubGlobal('AudioContext', FakeContext);
-    // No sound file deployed: the request falls through to the SPA's index.html.
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('<!doctype html>', { status: 404 }))));
   });
   afterEach(() => { vi.unstubAllGlobals(); });
 
-  it('plays on the first gesture while the greeting is on screen, once per page load', async () => {
-    const { bootSoundOnce } = await load();
-    bootSoundOnce(() => true);
+  it('prefetches the file but makes no sound until play()', async () => {
+    respond(new ArrayBuffer(8));
+    createBootSound();
     await flush();
-    expect(oscillators).toBe(0);
-    window.dispatchEvent(new Event('pointerdown'));
-    resumeNow();
-    await flush();
-    expect(oscillators).toBeGreaterThan(0);
-    const played = oscillators;
-    bootSoundOnce(() => true);
-    window.dispatchEvent(new Event('pointerdown'));
-    resumeNow();
-    await flush();
-    expect(oscillators).toBe(played);
-  });
-
-  it('stays silent when the first gesture comes after the greeting', async () => {
-    const { bootSoundOnce } = await load();
-    bootSoundOnce(() => false);
-    window.dispatchEvent(new Event('keydown'));
-    resumeNow();
-    await flush();
-    expect(oscillators).toBe(0);
-  });
-
-  it('plays the recorded boot sound when the file is deployed', async () => {
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(new ArrayBuffer(8)))));
-    const { bootSoundOnce } = await load();
-    bootSoundOnce(() => true);
-    window.dispatchEvent(new Event('pointerdown'));
-    resumeNow();
-    await flush(); await flush();
     expect(fetch).toHaveBeenCalledWith('/sounds/boot.m4a');
+    expect(contexts).toBe(0);
+  });
+
+  it('plays the recorded file once, however often play() is called', async () => {
+    respond(new ArrayBuffer(8));
+    const sound = createBootSound();
+    sound.play(); sound.play();
+    await flush();
+    expect(contexts).toBe(1);
     expect(sources).toBe(1);
     expect(oscillators).toBe(0);
+  });
+
+  it('falls back to the synthesised chime when the file is missing', async () => {
+    // Vercel/Vite answer a missing asset with the SPA's index.html.
+    respond('<!doctype html>', 200);
+    const sound = createBootSound();
+    sound.play();
+    await flush();
+    expect(oscillators).toBeGreaterThan(0);
   });
 });

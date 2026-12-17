@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { defaultIntro } from '@/content/default-intro';
 import { api } from '@/lib/api';
@@ -60,9 +60,19 @@ describe('Greeting', () => {
 // Keep the real AboutCard contract, but isolate scroll input and canvas drawing.
 import * as scrollStage from '@/lib/scroll-stage';
 import * as greetingCanvas from '../greeting-canvas';
+import * as bootSound from '@/lib/boot-sound';
+
+// Drive requestAnimationFrame by hand: frame(ms) runs the queued callbacks at that time.
+function manualFrames() {
+  let queue: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { queue.push(cb); return queue.length; });
+  vi.stubGlobal('cancelAnimationFrame', () => { queue = []; });
+  return (ms: number) => act(() => { const run = queue; queue = []; run.forEach((cb) => cb(ms)); });
+}
 
 describe('animated greeting timeline', () => {
   beforeEach(() => {
+    bootSound.bootSession.done = false;
     vi.spyOn(greetingCanvas, 'createGreetingCanvas').mockReturnValue({ draw: vi.fn(), resize: vi.fn() });
   });
 
@@ -93,6 +103,59 @@ describe('animated greeting timeline', () => {
     expect(document.documentElement.dataset.homeIntro).toBe('');
     unmount();
     expect(document.documentElement.dataset.homeIntro).toBeUndefined();
+  });
+
+  it('fills the boot bar, waits for any key, then plays the sound and draws the word', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const play = vi.fn();
+    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
+    const frame = manualFrames();
+    render(<Greeting />);
+    const draw = vi.mocked(greetingCanvas.createGreetingCanvas).mock.results[0].value.draw;
+    frame(0); frame(1000);
+    expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
+    expect(screen.queryByText('press any key')).toBeNull();
+    frame(2000);
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(screen.getByText('press any key')).toBeInTheDocument();
+    // Shortcuts and Tab are not "any key"; the word waits.
+    fireEvent.keyDown(window, { key: 'r', metaKey: true });
+    fireEvent.keyDown(window, { key: 'Tab' });
+    frame(2500);
+    expect(play).not.toHaveBeenCalled();
+    expect(draw).not.toHaveBeenCalled();
+    // Space would scroll the page away from the greeting.
+    expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('press any key')).toBeNull();
+    frame(2600); frame(3000); frame(3100);
+    expect(screen.queryByText('booting hieu.dev')).toBeNull();
+    // The word starts from the top of its timeline once the bar has faded.
+    expect(draw).toHaveBeenCalled();
+    expect(draw.mock.calls[0][0]).toBeLessThan(0.5);
+    expect(draw.mock.calls[0][1]).toBe(0);
+    expect(bootSound.bootSession.done).toBe(true);
+  });
+
+  it('a press while the bar is still filling goes straight on at 100%', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const play = vi.fn();
+    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(0); frame(500);
+    fireEvent.pointerDown(window);
+    expect(play).toHaveBeenCalledTimes(1);
+    frame(1900); frame(2300);
+    expect(screen.queryByText('press any key')).toBeNull();
+    expect(screen.queryByText('booting hieu.dev')).toBeNull();
+  });
+
+  it('boots once per page load', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    bootSound.bootSession.done = true;
+    render(<Greeting />);
+    expect(screen.queryByText('booting hieu.dev')).toBeNull();
   });
 
   it('shows a boot progress bar before the word, gone once the visitor scrolls', () => {

@@ -1,17 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp, ease, lerp, range, usePrefersReducedMotion, useScrollProgress } from '@/lib/scroll-stage';
 import { useIntro } from '@/lib/use-intro';
-import { bootSoundOnce } from '@/lib/boot-sound';
+import { bootSession, createBootSound } from '@/lib/boot-sound';
 import AboutCard from './about-card';
 import { createGreetingCanvas } from './greeting-canvas';
 
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };
 const EMPTY_FRAME: Frame = { width: 0, height: 0, x: 0, y: 0, photoWidth: 0, photoHeight: 0 };
-// Fake console boot before the word draws: the bar fills over BOOT_FILL, holds at
-// 100% and fades, then the canvas timeline (0 → 6.4s) starts at BOOT seconds.
+// Console-style boot before the word draws: the bar fills over BOOT_FILL, then
+// waits for "press any key" (browsers only allow sound after a gesture). The
+// press plays the boot sound, the bar fades over BOOT_FADE, and the canvas
+// timeline (0 → INTRO s) starts. Once per page load; scrolling skips it.
 const BOOT_FILL = 1.9;
-const BOOT = 2.3;
+const BOOT_FADE = 0.25;
 const INTRO = 6.4;
+const PRESS_EVENTS = ['pointerdown', 'keydown'] as const;
+// Not "any key": focus moves and lone modifiers (shortcuts are checked separately).
+const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape']);
+// Keys that would scroll the page away from the greeting while it waits.
+const SCROLL_KEYS = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
 // Uneven fill with two stalls so it reads like real loading, not a tween.
 const BOOT_KEYS: Array<[number, number]> = [[0, 0], [0.14, 0.18], [0.3, 0.37], [0.48, 0.41], [0.62, 0.74], [0.78, 0.82], [0.9, 0.97], [1, 1]];
 function bootFill(x: number): number {
@@ -36,7 +43,11 @@ export default function Greeting(): JSX.Element {
   const [coarse, setCoarse] = useState(false);
   const [selected, setSelected] = useState(0);
   const [frame, setFrame] = useState<Frame>(EMPTY_FRAME);
-  const [booting, setBooting] = useState(true);
+  const [booting, setBooting] = useState(() => !bootSession.done);
+  const [waiting, setWaiting] = useState(false);
+  const pressed = useRef(false);
+  const fadeFrom = useRef<number | null>(null);
+  const introStart = useRef<number | null>(null);
   const bootRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
@@ -66,9 +77,8 @@ export default function Greeting(): JSX.Element {
     let disposed = false;
     const resize = () => {
       renderer.current?.resize();
-      const t = (performance.now() - (started.current ?? performance.now())) / 1000 - BOOT;
       if (currentSp.current > 0) renderer.current?.draw(INTRO, currentSp.current);
-      else if (t >= 0) renderer.current?.draw(t, 0);
+      else if (introStart.current !== null) renderer.current?.draw((performance.now() - introStart.current) / 1000, 0);
     };
     window.addEventListener('resize', resize);
     // Rebuild metrics when the bundled font finishes loading, without replaying the intro.
@@ -80,13 +90,32 @@ export default function Greeting(): JSX.Element {
     };
   }, [staticMode]);
 
-  // Boot chime as the word starts drawing; dropped once the visitor has scrolled past it.
   const showBoot = !staticMode && booting && sp === 0;
-  // Scrolling skips the boot for good, so scrolling back up never replays it.
-  useEffect(() => { if (sp > 0) setBooting(false); }, [sp]);
+  // Scrolling skips the boot (and its sound) for good: scrolling back up shows the finished word.
   useEffect(() => {
-    if (staticMode || booting) return;
-    return bootSoundOnce(() => currentSp.current <= 0.22);
+    if (sp === 0 || !booting) return;
+    bootSession.done = true;
+    introStart.current ??= -1e9;
+    setWaiting(false);
+    setBooting(false);
+  }, [sp, booting]);
+
+  // "Press any key": the gesture itself starts the sound, so it plays every time.
+  useEffect(() => {
+    if (staticMode || !booting) return;
+    const sound = createBootSound();
+    const press = (event: Event) => {
+      if (event instanceof KeyboardEvent) {
+        if (event.metaKey || event.ctrlKey || event.altKey || IGNORED_KEYS.has(event.key)) return;
+        if (SCROLL_KEYS.has(event.key)) event.preventDefault();
+      }
+      if (pressed.current) return;
+      pressed.current = true;
+      sound.play();
+      setWaiting(false);
+    };
+    for (const name of PRESS_EVENTS) window.addEventListener(name, press);
+    return () => { for (const name of PRESS_EVENTS) window.removeEventListener(name, press); };
   }, [staticMode, booting]);
 
   useEffect(() => {
@@ -94,25 +123,38 @@ export default function Greeting(): JSX.Element {
     let raf = 0;
     const draw = (now: number) => {
       started.current ??= now;
-      const elapsed = (now - started.current) / 1000;
-      const t = elapsed - BOOT;
-      if (sp === 0 && t < 0) {
+      if (booting) {
+        if (sp > 0) return;
         // Boot bar: write straight to the DOM, no React render per frame.
+        const elapsed = (now - started.current) / 1000;
         const fill = bootFill(clamp(elapsed / BOOT_FILL));
         if (barRef.current) barRef.current.style.transform = `scaleX(${fill})`;
         if (percentRef.current) percentRef.current.textContent = `${Math.round(fill * 100)}%`;
-        if (bootRef.current) bootRef.current.style.opacity = String(1 - range(elapsed, BOOT - 0.25, BOOT));
+        if (elapsed >= BOOT_FILL) {
+          // Full: idle until the press (the loop restarts when `waiting` flips back).
+          if (!pressed.current) { setWaiting(true); return; }
+          fadeFrom.current ??= now;
+          const fade = clamp((now - fadeFrom.current) / 1000 / BOOT_FADE);
+          if (bootRef.current) bootRef.current.style.opacity = String(1 - fade);
+          if (fade >= 1) {
+            bootSession.done = true;
+            introStart.current = now;
+            setBooting(false);
+            return;
+          }
+        }
         raf = requestAnimationFrame(draw);
         return;
       }
-      setBooting(false);
+      introStart.current ??= now;
+      const t = (now - introStart.current) / 1000;
       // Native scrolling can skip the load animation immediately.
       renderer.current?.draw(sp > 0 ? Math.max(INTRO, t) : t, sp);
       if (t < INTRO && sp === 0) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [sp, staticMode]);
+  }, [sp, staticMode, booting, waiting]);
 
   useLayoutEffect(() => {
     if (staticMode) return;
@@ -186,6 +228,9 @@ export default function Greeting(): JSX.Element {
               </div>
               <div className="h-[3px] overflow-hidden rounded-full bg-white/10">
                 <div ref={barRef} className="h-full origin-left bg-[#60a5fa] shadow-[0_0_12px_#60a5fa]" style={{ transform: 'scaleX(0)' }} />
+              </div>
+              <div className="mt-8 h-4 text-center text-xs tracking-[0.3em] text-blue-100">
+                {waiting && <span className="animate-pulse">{coarse ? 'tap to start' : 'press any key'}</span>}
               </div>
             </div>
           </div>
