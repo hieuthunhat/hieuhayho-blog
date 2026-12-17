@@ -138,7 +138,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
     <div
       role="toolbar"
       aria-label="formatting"
-      className="sticky top-16 z-10 flex flex-wrap items-center gap-1 border-y bg-blue-50/80 px-3 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-blue-50/70"
+      className="sticky top-[calc(4rem+3.25rem)] z-10 flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5"
     >
       <Group>
         <Tool label="Undo" shortcut={`${MOD}Z`} onClick={() => chain().undo().run()} disabled={!state.canUndo}>
@@ -260,7 +260,7 @@ function SelectionMenu({ editor }: { editor: Editor }) {
 
 function Group({ children, last }: { children: ReactNode; last?: boolean }) {
   return (
-    <div className={cn('flex items-center gap-0.5', !last && 'mr-1 border-r border-blue-200/70 pr-1.5')}>
+    <div className={cn('flex items-center gap-0.5', !last && 'mr-1 border-r border-slate-200 pr-1.5')}>
       {children}
     </div>
   );
@@ -293,8 +293,8 @@ function Tool({
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        'inline-flex size-8 items-center justify-center rounded-md text-blue-900/60 transition-colors hover:bg-white hover:text-blue-950 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4',
-        active && 'bg-white text-primary shadow-sm ring-1 ring-blue-200 hover:text-primary'
+        'inline-flex size-8 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4',
+        active && 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200'
       )}
     >
       {children}
