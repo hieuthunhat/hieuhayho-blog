@@ -21,6 +21,11 @@ export type Props = { mode: 'new'; initial?: undefined } | { mode: 'edit'; initi
 
 type View = 'write' | 'preview';
 
+const STATUS_OPTIONS: { value: PostStatus; label: string; hint: string }[] = [
+  { value: 'draft', label: 'Draft', hint: 'Only you can see it' },
+  { value: 'published', label: 'Published', hint: 'Visible on /blogs' },
+];
+
 export default function PostEditor(props: Props) {
   const nav = useNavigate();
   const seed: Post | null = props.mode === 'edit' ? props.initial : null;
@@ -113,10 +118,12 @@ export default function PostEditor(props: Props) {
     }
   };
 
+  const tags = parseTags(tagsRaw);
+
   const previewPost = {
     title: title.trim(),
     content,
-    tags: parseTags(tagsRaw),
+    tags,
     coverImageUrl,
     publishedAt: status === 'published' ? seed?.publishedAt ?? new Date().toISOString() : null,
     readingMinutes: readingMinutes(content),
@@ -202,23 +209,41 @@ export default function PostEditor(props: Props) {
           )}
         </div>
 
-        <aside aria-label="Post settings" className="flex flex-col gap-5 border-t border-slate-200 p-6 lg:border-t-0 lg:border-l">
-          <Field label="Status">
-            <Segmented
-              label="Status"
-              value={status}
-              onChange={setStatus}
-              className="w-full"
-              options={[
-                { value: 'draft', label: 'Draft' },
-                { value: 'published', label: 'Published' },
-              ]}
-            />
-          </Field>
+        <aside aria-label="Post settings" className="flex flex-col gap-6 border-t border-slate-200 p-6 lg:border-t-0 lg:border-l">
+          <h2 className="text-sm font-semibold text-blue-950">Post settings</h2>
 
-          <Field label="Slug" htmlFor="slug">
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-sm font-medium text-blue-950">Status</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {STATUS_OPTIONS.map((o) => (
+                <label
+                  key={o.value}
+                  className={cn(
+                    'flex cursor-pointer flex-col gap-0.5 rounded-lg border bg-white px-3 py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-600',
+                    status === o.value ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="status"
+                    value={o.value}
+                    checked={status === o.value}
+                    onChange={() => setStatus(o.value)}
+                    aria-labelledby={`status-${o.value}`}
+                    aria-describedby={`status-${o.value}-hint`}
+                    className="sr-only"
+                  />
+                  <span id={`status-${o.value}`} className="text-sm font-medium text-blue-950">{o.label}</span>
+                  <span id={`status-${o.value}-hint`} className="text-xs text-muted-foreground">{o.hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <Field label="Slug" htmlFor="slug" hint={`hieu.dev/blogs/${slug}`}>
             <Input
               id="slug"
+              aria-describedby="slug-hint"
               value={slug}
               onChange={(e) => {
                 setSlugTouched(true);
@@ -227,9 +252,10 @@ export default function PostEditor(props: Props) {
             />
           </Field>
 
-          <Field label="Excerpt" htmlFor="excerpt">
+          <Field label="Excerpt" htmlFor="excerpt" hint="Shown on the /blogs list">
             <Textarea
               id="excerpt"
+              aria-describedby="excerpt-hint"
               rows={3}
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
@@ -239,37 +265,51 @@ export default function PostEditor(props: Props) {
           <Field label="Tags" htmlFor="tags">
             <Input
               id="tags"
-              placeholder="comma, separated"
+              placeholder="design, craft"
               value={tagsRaw}
               onChange={(e) => setTagsRaw(e.target.value)}
             />
+            {tags.length > 0 && (
+              <ul aria-label="Tags preview" className="flex flex-wrap gap-1.5">
+                {tags.map((t) => (
+                  <li key={t} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Field>
 
           <Field label="Cover image">
             {coverImageUrl ? (
               <img src={coverImageUrl} alt="" className="aspect-[2/1] w-full rounded-lg object-cover" />
             ) : (
-              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
-                no cover
+              <div className="flex aspect-[2/1] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-slate-300 text-center">
+                <span className="text-sm text-slate-700">No cover yet</span>
+                <span className="text-xs text-muted-foreground">2:1, at least 1200 px wide</span>
               </div>
             )}
             <div className="flex gap-2">
               <ImageUploader
-                label={coverImageUrl ? 'replace cover' : 'upload cover'}
+                label={coverImageUrl ? 'Replace cover' : 'Upload cover'}
                 onUploaded={(u) => setCoverImageUrl(u)}
               />
               {coverImageUrl && (
                 <Button variant="outline" onClick={() => setCoverImageUrl(null)}>
-                  remove
+                  Remove
                 </Button>
               )}
             </div>
           </Field>
 
           {props.mode === 'edit' && (
-            <div className="border-t pt-5">
-              <Button variant="destructive" className="w-full" onClick={remove}>
-                delete post
+            <div className="border-t border-slate-200 pt-6">
+              <Button
+                variant="outline"
+                className="w-full border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                onClick={remove}
+              >
+                Delete post
               </Button>
             </div>
           )}
@@ -297,16 +337,14 @@ function Segmented<T extends string>({
   value,
   onChange,
   options,
-  className,
 }: {
   label: string;
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
-  className?: string;
 }) {
   return (
-    <fieldset className={cn('inline-flex h-8 shrink-0 items-center rounded-lg border bg-slate-100 p-0.5', className)}>
+    <fieldset className="inline-flex h-8 shrink-0 items-center rounded-lg border bg-slate-100 p-0.5">
       <legend className="sr-only">{label}</legend>
       {options.map((o) => (
         <label

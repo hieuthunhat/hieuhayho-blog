@@ -109,6 +109,36 @@ describe('<AdminPostEditor mode="new" />', () => {
     );
   });
 
+  it('sets status with the radio cards and saves it', async () => {
+    (api.admin.posts.create as ReturnType<typeof vi.fn>).mockResolvedValue({ slug: 'x' });
+    const user = userEvent.setup();
+    setup('/admin/posts/new');
+    const heading = await screen.findByRole('heading', { level: 1, name: 'New post' });
+    await user.click(screen.getByRole('radio', { name: /published/i }));
+    expect(within(heading.parentElement!).getByText('Published')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() =>
+      expect(api.admin.posts.create).toHaveBeenCalledWith(expect.objectContaining({ status: 'published' }))
+    );
+  });
+
+  it('describes the slug with its public URL', async () => {
+    const user = userEvent.setup();
+    setup('/admin/posts/new');
+    await waitFor(() => screen.getByLabelText(/title/i));
+    await user.type(screen.getByLabelText(/title/i), 'Hello World');
+    expect(screen.getByLabelText('Slug')).toHaveAccessibleDescription('hieu.dev/blogs/hello-world');
+  });
+
+  it('previews parsed tags as chips', async () => {
+    const user = userEvent.setup();
+    setup('/admin/posts/new');
+    await waitFor(() => screen.getByLabelText(/title/i));
+    await user.type(screen.getByLabelText(/tags/i), 'a, b');
+    const list = screen.getByRole('list', { name: 'Tags preview' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+  });
+
   it('saves the editor content and previews it rendered', async () => {
     (api.admin.posts.create as ReturnType<typeof vi.fn>).mockResolvedValue({ slug: 'hello' });
     const user = userEvent.setup();
