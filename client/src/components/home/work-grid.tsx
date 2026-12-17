@@ -133,7 +133,7 @@ export default function WorkGrid() {
   const projects = useProjects();
 
   return (
-    <section id="work" className="mb-6">
+    <section className="mb-6">
       {projects === null ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Skeleton className="h-56" />

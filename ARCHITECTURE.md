@@ -33,10 +33,11 @@ Vercel (`vercel.json`): `buildCommand` builds the client only; `rewrites` send `
 
 - **Entry:** `main.tsx` -> `App.tsx` (`react-router-dom` v7 routes, `AuthProvider`, `Toaster`). Admin editor route is `lazy()`-loaded so Tiptap stays out of the public bundle.
 - **Routes:** `/`, `/blogs`, `/blogs/:slug`, `/contact`, `/admin/login`, `/admin`, `/admin/posts/new`, `/admin/posts/:slug/edit`, `/admin/projects`, `/admin/projects/new`, `/admin/projects/:slug/edit`, `/admin/intro`, `*` (not found). Admin routes are wrapped in `RequireAdmin`.
-- **Components:** `components/home` (hero, stats, work grid, tools, contact CTA), `components/blog` (post card, meta, `PostArticle`, `MarkdownContent`), `components/admin` (login, dashboard table, post editor, rich text editor, image uploader, project form), `components/layout` (nav, footer, `PageHeader`), `components/ui` (shadcn primitives).
+- **Components:** `components/home` (greeting, about card, work reveal, chapters, work grid, tools, contact CTA), `components/blog` (post card, meta, `PostArticle`, `MarkdownContent`), `components/admin` (login, dashboard table, post editor, rich text editor, image uploader, project form), `components/layout` (nav, footer, `PageHeader`), `components/ui` (shadcn primitives).
 - **Data:** `lib/api.ts` is the only HTTP client (`posts`, `projects`, `intro`, `contact`, `auth`, `admin` namespaces). No global store: pages fetch on mount; auth state lives in `lib/auth-provider.tsx` (`/api/auth/me` on load).
-- **Projects:** the home work grid reads `GET /api/projects`; when that list is empty or the request fails it falls back to the bundled `content/seed-projects.ts`.
-- **Intro:** the home intro reads `GET /api/intro`; on 404 or failure it shows the bundled `content/default-intro.ts`.
+- **Home:** the v13 full-bleed greeting → panel → about card stage precedes the work reveal → experience stage. Three chapters follow: the untitled paper project list, sky stack (04), and night contact (05), then the site-wide footer. The greeting owns the only `h1`; WorkReveal owns `#work`. Reduced motion renders static final states.
+- **Projects:** `lib/use-projects.ts` shares one `GET /api/projects` request across the work reveal, work grid and tools card; when empty or failed it falls back to `content/seed-projects.ts`.
+- **Intro:** the greeting reads `GET /api/intro`; on 404 or failure it shows the bundled `content/default-intro.ts`.
 - **Styling:** Tailwind v4 with theme tokens in `globals.css`; the blueprint dot grid is on the viewport background. `PROSE_CLASSES` is shared by the editor surface, the preview, and the public article so they look identical.
 
 ## 4. API layer (`server/`)
@@ -75,7 +76,7 @@ Errors: throw `httpError(status, message)`; `error-handler.ts` returns `{ messag
 
 - **`posts/{slug}`** — `slug, title, excerpt, content (Markdown), tags[], status ('draft'|'published'), publishedAt|null, createdAt, updatedAt, readingMinutes, coverImageUrl|null`. `publishedAt` is set the first time status becomes `published`. `readingMinutes` is recomputed on every save. Index: `status ASC, publishedAt DESC` (`firestore.indexes.json`).
 - **`projects/{slug}`** — `slug, kind ('work'|'personal'), name, summary, highlights[], role|null, company|null, startDate ('YYYY-MM'), endDate|null (ongoing), tags[], links {live?, repo?}, githubRepo ('owner/name')|null, order, visible, bg, accent, shape, image|null, createdAt, updatedAt`. GitHub info (description, language, stars, homepage) is fetched at read time and cached in memory (1 h, failures 5 min); set `GITHUB_TOKEN` to lift the 60 req/h anonymous limit. Seed with `npm run seed:projects` (does not touch posts).
-- **`site/intro`** — `badge, heading, slides[] ({label, body, image|null}, 1–5; body paragraphs split on a blank line; image = http(s) URL or /path), stats[] ({label, value}, max 4), updatedAt`. One doc; `site` holds singleton page content.
+- **`site/intro`** — `slides[] ({label, body, image|null}, 1–5; body paragraphs split on a blank line; image = http(s) URL or /path), stats[] ({label, value}, max 4), updatedAt`. One doc; `site` holds singleton page content. The intro model has no heading or badge; the greeting replaces that hero copy.
 - **`contact_submissions/{autoId}`** — `name, email, message, createdAt, ip`.
 - Types are mirrored in `server/src/types.ts` and `client/src/lib/types.ts`.
 

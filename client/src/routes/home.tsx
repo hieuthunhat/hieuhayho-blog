@@ -1,4 +1,5 @@
-import Intro from '@/components/home/intro';
+import Greeting from '@/components/home/greeting';
+import WorkReveal from '@/components/home/work-reveal';
 import WorkGrid from '@/components/home/work-grid';
 import ToolsCard from '@/components/home/tools-card';
 import ContactCTA from '@/components/home/contact-cta';
@@ -6,37 +7,37 @@ import Chapters, { type Chapter } from '@/components/home/chapters';
 
 const CHAPTERS: Chapter[] = [
   {
-    id: 'intro',
-    label: 'intro',
-    tone: 'paper',
-    content: <Intro />,
-  },
-  {
     id: 'chapter-work',
     label: 'work',
-    title: 'work',
-    lede: 'Products shipped with small teams — from first sketch to production.',
-    tone: 'mist',
+    tone: 'paper',
     content: <WorkGrid />,
   },
   {
     id: 'chapter-stack',
     label: 'stack',
+    number: '04',
     title: 'stack',
-    lede: 'A short list of tools, kept short on purpose.',
+    lede: 'What I actually ship with — counted from the projects above.',
     tone: 'sky',
     content: <ToolsCard />,
   },
   {
     id: 'chapter-contact',
     label: 'contact',
+    number: '05',
     title: 'say hello',
-    lede: 'Open for freelance and contract work.',
+    lede: 'Questions, ideas, or just want to talk shop — I read every message.',
     tone: 'night',
     content: <ContactCTA />,
   },
 ];
 
 export default function Home() {
-  return <Chapters chapters={CHAPTERS} />;
+  return (
+    <>
+      <Greeting />
+      <WorkReveal />
+      <Chapters chapters={CHAPTERS} />
+    </>
+  );
 }

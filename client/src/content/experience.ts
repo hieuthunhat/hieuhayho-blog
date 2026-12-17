@@ -1,3 +1,6 @@
+// Display names for intro slides used as work letter images. Other slides keep their label.
+export const slideLetterNames: Record<string, string> = { study: 'HANU' };
+
 export type ExperienceRow = {
   years: string;
   role: string;

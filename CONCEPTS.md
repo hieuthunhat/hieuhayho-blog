@@ -50,7 +50,7 @@ A portfolio entry in `projects/{slug}`, shown in the home work grid and managed 
 
 ### Intro
 
-The first section of the home page (badge, heading, 1–5 slides shown one at a time in the hero card, up to 4 stats), stored in `site/intro` and edited at `/admin/intro`. Until it is saved, or when `GET /api/intro` fails, the home page shows `client/src/content/default-intro.ts`.
+The about-card content (1–5 slides and up to 4 stats), stored in `site/intro` and edited at `/admin/intro`. The model has no heading or badge. The v13 home runs greeting → panel → about card → work reveal and experience → project list → stack → contact → footer; the greeting supplies the only `h1`. Scrolling drives the slides; reduced motion uses click-through tabs. Until it is saved, or when `GET /api/intro` fails, the home page shows `client/src/content/default-intro.ts`.
 
 ### Seed Projects
 

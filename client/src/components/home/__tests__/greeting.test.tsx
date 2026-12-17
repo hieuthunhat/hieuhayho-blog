@@ -1,6 +1,9 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { defaultIntro } from '@/content/default-intro';
+import { api } from '@/lib/api';
+import type { Intro } from '@/lib/types';
 import Greeting from '../greeting';
 
 vi.mock('@/lib/api', () => ({ api: { intro: { get: vi.fn().mockResolvedValue(null) } } }));
@@ -89,5 +92,95 @@ describe('animated greeting timeline', () => {
     progress.mockReturnValue(1);
     rerender(<Greeting />);
     expect(screen.getByText(defaultIntro.slides.at(-1)!.label)).toBeVisible();
+  });
+});
+
+// Intro content contracts carried forward from the retired hero.
+
+const stored: Intro = {
+  slides: [
+    { label: 'about', body: 'First paragraph.\n\nSecond paragraph.', image: '/intro/hanoi.jpg' },
+    { label: 'study', body: 'Studied things.', image: null },
+    { label: 'work', body: 'Builds things.', image: 'https://example.com/work.jpg' },
+  ],
+  stats: [{ label: 'production projects', value: '6' }],
+  updatedAt: '2026-12-17T00:00:00.000Z',
+};
+
+describe('Greeting intro content', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+  });
+
+  it('renders stored paragraphs and stats', async () => {
+    vi.mocked(api.intro.get).mockResolvedValueOnce(stored);
+    render(<Greeting />);
+    expect((await screen.findByText('First paragraph.')).closest('p')).toHaveTextContent('First paragraph.');
+    expect(screen.getByText('Second paragraph.').tagName).toBe('P');
+    expect(screen.getByText('production projects')).toBeInTheDocument();
+    expect(screen.getByText('6')).toBeInTheDocument();
+  });
+
+  it('shows one slide at a time through tabs, arrows and arrow keys', async () => {
+    vi.mocked(api.intro.get).mockResolvedValueOnce(stored);
+    const user = userEvent.setup();
+    render(<Greeting />);
+    const about = await screen.findByRole('tab', { name: /about/ });
+    const study = screen.getByRole('tab', { name: /study/ });
+    const work = screen.getByRole('tab', { name: /work/ });
+    expect(about).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'previous slide' })).toBeDisabled();
+    await user.click(work);
+    expect(work).toHaveAttribute('aria-selected', 'true');
+    expect(about).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByText('Builds things.')).toBeInTheDocument();
+    expect(screen.queryByText('First paragraph.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'next slide' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'previous slide' }));
+    expect(study).toHaveAttribute('aria-selected', 'true');
+    study.focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(about).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowRight}');
+    expect(study).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the active image and none for a slide without one', async () => {
+    vi.mocked(api.intro.get).mockResolvedValueOnce(stored);
+    const user = userEvent.setup();
+    const { container } = render(<Greeting />);
+    await screen.findByRole('tab', { name: /about/ });
+    const shown = () => Array.from(container.querySelectorAll('img')).filter(img => img.style.opacity === '1').map(img => img.getAttribute('src'));
+    expect(shown()).toEqual(['/intro/hanoi.jpg']);
+    await user.click(screen.getByRole('tab', { name: /study/ }));
+    expect(shown()).toEqual([]);
+    await user.click(screen.getByRole('tab', { name: /work/ }));
+    expect(shown()).toEqual(['https://example.com/work.jpg']);
+  });
+
+  it('renders no images when no slide has an image', async () => {
+    vi.mocked(api.intro.get).mockResolvedValueOnce({ ...stored, slides: stored.slides.map(slide => ({ ...slide, image: null })) });
+    const { container } = render(<Greeting />);
+    await screen.findByText('First paragraph.');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it.each([
+    ['no intro is saved', () => vi.mocked(api.intro.get).mockResolvedValueOnce(null)],
+    ['the API fails', () => vi.mocked(api.intro.get).mockRejectedValueOnce(new Error('down'))],
+  ])('falls back to default slide content when %s', async (_name, arrange) => {
+    arrange();
+    render(<Greeting />);
+    expect(await screen.findByRole('tabpanel')).toHaveTextContent(defaultIntro.slides[0].body);
+  });
+
+  it('renders no stats list when there are no stats', async () => {
+    vi.mocked(api.intro.get).mockResolvedValueOnce({ ...stored, stats: [] });
+    render(<Greeting />);
+    await screen.findByText('First paragraph.');
+    expect(screen.queryByRole('list', { name: 'at a glance' })).not.toBeInTheDocument();
   });
 });
