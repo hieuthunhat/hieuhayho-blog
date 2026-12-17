@@ -93,8 +93,6 @@ export type IntroSlide = { label: string; body: string; image: string | null };
 
 /** Home page intro, stored as `site/intro`. */
 export type IntroInput = {
-  badge: string;
-  heading: string;
   /** 1–5 slides in the hero card, in order. */
   slides: IntroSlide[];
   /** At most 4. */

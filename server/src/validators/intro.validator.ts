@@ -47,12 +47,7 @@ function parseSlides(v: unknown): IntroSlide[] {
 export function parseIntroInput(body: unknown): IntroInput {
   const b = (body ?? {}) as Record<string, unknown>;
 
-  const heading = text(b.heading, 'heading', 160);
-  if (!heading) throw httpError(400, 'Missing field: heading');
-
   return {
-    badge: text(b.badge, 'badge', 80),
-    heading,
     slides: parseSlides(b.slides),
     stats: parseStats(b.stats),
   };

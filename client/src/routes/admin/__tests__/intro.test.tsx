@@ -15,8 +15,6 @@ import { defaultIntro } from '@/content/default-intro';
 import type { Intro } from '@/lib/types';
 
 const stored: Intro = {
-  badge: 'badge',
-  heading: 'Heading',
   slides: [
     { label: 'about', body: 'One.', image: '/intro/hanoi.jpg' },
     { label: 'work', body: 'Two.\n\nThree.', image: null },
@@ -38,9 +36,9 @@ describe('/admin/intro', () => {
   it('loads the saved intro into the form, one label and body per slide', async () => {
     vi.mocked(api.admin.intro.get).mockResolvedValue(stored);
     renderPage();
-    expect(await screen.findByLabelText('heading')).toHaveValue('Heading');
-    expect(screen.getByLabelText('badge')).toHaveValue('badge');
-    expect(screen.getByLabelText('slide 1 label')).toHaveValue('about');
+    expect(await screen.findByLabelText('slide 1 label')).toHaveValue('about');
+    expect(screen.queryByLabelText('heading')).toBeNull();
+    expect(screen.queryByLabelText('badge')).toBeNull();
     expect(screen.getByLabelText('slide 1 body')).toHaveValue('One.');
     expect(screen.getByLabelText('slide 2 body')).toHaveValue('Two.\n\nThree.');
     expect(screen.getByLabelText('slide 1 image')).toHaveValue('/intro/hanoi.jpg');
@@ -52,7 +50,7 @@ describe('/admin/intro', () => {
   it('starts from the default intro when none is saved', async () => {
     vi.mocked(api.admin.intro.get).mockResolvedValue(null);
     renderPage();
-    expect(await screen.findByLabelText('heading')).toHaveValue(defaultIntro.heading);
+    expect(await screen.findByLabelText('slide 1 body')).toHaveValue(defaultIntro.slides[0].body);
   });
 
   it('saves the trimmed slides and stat rows', async () => {
@@ -75,8 +73,6 @@ describe('/admin/intro', () => {
     await user.type(screen.getByLabelText('stat 1 label'), 'rating');
     await user.click(screen.getByRole('button', { name: 'save' }));
     expect(api.admin.intro.update).toHaveBeenCalledWith({
-      badge: 'badge',
-      heading: 'Heading',
       slides: [
         { label: 'about', body: 'First. \n\nSecond.', image: null },
         { label: 'study', body: 'Uni.', image: 'https://example.com/uni.jpg' },
@@ -88,23 +84,23 @@ describe('/admin/intro', () => {
 
   it('shows the API message when saving fails', async () => {
     vi.mocked(api.admin.intro.get).mockResolvedValue(stored);
-    vi.mocked(api.admin.intro.update).mockRejectedValue({ message: 'Missing field: heading' });
+    vi.mocked(api.admin.intro.update).mockRejectedValue({ message: 'slides needs at least one slide' });
     const user = userEvent.setup();
     renderPage();
     await user.click(await screen.findByRole('button', { name: 'save' }));
-    expect(toast.error).toHaveBeenCalledWith('Missing field: heading');
+    expect(toast.error).toHaveBeenCalledWith('slides needs at least one slide');
   });
 
   it('does not offer the form when loading fails, so a saved intro cannot be overwritten with the default', async () => {
     vi.mocked(api.admin.intro.get).mockRejectedValue({ message: 'Internal error', status: 500 });
     renderPage();
     expect(await screen.findByText("Couldn't load the intro")).toBeInTheDocument();
-    expect(screen.queryByLabelText('heading')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('slide 1 body')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'save' })).not.toBeInTheDocument();
 
     vi.mocked(api.admin.intro.get).mockResolvedValue(stored);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByLabelText('heading')).toHaveValue('Heading');
+    expect(await screen.findByLabelText('slide 1 body')).toHaveValue('One.');
   });
 
   it('keeps at least one slide and caps slides at 5', async () => {

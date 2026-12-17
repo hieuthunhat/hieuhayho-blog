@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
+import { Timestamp } from 'firebase-admin/firestore';
 import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { siteCol } from '../lib/firestore.js';
 
 const input = {
-  badge: 'fullstack developer',
-  heading: 'I help build Shopify apps.',
   slides: [
     { label: 'about', body: 'First slide.', image: '/intro/hanoi.jpg' },
     { label: 'work', body: 'Second slide.\n\nWith a second paragraph.', image: null },
@@ -52,21 +51,41 @@ describe('intro API', () => {
     expect(res.headers['cache-control']).toBeUndefined();
   });
 
-  it('trims text and allows an empty badge and no stats', async () => {
+  it('trims text and allows no stats', async () => {
     const res = await adminAgent()
       .put('/api/admin/intro')
-      .send({ badge: '  ', heading: '  Hi  ', slides: [{ label: ' about ', body: ' One \n\nTwo ' }], stats: [] });
+      .send({ slides: [{ label: ' about ', body: ' One \n\nTwo ' }], stats: [] });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      badge: '',
-      heading: 'Hi',
       slides: [{ label: 'about', body: 'One \n\nTwo', image: null }],
       stats: [],
     });
   });
 
+  it('ignores legacy heading and badge', async () => {
+    const res = await adminAgent()
+      .put('/api/admin/intro')
+      .send({ ...input, heading: 'x', badge: 'y' });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject(input);
+    expect(res.body).not.toHaveProperty('heading');
+    expect(res.body).not.toHaveProperty('badge');
+    const stored = (await siteCol().doc('intro').get()).data();
+    expect(stored).not.toHaveProperty('heading');
+    expect(stored).not.toHaveProperty('badge');
+  });
+
+  it('drops stored legacy fields on read', async () => {
+    const updatedAt = Timestamp.now();
+    await siteCol().doc('intro').set({ ...input, heading: 'x', badge: 'y', updatedAt });
+    const res = await request(getTestApp()).get('/api/intro');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ...input, updatedAt: updatedAt.toDate().toISOString() });
+    expect(res.body).not.toHaveProperty('heading');
+    expect(res.body).not.toHaveProperty('badge');
+  });
+
   it.each([
-    ['an empty heading', { ...input, heading: ' ' }, /heading/],
     ['no slides', { ...input, slides: [] }, /slides/],
     ['slides that are not a list', { ...input, slides: 'hi' }, /slides/],
     ['more than 5 slides', { ...input, slides: Array(6).fill({ label: 'a', body: 'b' }) }, /slides/],

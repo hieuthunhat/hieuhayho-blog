@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import IntroSlides, { SideArrow, SlideImages } from '@/components/home/intro-slides';
 import { cn } from '@/lib/utils';
 import type { IntroInput } from '@/lib/types';
 
-export default function Hero({ intro }: { intro: Pick<IntroInput, 'badge' | 'heading' | 'slides'> }) {
+export default function Hero({ intro }: { intro: Pick<IntroInput, 'slides'> }) {
   const { slides } = intro;
   const [active, setActive] = useState(0);
   const last = slides.length - 1;
@@ -26,13 +25,6 @@ export default function Hero({ intro }: { intro: Pick<IntroInput, 'badge' | 'hea
         )}
       >
         <div className="flex min-w-0 flex-col">
-          {intro.badge && (
-            <Badge variant="secondary" className="mb-4 self-start">
-              <Sparkles className="mr-1.5 h-3 w-3" />
-              {intro.badge}
-            </Badge>
-          )}
-          <h1 className="mb-4 max-w-xl text-4xl font-medium leading-tight text-blue-950">{intro.heading}</h1>
           <IntroSlides slides={slides} active={active} onSelect={select} />
           <div className="mt-auto flex gap-2.5">
             <Button asChild>

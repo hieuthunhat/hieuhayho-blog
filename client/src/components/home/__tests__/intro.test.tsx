@@ -13,8 +13,6 @@ import { defaultIntro } from '@/content/default-intro';
 import type { Intro as IntroData } from '@/lib/types';
 
 const stored: IntroData = {
-  badge: 'stored badge',
-  heading: 'Stored heading',
   slides: [
     { label: 'about', body: 'First paragraph.\n\nSecond paragraph.', image: '/intro/hanoi.jpg' },
     { label: 'study', body: 'Studied things.', image: null },
@@ -34,12 +32,10 @@ const renderIntro = () =>
 beforeEach(() => vi.resetAllMocks());
 
 describe('<Intro />', () => {
-  it('renders the stored intro: badge, heading, slide paragraphs and stats', async () => {
+  it('renders the stored intro: slide paragraphs and stats', async () => {
     vi.mocked(api.intro.get).mockResolvedValue(stored);
     renderIntro();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Stored heading' })).toBeInTheDocument();
-    expect(screen.getByText('stored badge')).toBeInTheDocument();
-    expect(screen.getByText('First paragraph.').tagName).toBe('P');
+    expect((await screen.findByText('First paragraph.')).tagName).toBe('P');
     expect(screen.getByText('Second paragraph.').tagName).toBe('P');
     expect(screen.getByText('production projects')).toBeInTheDocument();
     expect(screen.getByText('6')).toBeInTheDocument();
@@ -108,20 +104,20 @@ describe('<Intro />', () => {
   ])('falls back to the default intro when %s', async (_name, arrange) => {
     arrange();
     renderIntro();
-    expect(await screen.findByRole('heading', { level: 1, name: defaultIntro.heading })).toBeInTheDocument();
+    expect(await screen.findByText(defaultIntro.slides[0].body)).toBeInTheDocument();
   });
 
   it('renders no stats list when there are no stats', async () => {
     vi.mocked(api.intro.get).mockResolvedValue({ ...stored, stats: [] });
     renderIntro();
-    await screen.findByRole('heading', { level: 1, name: 'Stored heading' });
+    await screen.findByText('First paragraph.');
     expect(screen.queryByRole('list', { name: 'at a glance' })).not.toBeInTheDocument();
   });
 
   it('points readers to the work and the blog', async () => {
     vi.mocked(api.intro.get).mockResolvedValue(stored);
     renderIntro();
-    await screen.findByRole('heading', { level: 1 });
+    await screen.findByText('First paragraph.');
     expect(screen.getByRole('link', { name: /view work/ })).toHaveAttribute('href', '#work');
     expect(screen.getByRole('link', { name: /read the blog/ })).toHaveAttribute('href', '/blogs');
   });

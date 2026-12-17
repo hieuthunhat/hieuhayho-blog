@@ -6,7 +6,9 @@ const introRef = () => siteCol().doc('intro');
 export const IntroRepository = {
   async find(): Promise<IntroDoc | null> {
     const snap = await introRef().get();
-    return snap.exists ? (snap.data() as IntroDoc) : null;
+    if (!snap.exists) return null;
+    const { slides, stats, updatedAt } = snap.data() as IntroDoc;
+    return { slides, stats, updatedAt };
   },
 
   async save(doc: IntroDoc): Promise<void> {

@@ -97,8 +97,6 @@ export type IntroStat = { label: string; value: string };
 export type IntroSlide = { label: string; body: string; image: string | null };
 
 export type IntroInput = {
-  badge: string;
-  heading: string;
   /** 1–5 slides in the hero card, in order. */
   slides: IntroSlide[];
   /** At most 4. */

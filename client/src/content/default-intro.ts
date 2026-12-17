@@ -2,8 +2,6 @@ import type { IntroInput } from '@/lib/types';
 
 // Shown until an intro is saved in /admin/intro, or when /api/intro is unreachable.
 export const defaultIntro: IntroInput = {
-  badge: 'fullstack developer · Hanoi',
-  heading: 'Hi, I’m Hiếu — a fullstack developer in Hanoi.',
   slides: [
     {
       label: 'about me',

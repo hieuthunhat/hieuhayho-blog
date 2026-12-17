@@ -16,18 +16,6 @@ import type { IntroInput, IntroSlide, IntroStat } from '@/lib/types';
 const MAX_STATS = 4;
 const MAX_SLIDES = 5;
 
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-blue-950">
-        {label}
-      </label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
-
 export default function AdminIntro() {
   const [loaded, setLoaded] = useState<IntroInput | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +69,6 @@ export default function AdminIntro() {
 }
 
 function IntroForm({ initial }: { initial: IntroInput }) {
-  const [badge, setBadge] = useState(initial.badge);
-  const [heading, setHeading] = useState(initial.heading);
   const [slides, setSlides] = useState<IntroSlide[]>(initial.slides);
   const [stats, setStats] = useState<IntroStat[]>(initial.stats);
   const [saving, setSaving] = useState(false);
@@ -96,8 +82,6 @@ function IntroForm({ initial }: { initial: IntroInput }) {
     setSaving(true);
     try {
       await api.admin.intro.update({
-        badge: badge.trim(),
-        heading: heading.trim(),
         slides: slides.map((s) => ({
           label: s.label.trim(),
           body: s.body.trim(),
@@ -121,17 +105,10 @@ function IntroForm({ initial }: { initial: IntroInput }) {
         void save();
       }}
     >
-      <Field id="intro-badge" label="badge" hint="small label above the heading; leave empty to hide it">
-        <Input id="intro-badge" value={badge} onChange={(e) => setBadge(e.target.value)} />
-      </Field>
-      <Field id="intro-heading" label="heading">
-        <Input id="intro-heading" value={heading} onChange={(e) => setHeading(e.target.value)} />
-      </Field>
-
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1.5 text-sm font-medium text-blue-950">slides</legend>
         <p className="-mt-1 text-xs text-muted-foreground">
-          shown one at a time under the heading; the label names each slide, the optional image
+          shown one at a time; the label names each slide, the optional image
           sits beside the text. Separate paragraphs with a blank line.
         </p>
         {slides.map((s, i) => (
