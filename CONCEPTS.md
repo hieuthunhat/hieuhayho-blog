@@ -48,6 +48,10 @@ A message from the contact form, stored in `contact_submissions` with the sender
 
 A portfolio entry in `projects/{slug}`, shown in the home work grid and managed at `/admin/projects`. `kind` is `work` (job, with role and company) or `personal` (side project, usually with `githubRepo`). Hidden when `visible` is false.
 
+### Intro
+
+The about-card content (1–5 slides and up to 4 stats), stored in `site/intro` and edited at `/admin/intro`. The model has no heading or badge. The v13 home runs greeting → panel → about card → work reveal and experience → project list → stack → contact → footer; the greeting supplies the only `h1`. Scrolling drives the slides; reduced motion uses click-through tabs. Until it is saved, or when `GET /api/intro` fails, the home page shows `client/src/content/default-intro.ts`.
+
 ### Seed Projects
 
 The bundled project list in `client/src/content/seed-projects.ts`, mirrored by `server/src/scripts/seed-projects.ts` (`npm run seed:projects`). The home work grid falls back to it when `GET /api/projects` is empty or fails.

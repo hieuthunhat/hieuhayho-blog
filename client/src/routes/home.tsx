@@ -1,48 +1,53 @@
-import Hero from '@/components/home/hero';
-import Stats from '@/components/home/stats';
+import Greeting from '@/components/home/greeting';
+import WorkReveal from '@/components/home/work-reveal';
 import WorkGrid from '@/components/home/work-grid';
 import ToolsCard from '@/components/home/tools-card';
 import ContactCTA from '@/components/home/contact-cta';
 import Chapters, { type Chapter } from '@/components/home/chapters';
+import SectionIndex, { type IndexItem } from '@/components/home/section-index';
 
 const CHAPTERS: Chapter[] = [
   {
-    id: 'intro',
-    label: 'intro',
-    tone: 'paper',
-    content: (
-      <>
-        <Hero />
-        <Stats />
-      </>
-    ),
-  },
-  {
     id: 'chapter-work',
     label: 'work',
-    title: 'work',
-    lede: 'Products shipped with small teams — from first sketch to production.',
-    tone: 'mist',
+    number: '04',
+    tone: 'paper',
     content: <WorkGrid />,
   },
   {
     id: 'chapter-stack',
     label: 'stack',
+    number: '05',
     title: 'stack',
-    lede: 'A short list of tools, kept short on purpose.',
+    lede: 'What I actually ship with.',
     tone: 'sky',
     content: <ToolsCard />,
   },
   {
     id: 'chapter-contact',
     label: 'contact',
+    number: '06',
     title: 'say hello',
-    lede: 'Open for freelance and contract work.',
+    lede: 'Questions, ideas, or just want to talk shop — I read every message.',
     tone: 'night',
     content: <ContactCTA />,
   },
 ];
 
+// 01 is the greeting itself, which the index stays hidden for.
+const INDEX: IndexItem[] = [
+  { id: 'about', number: '02', label: 'about' },
+  { id: 'work', number: '03', label: 'experience' },
+  ...CHAPTERS.map(({ id, number, label }) => ({ id, number: number ?? '', label })),
+];
+
 export default function Home() {
-  return <Chapters chapters={CHAPTERS} />;
+  return (
+    <>
+      <SectionIndex items={INDEX} />
+      <Greeting />
+      <WorkReveal />
+      <Chapters chapters={CHAPTERS} />
+    </>
+  );
 }

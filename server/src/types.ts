@@ -101,3 +101,21 @@ export type ProjectDoc = ProjectInput & {
   createdAt: Timestamp;
   updatedAt: Timestamp;
 };
+
+export type IntroStat = { label: string; value: string };
+
+/**
+ * One hero slide; `body` paragraphs are separated by a blank line.
+ * `image` is an http(s) URL or a site path (`/intro/…`), shown beside the text.
+ */
+export type IntroSlide = { label: string; body: string; image: string | null };
+
+/** Home page intro, stored as `site/intro`. */
+export type IntroInput = {
+  /** 1–5 slides in the hero card, in order. */
+  slides: IntroSlide[];
+  /** At most 4. */
+  stats: IntroStat[];
+};
+
+export type IntroDoc = IntroInput & { updatedAt: Timestamp };

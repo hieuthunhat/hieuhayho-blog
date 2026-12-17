@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import { ArrowRight, GitBranch, Mail, Send } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { api } from '@/lib/api';
 import type { ApiError } from '@/lib/types';
 
@@ -41,7 +42,11 @@ export default function Contact() {
     } catch (err) {
       const { message, status } = err as ApiError;
       // 429 already says when to retry.
-      toast.error(status === 429 ? message : `${message ?? 'Something went wrong.'} Try again or email me directly.`);
+      toast.error(
+        status === 429
+          ? message
+          : `${message ?? 'Something went wrong.'} Try again or email me at ${CONTACT_EMAIL}.`
+      );
     } finally {
       setSubmitting(false);
     }
@@ -116,24 +121,24 @@ export default function Contact() {
 
         <Separator className="my-6" />
 
-        <div className="flex items-center gap-3">
-          <p className="text-sm text-muted-foreground">Or reach me at</p>
-          <Button asChild variant="outline" size="icon" aria-label="send mail">
-            <a href="mailto:hi@hieu.dev">
-              <Mail className="h-4 w-4" />
-            </a>
-          </Button>
-          <Button asChild variant="outline" size="icon" aria-label="github profile">
-            <a href="https://github.com/" target="_blank" rel="noreferrer">
-              <GitBranch className="h-4 w-4" />
-            </a>
-          </Button>
-          <Button asChild variant="outline" size="icon" aria-label="twitter profile">
-            <a href="https://twitter.com/" target="_blank" rel="noreferrer">
-              <Send className="h-4 w-4" />
-            </a>
-          </Button>
-        </div>
+        <p className="text-sm text-muted-foreground">Or reach me at</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {socials.map(({ label, handle, href, Icon }) => (
+            <li key={label}>
+              <Button asChild variant="outline">
+                <a
+                  href={href}
+                  // Profiles open in a new tab; mailto hands off to the mail app.
+                  {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                  aria-label={`${label}: ${handle}`}
+                >
+                  <Icon className="mr-1.5 h-4 w-4" />
+                  {handle}
+                </a>
+              </Button>
+            </li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   );

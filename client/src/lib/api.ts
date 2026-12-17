@@ -4,6 +4,8 @@ import type {
   ContactPayload,
   GithubRepoInfo,
   ImportDefaultsResult,
+  Intro,
+  IntroInput,
   Project,
   ProjectInput,
   Post,
@@ -17,6 +19,15 @@ const BASE = import.meta.env.VITE_API_BASE?.trim() ?? '';
 if (!BASE && import.meta.env.DEV) {
   // eslint-disable-next-line no-console
   console.warn('VITE_API_BASE is not set; API calls will go to same origin.');
+}
+
+async function nullOn404<T>(p: Promise<T>): Promise<T | null> {
+  try {
+    return await p;
+  } catch (e) {
+    if ((e as { status?: number }).status === 404) return null;
+    throw e;
+  }
 }
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
@@ -53,6 +64,10 @@ export const api = {
   },
   projects: {
     list: () => http<Project[]>('/api/projects'),
+  },
+  intro: {
+    /** null until the admin saves an intro. */
+    get: () => nullOn404(http<Intro>('/api/intro')),
   },
   contact: {
     send: (payload: ContactPayload) =>
@@ -140,6 +155,15 @@ export const api = {
       delete: (id: string) =>
         http<{ ok: true }>(`/api/admin/contact-submissions/${encodeURIComponent(id)}`, {
           method: 'DELETE',
+        }),
+    },
+    intro: {
+      /** Uncached admin read; null until an intro is saved. */
+      get: () => nullOn404(http<Intro>('/api/admin/intro')),
+      update: (input: IntroInput) =>
+        http<Intro>('/api/admin/intro', {
+          method: 'PUT',
+          body: JSON.stringify(input),
         }),
     },
     github: {

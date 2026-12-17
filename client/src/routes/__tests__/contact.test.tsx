@@ -6,12 +6,14 @@ vi.mock('@/lib/api', () => ({
     contact: { send: vi.fn() },
   },
 }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Contact from '@/routes/contact';
 import { api } from '@/lib/api';
+import { toast } from 'sonner';
 
 function renderContact() {
   return render(
@@ -64,5 +66,39 @@ describe('<Contact />', () => {
       message: 'This is a test message that is long enough.',
       website: '',
     });
+  });
+
+  it('links to the real profiles, each in a new tab, and no placeholder links', () => {
+    renderContact();
+    const github = screen.getByRole('link', { name: /github/i });
+    expect(github).toHaveAttribute('href', 'https://github.com/hieuthunhat');
+    expect(github).toHaveAttribute('target', '_blank');
+    expect(github).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
+    expect(screen.getByRole('link', { name: /^x/i })).toHaveAttribute('href', 'https://x.com/hieuthu1st');
+    const linkedin = screen.getByRole('link', { name: /linkedin/i });
+    expect(linkedin).toHaveAttribute('href', 'https://www.linkedin.com/in/tronghieu13/');
+    expect(linkedin).toHaveAttribute('target', '_blank');
+    // mailto opens the mail app, not a new tab.
+    const gmail = screen.getByRole('link', { name: /gmail/i });
+    expect(gmail).toHaveAttribute('href', 'mailto:hieunguyentrong520@gmail.com');
+    expect(gmail).not.toHaveAttribute('target');
+
+    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+    expect(hrefs).not.toContain('https://github.com/');
+    expect(hrefs).not.toContain('https://twitter.com/');
+    expect(hrefs).not.toContain('mailto:hi@hieu.dev');
+  });
+
+  it('points to the email address when sending fails', async () => {
+    (api.contact.send as ReturnType<typeof vi.fn>).mockRejectedValue({ message: 'Server down.' });
+    const user = userEvent.setup();
+    renderContact();
+    await user.type(screen.getByLabelText(/name/i), 'Hieu');
+    await user.type(screen.getByLabelText(/email/i), 'hi@hieu.dev');
+    await user.type(screen.getByLabelText(/message/i), 'This is a test message that is long enough.');
+    await user.click(screen.getByRole('button', { name: /send message/i }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Server down. Try again or email me at hieunguyentrong520@gmail.com.')
+    );
   });
 });

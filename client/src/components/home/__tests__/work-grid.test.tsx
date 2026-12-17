@@ -7,6 +7,7 @@ vi.mock('@/lib/api', () => ({
 import { render, screen, within } from '@testing-library/react';
 import WorkGrid from '@/components/home/work-grid';
 import { api } from '@/lib/api';
+import { resetProjectsCache } from '@/lib/use-projects';
 import { seedProjects } from '@/content/seed-projects';
 import type { Project } from '@/lib/types';
 
@@ -67,17 +68,20 @@ const personalProject: Project = {
 };
 
 beforeEach(() => {
+  resetProjectsCache();
   vi.mocked(api.projects.list).mockReset();
 });
 
 describe('<WorkGrid />', () => {
-  it('shows work experience before personal projects', async () => {
+  it('shows highlight projects before personal projects with their descriptions', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
     render(<WorkGrid />);
 
-    const work = await screen.findByRole('region', { name: 'work experience' });
+    const work = await screen.findByRole('region', { name: 'highlight projects' });
     const personal = screen.getByRole('region', { name: 'personal projects' });
     expect(work.compareDocumentPosition(personal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(work).getByText('Shipped as a NodeJS Developer at Avada Group — apps Shopify merchants run their stores on.')).toBeInTheDocument();
+    expect(within(personal).getByText('Built on my own time — to learn something, or because I wanted it to exist.')).toBeInTheDocument();
 
     expect(within(work).getByText('AOV.ai Post Purchase Upsell')).toBeInTheDocument();
     expect(within(work).getByText('NodeJS Developer · Avada Group')).toBeInTheDocument();
@@ -103,7 +107,7 @@ describe('<WorkGrid />', () => {
       'href',
       'https://demo.example/'
     );
-    expect(screen.queryByRole('region', { name: 'work experience' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'highlight projects' })).toBeNull();
   });
 
   it('falls back to the bundled projects when the API fails', async () => {
@@ -121,10 +125,10 @@ describe('<WorkGrid />', () => {
     expect(await screen.findByText(seedProjects[0].name)).toBeInTheDocument();
   });
 
-  it('exposes an anchor target for in-page nav (id="work")', () => {
+  it('leaves the work anchor to WorkReveal', () => {
     vi.mocked(api.projects.list).mockReturnValue(new Promise(() => {}));
     const { container } = render(<WorkGrid />);
-    expect(container.querySelector('#work')).not.toBeNull();
+    expect(container.querySelector('#work')).toBeNull();
   });
 
   it('shows the project image when set, with the project name as alt text', async () => {
@@ -148,5 +152,31 @@ describe('<WorkGrid />', () => {
     expect(codeLinks.map((a) => a.getAttribute('href')).sort()).toEqual(
       withRepo.map((p) => `https://github.com/${p.githubRepo}`).sort()
     );
+  });
+
+  it('labels a Shopify App Store link "app store" and other live links "live"', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([
+      { ...workProject, links: { live: 'https://apps.shopify.com/aov-post-purchase-upsell' } },
+      personalProject,
+    ]);
+    render(<WorkGrid />);
+
+    expect(await screen.findByRole('link', { name: /app store/ })).toHaveAttribute(
+      'href',
+      'https://apps.shopify.com/aov-post-purchase-upsell'
+    );
+    expect(screen.getAllByRole('link', { name: /live/ })).toHaveLength(1);
+  });
+
+  it('links the three work projects to their App Store listings in the bundled list', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([]);
+    render(<WorkGrid />);
+
+    const links = await screen.findAllByRole('link', { name: /app store/ });
+    expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([
+      'https://apps.shopify.com/aov-ai-checkout-upsell',
+      'https://apps.shopify.com/aov-post-purchase-upsell',
+      'https://apps.shopify.com/avada-shop-sim',
+    ]);
   });
 });

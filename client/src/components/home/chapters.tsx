@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 /**
  * Home page "chapters": each section fills the viewport, opens with a large
  * title that reveals on scroll, and tints the whole page background while it
- * is in view. A sticky index on the left tracks the current chapter.
+ * is in view. The home section index lives in section-index.tsx.
  */
 
 type Tone = 'paper' | 'mist' | 'sky' | 'night';
@@ -24,6 +24,7 @@ export type Chapter = {
   id: string;
   /** Short name for the index ("work"). */
   label: string;
+  number?: string;
   /** Large chapter title; omit for an intro chapter that brings its own heading. */
   title?: string;
   lede?: ReactNode;
@@ -32,18 +33,19 @@ export type Chapter = {
 };
 
 export default function Chapters({ chapters }: { chapters: Chapter[] }) {
-  const [active, setActive] = useState(chapters[0]?.id);
+  const [active, setActive] = useState<string | undefined>(undefined);
   const tone = TONES[chapters.find((c) => c.id === active)?.tone ?? 'paper'];
 
   // Let page chrome outside this component (nav, footer) follow a dark tone.
   useEffect(() => {
+    if (active === undefined) return;
     const root = document.documentElement;
     if (tone.dark) root.dataset.pageTone = 'dark';
     else delete root.dataset.pageTone;
     return () => {
       delete root.dataset.pageTone;
     };
-  }, [tone.dark]);
+  }, [active, tone.dark]);
 
   // The chapter crossing the middle of the viewport is the active one.
   useEffect(() => {
@@ -62,7 +64,8 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
   }, [chapters]);
 
   return (
-    <div className="lg:grid lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-10">
+    // Content sits right of a left gutter, clear of the fixed section index (section-index.tsx).
+    <div className="mx-auto max-w-7xl px-8 lg:pl-[12.5rem]">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-700 ease-out"
@@ -73,40 +76,6 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
           backgroundSize: '32px 32px',
         }}
       />
-
-      <nav aria-label="sections" className="hidden lg:block">
-        <ol className="sticky top-[40vh] flex flex-col gap-2.5 font-mono text-xs">
-          {chapters.map((c, i) => {
-            const on = c.id === active;
-            return (
-              <li key={c.id}>
-                <a
-                  href={`#${c.id}`}
-                  aria-current={on ? 'true' : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(c.id)?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={cn(
-                    'group flex items-center gap-2 transition-colors duration-500',
-                    tone.dark ? 'text-blue-200/60 hover:text-white' : 'text-blue-900/50 hover:text-blue-950',
-                    on && (tone.dark ? 'text-white' : 'text-blue-950')
-                  )}
-                >
-                  <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                  <span
-                    className={cn(
-                      'h-px bg-current transition-all duration-500',
-                      on ? 'w-6' : 'w-2 group-hover:w-4'
-                    )}
-                  />
-                  <span>{c.label}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
 
       <div>
         {chapters.map((c, i) => (
@@ -137,7 +106,7 @@ function ChapterSection({ chapter, index, dark }: { chapter: Chapter; index: num
               dark ? 'text-blue-200/70' : 'text-blue-700/70'
             )}
           >
-            {String(index + 1).padStart(2, '0')} / {chapter.label}
+            {chapter.number ?? String(index + 1).padStart(2, '0')} / {chapter.label}
           </p>
           <h2
             id={`${chapter.id}-title`}

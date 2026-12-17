@@ -9,6 +9,7 @@ import postsRouter from './routes/posts.routes.js';
 import uploadsRouter from './routes/uploads.routes.js';
 import contactRouter from './routes/contact.routes.js';
 import projectsRouter from './routes/projects.routes.js';
+import introRouter from './routes/intro.routes.js';
 
 export function buildApp(): Koa {
   const app = new Koa();
@@ -37,6 +38,7 @@ export function buildApp(): Koa {
   app.use(uploadsRouter.routes()).use(uploadsRouter.allowedMethods());
   app.use(contactRouter.routes()).use(contactRouter.allowedMethods());
   app.use(projectsRouter.routes()).use(projectsRouter.allowedMethods());
+  app.use(introRouter.routes()).use(introRouter.allowedMethods());
 
   return app;
 }

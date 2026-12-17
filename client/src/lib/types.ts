@@ -114,3 +114,21 @@ export type Project = ProjectInput & {
   /** Only on the public list; null when the repo is unset or GitHub failed. */
   github?: GithubRepoInfo | null;
 };
+
+// Mirrors server/src/types.ts IntroInput; `updatedAt` is ISO.
+export type IntroStat = { label: string; value: string };
+
+/**
+ * One hero slide; `body` paragraphs are separated by a blank line.
+ * `image` is an http(s) URL or a site path (`/intro/…`), shown beside the text.
+ */
+export type IntroSlide = { label: string; body: string; image: string | null };
+
+export type IntroInput = {
+  /** 1–5 slides in the hero card, in order. */
+  slides: IntroSlide[];
+  /** At most 4. */
+  stats: IntroStat[];
+};
+
+export type Intro = IntroInput & { updatedAt: string };
