@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { PostListSkeleton, StateMessage } from '@/components/admin/admin-states';
 import DashboardTable from '@/components/admin/dashboard-table';
 import { PageHeader } from '@/components/layout/page-header';
 import { api } from '@/lib/api';
@@ -11,15 +12,17 @@ import type { Post } from '@/lib/types';
 export default function AdminDashboard() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { logout } = useAuth();
   const nav = useNavigate();
 
   const load = async () => {
     setLoading(true);
+    setError(null);
     try {
       setPosts(await api.admin.posts.list());
     } catch (e) {
-      toast.error((e as { message?: string }).message ?? 'Failed to load');
+      setError((e as { message?: string } | null)?.message ?? 'Please try again.');
     } finally {
       setLoading(false);
     }
@@ -62,7 +65,9 @@ export default function AdminDashboard() {
         }
       />
       {loading ? (
-        <p className="text-sm text-muted-foreground">loading…</p>
+        <PostListSkeleton />
+      ) : error !== null ? (
+        <StateMessage title="Couldn't load posts" body={error} action={<Button onClick={load}>Try again</Button>} />
       ) : (
         <DashboardTable posts={posts} onDelete={onDelete} />
       )}

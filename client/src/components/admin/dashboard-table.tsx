@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StateMessage } from '@/components/admin/admin-states';
 import type { Post } from '@/lib/types';
 
 type Props = {
@@ -16,9 +17,10 @@ export default function DashboardTable({ posts, onDelete }: Props) {
   if (posts.length === 0) {
     return (
       <Card>
-        <CardContent className="p-8 text-center text-sm text-muted-foreground">
-          No posts yet — create your first one.
-        </CardContent>
+        <StateMessage
+          title="No posts yet"
+          action={<Button asChild><Link to="/admin/posts/new">New post</Link></Button>}
+        />
       </Card>
     );
   }

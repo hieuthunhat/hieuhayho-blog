@@ -14,7 +14,8 @@ import AdminLogin from '@/routes/admin/login';
 import AdminDashboard from '@/routes/admin/index';
 // Tiptap is heavy and only admins need it: keep it out of the public bundle.
 const AdminPostEditor = lazy(() => import('@/routes/admin/post-editor'));
-const editorFallback = <p className="text-sm text-muted-foreground">loading…</p>;
+import { EditorSkeleton } from '@/components/admin/admin-states';
+const editorFallback = <EditorSkeleton />;
 
 export default function App() {
   return (
