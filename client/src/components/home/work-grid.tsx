@@ -1,7 +1,12 @@
+import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { seedProjects } from '@/content/seed-projects';
-import type { Project } from '@/lib/types';
+import { api } from '@/lib/api';
+import { formatPeriod } from '@/lib/project-format';
+import type { Project, ProjectKind } from '@/lib/types';
 
 function ShapeBlock({ project }: { project: Project }) {
   const baseStyle: React.CSSProperties = {
@@ -21,44 +26,125 @@ function ShapeBlock({ project }: { project: Project }) {
   return <div className="h-10 w-10 rounded-md" style={baseStyle} />;
 }
 
+function ExternalLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-0.5 text-xs text-blue-700 hover:underline"
+    >
+      {label}
+      <ArrowUpRight className="h-3 w-3" aria-hidden />
+    </a>
+  );
+}
+
+function ProjectCard({ project: p }: { project: Project }) {
+  const summary = p.summary || p.github?.description || '';
+  const live = p.links.live ?? p.github?.homepage ?? undefined;
+  const repo = p.links.repo ?? p.github?.url ?? undefined;
+  const subtitle =
+    p.kind === 'work'
+      ? [p.role, p.company].filter(Boolean).join(' · ')
+      : p.github?.language ?? null;
+
+  return (
+    <Card className="transition-colors hover:border-blue-300">
+      <CardContent className="flex h-full flex-col p-5">
+        <div
+          className="mb-3 flex h-24 items-center justify-center rounded-md"
+          style={{ background: p.bg }}
+        >
+          <ShapeBlock project={p} />
+        </div>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-blue-950">{p.name}</p>
+            {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+          </div>
+          <div className="shrink-0 text-right text-xs text-muted-foreground">
+            <p>{formatPeriod(p.startDate, p.endDate)}</p>
+            {p.github && p.github.stars > 0 && <p>★ {p.github.stars}</p>}
+          </div>
+        </div>
+        {summary && <p className="mt-2 text-xs text-slate-600">{summary}</p>}
+        {p.highlights.length > 0 && (
+          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-slate-600">
+            {p.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+          {p.tags.map((t) => (
+            <Badge key={t} variant="outline" className="text-xs font-normal">
+              {t}
+            </Badge>
+          ))}
+          {(live || repo) && (
+            <span className="ml-auto flex gap-3">
+              {live && <ExternalLink href={live} label="live" />}
+              {repo && <ExternalLink href={repo} label="code" />}
+            </span>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+const GROUPS: { kind: ProjectKind; title: string }[] = [
+  { kind: 'work', title: 'work experience' },
+  { kind: 'personal', title: 'personal projects' },
+];
+
+function headingId(kind: ProjectKind) {
+  return `work-${kind}-heading`;
+}
+
 export default function WorkGrid() {
+  const [projects, setProjects] = useState<Project[] | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    api.projects
+      .list()
+      // Empty means the DB hasn't been seeded yet: show the bundled list.
+      .then((list) => !cancel && setProjects(list.length ? list : seedProjects))
+      .catch(() => !cancel && setProjects(seedProjects));
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
   return (
     <section id="work" className="mb-6">
-      <div className="mb-4 flex items-baseline justify-between px-1">
-        <h2 className="text-lg font-medium text-blue-950">selected work</h2>
-        <span className="text-xs text-muted-foreground">2024 — 2026</span>
-      </div>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {seedProjects.map((p) => (
-          <Card
-            key={p.name}
-            className="cursor-pointer transition-colors hover:border-blue-300"
-          >
-            <CardContent className="p-5">
-              <div
-                className="mb-3 flex h-24 items-center justify-center rounded-md"
-                style={{ background: p.bg }}
-              >
-                <ShapeBlock project={p} />
+      {projects === null ? (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <Skeleton className="h-56" />
+          <Skeleton className="h-56" />
+        </div>
+      ) : (
+        GROUPS.map(({ kind, title }) => {
+          const items = projects.filter((p) => p.kind === kind);
+          if (items.length === 0) return null;
+          return (
+            <section key={kind} aria-labelledby={headingId(kind)} className="mb-6">
+              <div className="mb-4 px-1">
+                <h2 id={headingId(kind)} className="text-lg font-medium text-blue-950">
+                  {title}
+                </h2>
               </div>
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-medium text-blue-950">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.type}</p>
-                </div>
-                <span className="text-xs text-muted-foreground">{p.year}</span>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {p.tags.map((t) => (
-                  <Badge key={t} variant="outline" className="text-xs font-normal">
-                    {t}
-                  </Badge>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {items.map((p) => (
+                  <ProjectCard key={p.slug} project={p} />
                 ))}
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </section>
+          );
+        })
+      )}
     </section>
   );
 }

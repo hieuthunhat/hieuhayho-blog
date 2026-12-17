@@ -1,27 +1,128 @@
-import { render, screen } from '@testing-library/react';
+import { vi, beforeEach } from 'vitest';
+
+vi.mock('@/lib/api', () => ({
+  api: { projects: { list: vi.fn() } },
+}));
+
+import { render, screen, within } from '@testing-library/react';
 import WorkGrid from '@/components/home/work-grid';
+import { api } from '@/lib/api';
 import { seedProjects } from '@/content/seed-projects';
+import type { Project } from '@/lib/types';
+
+const base: Project = {
+  slug: 'x',
+  kind: 'work',
+  name: 'X',
+  summary: '',
+  highlights: [],
+  role: null,
+  company: null,
+  startDate: '2026-01',
+  endDate: null,
+  tags: [],
+  links: {},
+  githubRepo: null,
+  order: 0,
+  visible: true,
+  bg: '#fff',
+  accent: '#000',
+  shape: 'square',
+  createdAt: '',
+  updatedAt: '',
+  github: null,
+};
+
+const workProject: Project = {
+  ...base,
+  slug: 'ppu',
+  name: 'AOV.ai Post Purchase Upsell',
+  summary: 'Post-purchase upsell app.',
+  highlights: ['Serves ~5,000 stores'],
+  role: 'NodeJS Developer',
+  company: 'Avada Group',
+  startDate: '2026-03',
+  tags: ['Koa'],
+};
+
+const personalProject: Project = {
+  ...base,
+  slug: 'battle',
+  kind: 'personal',
+  name: 'Battle Replay',
+  summary: '',
+  startDate: '2026-12',
+  githubRepo: 'me/battle',
+  links: { live: 'https://demo.example/' },
+  github: {
+    fullName: 'me/battle',
+    description: 'Pixel battles from GitHub.',
+    language: 'TypeScript',
+    stars: 12,
+    homepage: null,
+    url: 'https://github.com/me/battle',
+    pushedAt: null,
+  },
+};
+
+beforeEach(() => {
+  vi.mocked(api.projects.list).mockReset();
+});
 
 describe('<WorkGrid />', () => {
-  it('renders a card for each seed project', () => {
+  it('shows work experience before personal projects', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
     render(<WorkGrid />);
-    seedProjects.forEach((p) => {
-      expect(screen.getByText(p.name)).toBeInTheDocument();
-      expect(screen.getByText(p.type)).toBeInTheDocument();
-    });
+
+    const work = await screen.findByRole('region', { name: 'work experience' });
+    const personal = screen.getByRole('region', { name: 'personal projects' });
+    expect(work.compareDocumentPosition(personal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    expect(within(work).getByText('AOV.ai Post Purchase Upsell')).toBeInTheDocument();
+    expect(within(work).getByText('NodeJS Developer · Avada Group')).toBeInTheDocument();
+    expect(within(work).getByText('Mar 2026 — present')).toBeInTheDocument();
+    expect(within(work).getByText('Serves ~5,000 stores')).toBeInTheDocument();
+    expect(within(personal).getByText('Battle Replay')).toBeInTheDocument();
+  });
+
+  it('uses GitHub data for personal projects', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([personalProject]);
+    render(<WorkGrid />);
+
+    const personal = await screen.findByRole('region', { name: 'personal projects' });
+    // summary is empty, so the GitHub description is shown
+    expect(within(personal).getByText('Pixel battles from GitHub.')).toBeInTheDocument();
+    expect(within(personal).getByText('TypeScript')).toBeInTheDocument();
+    expect(within(personal).getByText('★ 12')).toBeInTheDocument();
+    expect(within(personal).getByRole('link', { name: /code/i })).toHaveAttribute(
+      'href',
+      'https://github.com/me/battle'
+    );
+    expect(within(personal).getByRole('link', { name: /live/i })).toHaveAttribute(
+      'href',
+      'https://demo.example/'
+    );
+    expect(screen.queryByRole('region', { name: 'work experience' })).toBeNull();
+  });
+
+  it('falls back to the bundled projects when the API fails', async () => {
+    vi.mocked(api.projects.list).mockRejectedValue({ message: 'down', status: 500 });
+    render(<WorkGrid />);
+
+    for (const p of seedProjects) {
+      expect(await screen.findByText(p.name)).toBeInTheDocument();
+    }
+  });
+
+  it('falls back to the bundled projects when the API returns none', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([]);
+    render(<WorkGrid />);
+    expect(await screen.findByText(seedProjects[0].name)).toBeInTheDocument();
   });
 
   it('exposes an anchor target for in-page nav (id="work")', () => {
+    vi.mocked(api.projects.list).mockReturnValue(new Promise(() => {}));
     const { container } = render(<WorkGrid />);
     expect(container.querySelector('#work')).not.toBeNull();
-  });
-
-  it('renders all tags as Badges', () => {
-    render(<WorkGrid />);
-    seedProjects.forEach((p) => {
-      p.tags.forEach((tag) => {
-        expect(screen.getAllByText(tag).length).toBeGreaterThan(0);
-      });
-    });
   });
 });

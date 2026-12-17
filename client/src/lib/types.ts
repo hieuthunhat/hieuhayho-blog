@@ -42,12 +42,45 @@ export type UploadResponse = {
   publicId: string;
 };
 
-export type Project = {
+export type ProjectKind = 'work' | 'personal';
+export type ProjectShape = 'square' | 'circle' | 'parallelogram';
+
+export type GithubRepoInfo = {
+  fullName: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  homepage: string | null;
+  url: string;
+  pushedAt: string | null;
+};
+
+export type ProjectInput = {
+  slug: string;
+  kind: ProjectKind;
   name: string;
-  type: string;
-  year: string;
+  summary: string;
+  highlights: string[];
+  role: string | null;
+  company: string | null;
+  /** 'YYYY-MM' */
+  startDate: string;
+  /** 'YYYY-MM', or null while ongoing */
+  endDate: string | null;
+  tags: string[];
+  links: { live?: string; repo?: string };
+  /** 'owner/name' */
+  githubRepo: string | null;
+  order: number;
+  visible: boolean;
   bg: string;
   accent: string;
-  shape: 'square' | 'circle' | 'parallelogram';
-  tags: string[];
+  shape: ProjectShape;
+};
+
+export type Project = ProjectInput & {
+  createdAt: string;
+  updatedAt: string;
+  /** Only on the public list; null when the repo is unset or GitHub failed. */
+  github?: GithubRepoInfo | null;
 };
