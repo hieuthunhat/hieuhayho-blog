@@ -82,4 +82,25 @@ describe('useScrollProgress', () => {
     expect(remove).toHaveBeenCalledWith('scroll', scroll[1]);
     expect(remove).toHaveBeenCalledWith('resize', resize[1]);
   });
+
+  it('eases toward later scroll positions instead of jumping', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.stubGlobal('innerHeight', 800);
+    const element = document.createElement('section');
+    const rect = vi.spyOn(element, 'getBoundingClientRect');
+    rect.mockReturnValue({ top: 0, height: 2000 } as DOMRect);
+    const { result } = renderHook(() => useScrollProgress({ current: element }));
+    act(() => frames.shift()!(0));
+    expect(result.current).toBe(0);
+
+    rect.mockReturnValue({ top: -1200, height: 2000 } as DOMRect);
+    act(() => window.dispatchEvent(new Event('scroll')));
+    act(() => frames.shift()!(1000));
+    expect(result.current).toBeCloseTo(0.14);
+    let now = 1000;
+    while (frames.length) act(() => frames.shift()!((now += 16.7)));
+    expect(result.current).toBe(1);
+  });
 });

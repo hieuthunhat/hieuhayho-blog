@@ -23,7 +23,8 @@ export default function ContactCTA() {
           <span aria-hidden="true" className="text-[0.7em] text-blue-300">↗</span>
         </a>
         <ul className="mt-7 border-t border-blue-300/25">
-          {socials.map(({ label, handle, href }) => (
+          {/* The address itself is the big link above, so the list skips the mail row. */}
+          {socials.filter(({ href }) => !href.startsWith('mailto:')).map(({ label, handle, href }) => (
             <li key={label}>
               <a
                 href={href}

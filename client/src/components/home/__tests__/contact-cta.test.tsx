@@ -21,13 +21,18 @@ describe('<ContactCTA />', () => {
     );
   });
 
-  it('lists every social', () => {
+  it('lists every social except the mail row the big address already covers', () => {
     renderContact();
     for (const social of socials) {
-      const links = screen.getAllByRole('link', { name: social.label });
-      expect(links).toHaveLength(1);
-      expect(links[0]).toHaveAttribute('href', social.href);
+      const links = screen.queryAllByRole('link', { name: social.label });
+      if (social.href.startsWith('mailto:')) {
+        expect(links).toHaveLength(0);
+      } else {
+        expect(links).toHaveLength(1);
+        expect(links[0]).toHaveAttribute('href', social.href);
+      }
     }
+    expect(screen.getAllByRole('link', { name: /@gmail\.com/ })).toHaveLength(1);
   });
 
   it('links the contact form', () => {

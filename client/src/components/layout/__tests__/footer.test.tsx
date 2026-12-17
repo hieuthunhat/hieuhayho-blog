@@ -12,14 +12,8 @@ function renderFooter(path = '/') {
 }
 
 describe('Footer', () => {
-  it('shows on-this-page only on home', () => {
-    const home = renderFooter();
-    const navigation = screen.getByRole('navigation', { name: 'on this page' });
-    expect(within(navigation).getAllByRole('link').map((link) => link.getAttribute('href')))
-      .toEqual(['#xin-chao', '#about', '#work', '#chapter-stack', '#chapter-contact']);
-
-    home.unmount();
-    renderFooter('/blogs');
+  it('has no on-this-page column (the section index covers it)', () => {
+    renderFooter();
     expect(screen.queryByRole('navigation', { name: 'on this page' })).toBeNull();
   });
 

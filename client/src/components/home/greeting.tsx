@@ -96,6 +96,14 @@ export default function Greeting(): JSX.Element {
     return () => { delete document.documentElement.dataset.pageTone; };
   }, [sp, staticMode]);
 
+  // The site nav and the section index stay out of the way until the about card lands.
+  const introPhase = !staticMode && sp < 0.62;
+  useEffect(() => {
+    if (introPhase) document.documentElement.dataset.homeIntro = '';
+    else delete document.documentElement.dataset.homeIntro;
+    return () => { delete document.documentElement.dataset.homeIntro; };
+  }, [introPhase]);
+
   const select = (index: number) => {
     if (index < 0 || index >= count) return;
     if (staticMode) { setSelected(index); return; }
@@ -117,7 +125,7 @@ export default function Greeting(): JSX.Element {
   return (
     <section id="xin-chao" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 100 : 140) + 480}svh` }}>
       <h1 className="sr-only">xin chào — I'm Hiếu, a Software Engineer</h1>
-      <div ref={stageRef} className={staticMode ? 'relative bg-background py-12' : 'sticky top-16 h-[calc(100svh-4rem)] overflow-hidden'}
+      <div ref={stageRef} className={staticMode ? 'relative bg-background pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
         style={staticMode ? undefined : { backgroundColor: background, backgroundImage: `radial-gradient(circle, ${paper < 0.5 ? 'rgba(96,165,250,.25)' : 'rgba(29,78,216,.25)'} 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>
         {staticMode ? (
           <div aria-hidden="true" className="mx-auto mb-12 max-w-5xl px-6 text-center text-[clamp(4rem,14vw,11rem)] font-bold leading-none tracking-tighter text-foreground">
@@ -126,7 +134,7 @@ export default function Greeting(): JSX.Element {
         ) : (
           <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
         )}
-        <div id="about" className={staticMode ? 'relative mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-1/2 z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
+        <div id="about" className={staticMode ? 'relative mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-[calc(50%+2rem)] z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
           style={{ opacity: staticMode ? 1 : ease(range(sp, 0.58, 0.68)), visibility: sp < 0.58 ? 'hidden' : 'visible', pointerEvents: sp > 0.8 ? 'auto' : 'none' }}>
           {intro && <AboutCard intro={intro} active={active} onSelect={select} railProgress={railProgress}
             revealProgress={staticMode ? 1 : ease(range(sp, 0.62, 0.76))} photoRef={photoRef} />}
@@ -142,7 +150,7 @@ export default function Greeting(): JSX.Element {
             opacity: range(sp, 0.19, 0.21) * (1 - range(sp, 0.6, 0.7)), transformOrigin: '0 0',
             transform: `translate(${centerX - frame.width / 2 * scale}px, ${centerY - frame.height / 2 * scale}px) scale(${scale})`,
           }}>
-            <span className="absolute left-7 top-6 font-mono text-xs tracking-widest" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — xin chào</span>
+            <span className="absolute left-7 top-6 font-mono text-xs tracking-widest" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — greeting</span>
             <div className="absolute left-[7vw] right-[4vw] top-1/2 -translate-y-1/2 text-[clamp(30px,7.6vw,140px)] font-bold leading-[.9] tracking-[-.05em]">
               <span className="block" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hiếu</span>
               <span className="-mt-[.06em] ml-[1.2em] block text-[#0b1240]" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>

@@ -31,4 +31,10 @@ it('home renders the sequence in order', async () => {
   });
   expect(container.querySelectorAll('h1')).toHaveLength(1);
   expect(container.querySelectorAll('[id="work"]')).toHaveLength(1);
+  const index = screen.getByRole('navigation', { name: 'sections' });
+  expect([...index.querySelectorAll('a')].map((a) => a.textContent))
+    .toEqual(['02about', '03experience', '04work', '05stack', '06contact']);
+  for (const link of index.querySelectorAll('a')) {
+    expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
+  }
 });

@@ -1,11 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { stack, toolCounts } from '@/content/stack';
-import { useProjects } from '@/lib/use-projects';
+import { stack } from '@/content/stack';
 
 export default function ToolsCard() {
-  const projects = useProjects();
-  const counts = toolCounts(projects ?? []);
-
   return (
     <Card className="mb-6 shadow-sm">
       <CardContent>
@@ -20,18 +16,11 @@ export default function ToolsCard() {
                 {area}
               </dt>
               <dd className="flex min-w-0 flex-wrap gap-2">
-                {tools.map((tool) => {
-                  const count = counts.get(tool.toLowerCase()) ?? 0;
-                  return (
-                    <span
-                      key={tool}
-                      className="inline-flex items-baseline gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground"
-                    >
-                      {tool}
-                      {count > 0 && <sup className="font-mono text-[10px] text-primary">×{count}</sup>}
-                    </span>
-                  );
-                })}
+                {tools.map((tool) => (
+                  <span key={tool} className="rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground">
+                    {tool}
+                  </span>
+                ))}
               </dd>
             </div>
           ))}

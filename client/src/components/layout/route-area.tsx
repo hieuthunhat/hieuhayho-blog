@@ -16,10 +16,14 @@ export default function RouteArea(): null {
     } else {
       delete dataset.layout;
     }
+    // Home's nav floats over the full-bleed greeting instead of taking a row.
+    if (pathname === '/') dataset.page = 'home';
+    else delete dataset.page;
 
     return () => {
       delete dataset.area;
       delete dataset.layout;
+      delete dataset.page;
     };
   }, [pathname]);
 

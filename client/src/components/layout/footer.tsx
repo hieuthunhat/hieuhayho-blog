@@ -1,24 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { hanoiTime } from '@/lib/hanoi-time';
 import { cn } from '@/lib/utils';
-
-const chapters = [
-  ['#xin-chao', '01 xin chào'],
-  ['#about', '02 about'],
-  ['#work', '03 work'],
-  ['#chapter-stack', '04 stack'],
-  ['#chapter-contact', '05 contact'],
-] as const;
 
 const columnClass = 'flex flex-col items-start gap-2.5 text-sm';
 const headingClass = 'mb-1 font-mono text-xs tracking-[0.08em] text-blue-200/55';
 const linkClass = 'hover:text-white hover:underline underline-offset-4 focus-visible:outline-offset-4';
 
 export default function Footer() {
-  const { pathname } = useLocation();
-  const isHome = pathname === '/';
   const [time, setTime] = useState(() => hanoiTime(new Date()));
 
   useEffect(() => {
@@ -29,14 +19,7 @@ export default function Footer() {
   return (
     <footer className="overflow-hidden border-t border-blue-300/20 bg-[#172554] text-blue-100">
       <div className="mx-auto max-w-7xl px-8 pt-12 min-[560px]:pt-16">
-        <div
-          className={cn(
-            'grid grid-cols-2 gap-x-5 gap-y-7 min-[560px]:gap-8',
-            isHome
-              ? 'min-[860px]:grid-cols-[1.6fr_1fr_1fr_1fr]'
-              : 'min-[860px]:grid-cols-[1.6fr_1fr_1fr]'
-          )}
-        >
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 min-[560px]:gap-8 min-[860px]:grid-cols-[1.6fr_1fr_1fr]">
           <div className="col-span-2 min-[860px]:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5 font-semibold text-white">
               <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-primary">H</span>
@@ -61,14 +44,6 @@ export default function Footer() {
             <Link to="/blogs" className={linkClass}>blog</Link>
             <Link to="/contact" className={linkClass}>contact</Link>
           </nav>
-          {isHome && (
-            <nav aria-label="on this page" className={columnClass}>
-              <p className={headingClass}>on this page</p>
-              {chapters.map(([href, label]) => (
-                <a key={href} href={href} className={linkClass}>{label}</a>
-              ))}
-            </nav>
-          )}
           <nav aria-label="elsewhere" className={columnClass}>
             <p className={headingClass}>elsewhere</p>
             {socials.filter((social) => !social.href.startsWith('mailto:')).map((social) => (

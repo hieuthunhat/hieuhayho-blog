@@ -38,6 +38,7 @@ describe('Greeting', () => {
     expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe('');
     expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
     expect(document.documentElement.dataset.pageTone).toBeUndefined();
+    expect(document.documentElement.dataset.homeIntro).toBeUndefined();
   });
 
   it('works without canvas support', async () => {
@@ -77,6 +78,27 @@ describe('animated greeting timeline', () => {
     expect(document.documentElement.dataset.pageTone).toBe('dark');
     unmount();
     expect(document.documentElement.dataset.pageTone).toBeUndefined();
+  });
+
+  it('hides the nav and section index until the about card lands, and clears on unmount', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const { rerender, unmount } = render(<Greeting />);
+    expect(document.documentElement.dataset.homeIntro).toBe('');
+    progress.mockReturnValue(0.4 * 0.62);
+    rerender(<Greeting />);
+    expect(document.documentElement.dataset.homeIntro).toBeUndefined();
+    progress.mockReturnValue(0.1);
+    rerender(<Greeting />);
+    expect(document.documentElement.dataset.homeIntro).toBe('');
+    unmount();
+    expect(document.documentElement.dataset.homeIntro).toBeUndefined();
+  });
+
+  it('labels the panel in English', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
+    render(<Greeting />);
+    expect(screen.getByText('01 — greeting')).toBeInTheDocument();
+    expect(screen.queryByText('01 — xin chào')).toBeNull();
   });
 
   it('splits the remaining scroll evenly into slides in both directions', async () => {

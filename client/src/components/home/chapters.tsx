@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 /**
  * Home page "chapters": each section fills the viewport, opens with a large
  * title that reveals on scroll, and tints the whole page background while it
- * is in view. A sticky index on the left tracks the current chapter.
+ * is in view. The home section index lives in section-index.tsx.
  */
 
 type Tone = 'paper' | 'mist' | 'sky' | 'night';
@@ -64,7 +64,8 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
   }, [chapters]);
 
   return (
-    <div className="mx-auto max-w-7xl px-8 lg:grid lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-10">
+    // Content sits right of a left gutter, clear of the fixed section index (section-index.tsx).
+    <div className="mx-auto max-w-7xl px-8 lg:pl-[12.5rem]">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-700 ease-out"
@@ -75,40 +76,6 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
           backgroundSize: '32px 32px',
         }}
       />
-
-      <nav aria-label="sections" className="hidden lg:block">
-        <ol className="sticky top-[40vh] flex flex-col gap-2.5 font-mono text-xs">
-          {chapters.map((c, i) => {
-            const on = c.id === active;
-            return (
-              <li key={c.id}>
-                <a
-                  href={`#${c.id}`}
-                  aria-current={on ? 'true' : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(c.id)?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={cn(
-                    'group flex items-center gap-2 transition-colors duration-500',
-                    tone.dark ? 'text-blue-200/60 hover:text-white' : 'text-blue-900/50 hover:text-blue-950',
-                    on && (tone.dark ? 'text-white' : 'text-blue-950')
-                  )}
-                >
-                  <span className="tabular-nums">{c.number ?? String(i + 1).padStart(2, '0')}</span>
-                  <span
-                    className={cn(
-                      'h-px bg-current transition-all duration-500',
-                      on ? 'w-6' : 'w-2 group-hover:w-4'
-                    )}
-                  />
-                  <span>{c.label}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
 
       <div>
         {chapters.map((c, i) => (

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import Chapters, { type Chapter } from '@/components/home/chapters';
 
 const chapters: Chapter[] = [
@@ -13,7 +13,6 @@ describe('<Chapters />', () => {
       { id: 'chapter-stack', number: '04', label: 'stack', title: 'stack', tone: 'sky', content: <p>tools</p> },
     ]} />);
     expect(screen.getByText('04 / stack')).toBeInTheDocument();
-    expect(within(screen.getByRole('navigation', { name: 'sections' })).getByRole('link')).toHaveTextContent('04stack');
   });
 
   it('does not touch page tone before a chapter is active', () => {
@@ -40,13 +39,9 @@ describe('<Chapters />', () => {
     expect(screen.getByRole('region', { name: 'say hello' })).toHaveAttribute('id', 'chapter-contact');
   });
 
-  it('lists every chapter in the section index with in-page links', () => {
+  it('leaves the section index to the home page', () => {
     render(<Chapters chapters={chapters} />);
-    const index = screen.getByRole('navigation', { name: 'sections' });
-    const links = within(index).getAllByRole('link');
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#intro', '#chapter-work', '#chapter-contact']);
-    // No chapter is current until one scrolls into view (the home stages sit above them).
-    for (const a of links) expect(a).not.toHaveAttribute('aria-current');
+    expect(screen.queryByRole('navigation', { name: 'sections' })).toBeNull();
   });
 
   it('shows content immediately when IntersectionObserver is unavailable', () => {
