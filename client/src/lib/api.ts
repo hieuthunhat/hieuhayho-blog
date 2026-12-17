@@ -59,10 +59,10 @@ export const api = {
       }),
   },
   auth: {
-    login: (email: string, password: string) =>
-      http<{ ok: true }>('/api/auth/login', {
+    google: (credential: string) =>
+      http<{ ok: true }>('/api/auth/google', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ credential }),
       }),
     me: async (): Promise<{ admin: boolean }> => {
       try {

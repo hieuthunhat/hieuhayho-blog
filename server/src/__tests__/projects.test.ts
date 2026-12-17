@@ -1,16 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
-import { getTestApp } from './helpers/test-app.js';
+import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { seedProject } from './helpers/seed-firestore-test.js';
 import { clearGithubCache } from '../lib/github.js';
-
-const goodCreds = { email: 'admin@test.local', password: 'hunter2' };
-
-async function adminAgent() {
-  const agent = request.agent(getTestApp());
-  await agent.post('/api/auth/login').send(goodCreds);
-  return agent;
-}
 
 const realFetch = globalThis.fetch;
 let githubCalls: string[] = [];
@@ -145,7 +137,7 @@ describe('GET /api/admin/projects', () => {
   it('includes hidden projects', async () => {
     await seedProject({ slug: 'shown' });
     await seedProject({ slug: 'hidden', visible: false });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.get('/api/admin/projects');
     expect(res.status).toBe(200);
     expect(res.body.length).toBe(2);
@@ -154,7 +146,7 @@ describe('GET /api/admin/projects', () => {
 
 describe('POST /api/admin/projects', () => {
   it('creates a project', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.post('/api/admin/projects').send(baseInput);
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
@@ -168,7 +160,7 @@ describe('POST /api/admin/projects', () => {
 
   it('rejects a duplicate slug with 409', async () => {
     await seedProject({ slug: 'aov-ppu' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.post('/api/admin/projects').send(baseInput);
     expect(res.status).toBe(409);
   });
@@ -182,7 +174,7 @@ describe('POST /api/admin/projects', () => {
     ['bad githubRepo', { githubRepo: 'not a repo' }],
     ['bad shape', { shape: 'star' }],
   ])('rejects %s with 400', async (_label, patch) => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.post('/api/admin/projects').send({ ...baseInput, ...patch });
     expect(res.status).toBe(400);
   });
@@ -191,7 +183,7 @@ describe('POST /api/admin/projects', () => {
 describe('PUT /api/admin/projects/:slug', () => {
   it('updates fields and keeps createdAt', async () => {
     const seeded = await seedProject({ slug: 'aov-ppu', name: 'Old' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a
       .put('/api/admin/projects/aov-ppu')
       .send({ ...baseInput, name: 'New' });
@@ -202,7 +194,7 @@ describe('PUT /api/admin/projects/:slug', () => {
 
   it('renames the slug', async () => {
     await seedProject({ slug: 'old-slug' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a
       .put('/api/admin/projects/old-slug')
       .send({ ...baseInput, slug: 'new-slug' });
@@ -212,7 +204,7 @@ describe('PUT /api/admin/projects/:slug', () => {
   });
 
   it('returns 404 for an unknown slug', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.put('/api/admin/projects/nope').send(baseInput);
     expect(res.status).toBe(404);
   });
@@ -221,7 +213,7 @@ describe('PUT /api/admin/projects/:slug', () => {
 describe('DELETE /api/admin/projects/:slug', () => {
   it('deletes a project', async () => {
     await seedProject({ slug: 'bye' });
-    const a = await adminAgent();
+    const a = adminAgent();
     expect((await a.delete('/api/admin/projects/bye')).status).toBe(200);
     expect((await a.get('/api/admin/projects')).body).toEqual([]);
   });
@@ -230,7 +222,7 @@ describe('DELETE /api/admin/projects/:slug', () => {
 describe('GET /api/admin/github/repo', () => {
   it('returns repo info for prefilling the form', async () => {
     githubResponder = (url) => repoJson(url.replace('https://api.github.com/repos/', ''));
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.get('/api/admin/github/repo?name=me/cool-repo');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -240,13 +232,13 @@ describe('GET /api/admin/github/repo', () => {
   });
 
   it('returns 404 when the repo does not exist', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.get('/api/admin/github/repo?name=me/missing');
     expect(res.status).toBe(404);
   });
 
   it('returns 400 for a malformed name', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.get('/api/admin/github/repo?name=nope');
     expect(res.status).toBe(400);
   });

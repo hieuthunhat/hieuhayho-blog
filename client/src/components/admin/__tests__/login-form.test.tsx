@@ -1,12 +1,28 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi, beforeEach } from 'vitest';
 import { AuthProvider } from '@/lib/auth-provider';
 import AdminLogin from '@/routes/admin/login';
 
 vi.mock('@/lib/api', () => ({
-  api: { auth: { me: vi.fn(), login: vi.fn(), logout: vi.fn() } },
+  api: { auth: { me: vi.fn(), google: vi.fn(), logout: vi.fn() } },
+}));
+
+// Fake Google Identity Services: renderButton draws a plain button, and the test
+// plays Google by invoking the callback handed to initialize().
+let gisCallback: ((r: { credential: string }) => void) | null = null;
+const fakeGis = {
+  initialize: vi.fn((opts: { callback: (r: { credential: string }) => void }) => {
+    gisCallback = opts.callback;
+  }),
+  renderButton: vi.fn((el: HTMLElement) => {
+    el.innerHTML = '<button type="button">Sign in with Google</button>';
+  }),
+};
+let clientId = 'test-client-id';
+vi.mock('@/lib/google-identity', () => ({
+  getGoogleClientId: () => clientId,
+  loadGoogleIdentity: vi.fn(() => Promise.resolve(fakeGis)),
 }));
 
 import { api } from '@/lib/api';
@@ -24,43 +40,57 @@ function App({ initial = '/admin/login' }: { initial?: string }) {
   );
 }
 
+async function signInWithGoogle(credential = 'google-id-token') {
+  await waitFor(() => expect(gisCallback).not.toBeNull());
+  await act(async () => {
+    gisCallback!({ credential });
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  gisCallback = null;
+  clientId = 'test-client-id';
   (api.auth.me as ReturnType<typeof vi.fn>).mockResolvedValue({ admin: false });
 });
 
 describe('<AdminLogin />', () => {
-  it('renders email + password fields and a submit button', async () => {
+  it('renders the Google sign-in button and no password form', async () => {
     render(<App />);
-    await waitFor(() => expect(screen.getByLabelText(/email/i)).toBeInTheDocument());
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
-  });
-
-  it('shows an inline error on 401', async () => {
-    (api.auth.login as ReturnType<typeof vi.fn>).mockRejectedValue({
-      message: 'Invalid credentials',
-      status: 401,
-    });
-    const user = userEvent.setup();
-    render(<App />);
-    await waitFor(() => screen.getByLabelText(/email/i));
-    await user.type(screen.getByLabelText(/email/i), 'a@b.com');
-    await user.type(screen.getByLabelText(/password/i), 'bad');
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
     await waitFor(() =>
-      expect(screen.getByText(/invalid credentials/i)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /sign in with google/i })).toBeInTheDocument()
     );
+    expect(fakeGis.initialize).toHaveBeenCalledWith(
+      expect.objectContaining({ client_id: 'test-client-id' })
+    );
+    expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
   });
 
-  it('navigates to /admin on success (no `from`)', async () => {
-    (api.auth.login as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: true });
-    const user = userEvent.setup();
+  it('sends the Google credential and navigates to /admin on success', async () => {
+    (api.auth.google as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: true });
     render(<App />);
-    await waitFor(() => screen.getByLabelText(/email/i));
-    await user.type(screen.getByLabelText(/email/i), 'a@b.com');
-    await user.type(screen.getByLabelText(/password/i), 'good');
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await signInWithGoogle('cred-123');
+    expect(api.auth.google).toHaveBeenCalledWith('cred-123');
     await waitFor(() => expect(screen.getByTestId('dash')).toBeInTheDocument());
+  });
+
+  it('shows an inline error when the account is not the admin', async () => {
+    (api.auth.google as ReturnType<typeof vi.fn>).mockRejectedValue({
+      message: 'This Google account is not allowed to access admin',
+      status: 403,
+    });
+    render(<App />);
+    await signInWithGoogle();
+    await waitFor(() => expect(screen.getByText(/not allowed/i)).toBeInTheDocument());
+    expect(screen.queryByTestId('dash')).not.toBeInTheDocument();
+  });
+
+  it('explains the missing config when VITE_GOOGLE_CLIENT_ID is not set', async () => {
+    clientId = '';
+    render(<App />);
+    await waitFor(() =>
+      expect(screen.getByText(/VITE_GOOGLE_CLIENT_ID/)).toBeInTheDocument()
+    );
+    expect(fakeGis.initialize).not.toHaveBeenCalled();
   });
 });

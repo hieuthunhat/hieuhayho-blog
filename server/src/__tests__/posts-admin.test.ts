@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { getTestApp } from './helpers/test-app.js';
+import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { seedPost } from './helpers/seed-firestore-test.js';
 import { postsCol } from '../lib/firestore.js';
-
-const goodCreds = { email: 'admin@test.local', password: 'hunter2' };
-
-async function adminAgent() {
-  const agent = request.agent(getTestApp());
-  await agent.post('/api/auth/login').send(goodCreds);
-  return agent;
-}
 
 const baseInput = {
   title: 'Hello world',
@@ -33,7 +25,7 @@ describe('GET /api/admin/posts', () => {
   it('returns drafts and published, newest updated first', async () => {
     await seedPost({ slug: 'p1', status: 'published' });
     await seedPost({ slug: 'd1', status: 'draft' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.get('/api/admin/posts');
     expect(res.status).toBe(200);
     expect(res.body.length).toBe(2);
@@ -42,7 +34,7 @@ describe('GET /api/admin/posts', () => {
 
 describe('POST /api/admin/posts', () => {
   it('creates a new post with computed readingMinutes', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.post('/api/admin/posts').send(baseInput);
     expect(res.status).toBe(201);
     expect(res.body.slug).toBe('hello-world');
@@ -52,13 +44,13 @@ describe('POST /api/admin/posts', () => {
 
   it('rejects with 409 on slug conflict', async () => {
     await seedPost({ slug: 'taken' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.post('/api/admin/posts').send({ ...baseInput, slug: 'taken' });
     expect(res.status).toBe(409);
   });
 
   it('sets publishedAt when status is published on create', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a
       .post('/api/admin/posts')
       .send({ ...baseInput, slug: 'p-now', status: 'published' });
@@ -70,7 +62,7 @@ describe('POST /api/admin/posts', () => {
 describe('PUT /api/admin/posts/:slug', () => {
   it('updates an existing post and bumps updatedAt', async () => {
     await seedPost({ slug: 'edit-me', title: 'Old' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a
       .put('/api/admin/posts/edit-me')
       .send({ ...baseInput, slug: 'edit-me', title: 'New' });
@@ -80,7 +72,7 @@ describe('PUT /api/admin/posts/:slug', () => {
 
   it('sets publishedAt only on first draft → published transition', async () => {
     await seedPost({ slug: 'transition', status: 'draft', publishedAt: null });
-    const a = await adminAgent();
+    const a = adminAgent();
     const first = await a
       .put('/api/admin/posts/transition')
       .send({ ...baseInput, slug: 'transition', status: 'published' });
@@ -96,7 +88,7 @@ describe('PUT /api/admin/posts/:slug', () => {
 
   it('renames slug atomically (creates new doc, deletes old)', async () => {
     await seedPost({ slug: 'old' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.put('/api/admin/posts/old').send({ ...baseInput, slug: 'new' });
     expect(res.status).toBe(200);
     expect(res.body.slug).toBe('new');
@@ -109,13 +101,13 @@ describe('PUT /api/admin/posts/:slug', () => {
   it('returns 409 when renaming into a taken slug', async () => {
     await seedPost({ slug: 'a' });
     await seedPost({ slug: 'b' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.put('/api/admin/posts/a').send({ ...baseInput, slug: 'b' });
     expect(res.status).toBe(409);
   });
 
   it('returns 404 for an unknown slug', async () => {
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.put('/api/admin/posts/nope').send({ ...baseInput, slug: 'nope' });
     expect(res.status).toBe(404);
   });
@@ -124,7 +116,7 @@ describe('PUT /api/admin/posts/:slug', () => {
 describe('DELETE /api/admin/posts/:slug', () => {
   it('deletes the post', async () => {
     await seedPost({ slug: 'gone' });
-    const a = await adminAgent();
+    const a = adminAgent();
     const res = await a.delete('/api/admin/posts/gone');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true });
