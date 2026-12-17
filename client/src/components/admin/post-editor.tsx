@@ -124,17 +124,17 @@ export default function PostEditor(props: Props) {
 
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-white flex flex-col">
-      <div className="sticky top-16 z-30 flex h-13 items-center gap-3 border-b border-slate-200 bg-white px-5">
+      <div className="sticky top-16 z-30 flex h-13 items-center gap-2 border-b border-slate-200 bg-white px-3 sm:gap-3 sm:px-5">
         <Link to="/admin" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Posts
         </Link>
-        <span className="text-slate-400" aria-hidden>/</span>
+        <span className="hidden text-slate-400 sm:inline" aria-hidden>/</span>
         <h1 className="min-w-0 truncate text-sm font-medium text-blue-950">
           {title.trim() || (props.mode === 'new' ? 'New post' : 'Untitled')}
         </h1>
         <span className={cn(
-          'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
+          'hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:inline-block',
           status === 'draft' ? 'bg-slate-100 text-slate-700' : 'bg-green-100 text-green-800'
         )}>
           {status === 'draft' ? 'Draft' : 'Published'}

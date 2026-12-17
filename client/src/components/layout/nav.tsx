@@ -17,17 +17,17 @@ export default function Nav() {
 
   return (
     <nav className="sticky top-0 z-40 mb-12 in-data-[layout=full]:mb-0 border-b border-blue-100 bg-white/85 backdrop-blur transition-colors duration-700 supports-[backdrop-filter]:bg-white/70 in-data-[page-tone=dark]:bg-white!">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-8 py-4">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-4">
         <Link to="/" className="flex items-center gap-2.5">
           <Avatar className="h-8 w-8 rounded-md">
             <AvatarFallback className="rounded-md bg-blue-700 text-sm font-medium text-white">
               H
             </AvatarFallback>
           </Avatar>
-          <span className="text-sm font-semibold text-blue-950">hieu.dev</span>
+          <span className="sr-only text-sm font-semibold text-blue-950 sm:not-sr-only">hieu.dev</span>
         </Link>
 
-        <ul className="flex gap-6 text-sm font-medium text-blue-950">
+        <ul className="flex gap-4 text-sm font-medium text-blue-950 sm:gap-6">
           {links.map((l) => {
             const isAnchor = l.to.includes('#');
             if (isAnchor) {
