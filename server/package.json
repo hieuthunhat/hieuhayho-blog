@@ -9,7 +9,8 @@
     "start": "node dist/index.js",
     "test": "vitest",
     "test:run": "vitest run",
-    "seed": "tsx src/scripts/seed-firestore.ts"
+    "seed": "tsx src/scripts/seed-firestore.ts",
+    "seed:projects": "tsx src/scripts/seed-projects.ts"
   },
   "dependencies": {
     "@koa/cors": "^5.0.0",

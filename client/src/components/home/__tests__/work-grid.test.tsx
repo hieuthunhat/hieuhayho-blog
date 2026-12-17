@@ -114,6 +114,12 @@ describe('<WorkGrid />', () => {
     }
   });
 
+  it('falls back to the bundled projects when the API returns none', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([]);
+    render(<WorkGrid />);
+    expect(await screen.findByText(seedProjects[0].name)).toBeInTheDocument();
+  });
+
   it('exposes an anchor target for in-page nav (id="work")', () => {
     vi.mocked(api.projects.list).mockReturnValue(new Promise(() => {}));
     const { container } = render(<WorkGrid />);

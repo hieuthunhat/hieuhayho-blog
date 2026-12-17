@@ -110,7 +110,8 @@ export default function WorkGrid() {
     let cancel = false;
     api.projects
       .list()
-      .then((list) => !cancel && setProjects(list))
+      // Empty means the DB hasn't been seeded yet: show the bundled list.
+      .then((list) => !cancel && setProjects(list.length ? list : seedProjects))
       .catch(() => !cancel && setProjects(seedProjects));
     return () => {
       cancel = true;

@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import { Timestamp } from 'firebase-admin/firestore';
-import { postsCol, projectsCol } from '../lib/firestore.js';
+import { postsCol } from '../lib/firestore.js';
 import { readingMinutes } from '../lib/reading-time.js';
-import type { PostDoc, ProjectDoc } from '../types.js';
-import { seedProjectsData } from './projects-data.js';
+import type { PostDoc } from '../types.js';
+import { seedProjects } from './seed-projects.js';
 
 const seedPosts = [
   {
@@ -81,20 +81,7 @@ async function main() {
     console.log(`seeded ${p.slug}`);
   }
 
-  // Projects are edited in the admin UI, so only create missing ones.
-  for (const p of seedProjectsData) {
-    const ref = projectsCol().doc(p.slug);
-    if ((await ref.get()).exists) {
-      // eslint-disable-next-line no-console
-      console.log(`skipped project ${p.slug} (already exists)`);
-      continue;
-    }
-    const now = Timestamp.now();
-    const doc: ProjectDoc = { ...p, createdAt: now, updatedAt: now };
-    await ref.set(doc);
-    // eslint-disable-next-line no-console
-    console.log(`seeded project ${p.slug}`);
-  }
+  await seedProjects();
 }
 
 main()
