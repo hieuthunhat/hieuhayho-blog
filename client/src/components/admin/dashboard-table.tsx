@@ -27,21 +27,24 @@ export default function DashboardTable({ posts, onDelete }: Props) {
       <CardContent className="p-0">
         <ul className="divide-y">
           {posts.map((p) => (
-            <li key={p.slug} className="flex items-center justify-between gap-4 p-4">
+            <li key={p.slug} className="flex items-center gap-4 px-6 py-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-blue-950">{p.title}</p>
                 <p className="text-xs text-muted-foreground">
                   /{p.slug} · updated {fmt(p.updatedAt)}
                 </p>
               </div>
-              <Badge variant={p.status === 'published' ? 'default' : 'secondary'}>
+              <Badge
+                variant={p.status === 'published' ? 'default' : 'secondary'}
+                className="w-20 justify-center"
+              >
                 {p.status}
               </Badge>
               <div className="flex gap-2">
                 <Button asChild variant="outline" size="sm">
                   <Link to={`/admin/posts/${p.slug}/edit`}>edit</Link>
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => onDelete(p.slug)}>
+                <Button variant="destructive" size="sm" onClick={() => onDelete(p.slug)}>
                   delete
                 </Button>
               </div>

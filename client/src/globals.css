@@ -68,23 +68,23 @@ body {
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.282 0.091 267.935);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.282 0.091 267.935);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.282 0.091 267.935);
+  --primary: oklch(0.488 0.243 264.376);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
+  --secondary: oklch(0.97 0.014 254.604);
+  --secondary-foreground: oklch(0.379 0.146 265.522);
+  --muted: oklch(0.97 0.014 254.604);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: oklch(0.97 0.014 254.604);
+  --accent-foreground: oklch(0.282 0.091 267.935);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.932 0.032 255.585);
+  --input: oklch(0.932 0.032 255.585);
+  --ring: oklch(0.623 0.214 259.815);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -144,5 +144,119 @@ body {
   }
   html {
     @apply font-sans;
+  }
+}
+/* Tiptap editor surface (admin). Typography comes from PROSE_CLASSES; these
+   rules cover what only exists while editing. Unlayered on purpose so they win
+   over the typography plugin's utilities. */
+.rich-text-editor .tiptap {
+  caret-color: var(--primary);
+}
+.rich-text-editor .tiptap ::selection {
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+}
+.rich-text-editor .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+}
+/* Tiptap wraps list items in <p>; keep them as tight as the published page. */
+.rich-text-editor .tiptap li > p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.rich-text-editor .tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25em;
+}
+.rich-text-editor .tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  padding-left: 0;
+}
+.rich-text-editor .tiptap ul[data-type="taskList"] li > label {
+  margin-top: 0.3em;
+  user-select: none;
+}
+.rich-text-editor .tiptap ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+.rich-text-editor .tiptap ul[data-type="taskList"] input[type="checkbox"] {
+  accent-color: var(--primary);
+  width: 1em;
+  height: 1em;
+}
+.rich-text-editor .tiptap ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+.rich-text-editor .tiptap img.ProseMirror-selectednode,
+.rich-text-editor .tiptap hr.ProseMirror-selectednode {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.rich-text-editor .tiptap .tableWrapper {
+  overflow-x: auto;
+}
+.rich-text-editor .tiptap td,
+.rich-text-editor .tiptap th {
+  position: relative;
+}
+.rich-text-editor .tiptap .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--primary) 10%, transparent);
+}
+
+/* Home chapters (components/home/chapters.tsx): title letters rise out of a
+   mask, then the blueprint rule draws and the rest fades up. */
+.chapter .chapter-char {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 45ms);
+}
+.chapter .chapter-rule {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1100ms cubic-bezier(0.65, 0, 0.35, 1) 250ms;
+}
+.chapter .chapter-node {
+  transform: scale(0);
+  transition: transform 400ms ease-out 150ms;
+}
+.chapter .chapter-fade,
+.chapter .chapter-body {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 700ms ease-out 350ms,
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1) 350ms;
+}
+.chapter .chapter-fade:first-child {
+  transition-delay: 0ms;
+}
+.chapter[data-shown] .chapter-char,
+.chapter[data-shown] .chapter-rule,
+.chapter[data-shown] .chapter-node,
+.chapter[data-shown] .chapter-fade,
+.chapter[data-shown] .chapter-body {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter .chapter-char,
+  .chapter .chapter-rule,
+  .chapter .chapter-node,
+  .chapter .chapter-fade,
+  .chapter .chapter-body {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

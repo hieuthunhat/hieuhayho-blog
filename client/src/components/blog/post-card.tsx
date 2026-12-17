@@ -6,20 +6,20 @@ import type { PostSummary } from '@/lib/types';
 
 export default function PostCard({ post }: { post: PostSummary }) {
   return (
-    <Link to={`/blogs/${post.slug}`} className="block">
-      <Card className="cursor-pointer overflow-hidden transition-colors hover:border-blue-300">
+    <Link to={`/blogs/${post.slug}`} className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <Card className="h-full transition-shadow group-hover:ring-blue-300">
         {post.coverImageUrl && (
           <img
             src={post.coverImageUrl}
             alt=""
             loading="lazy"
-            className="h-40 w-full object-cover"
+            className="aspect-[2/1] w-full object-cover"
           />
         )}
-        <CardContent className="p-5">
+        <CardContent className="flex flex-1 flex-col">
           <h3 className="mb-1 text-base font-medium text-blue-950">{post.title}</h3>
-          <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</p>
-          <div className="flex items-center justify-between">
+          <p className="mb-4 line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</p>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
             <PostMeta post={post} />
             <div className="flex flex-wrap gap-1.5">
               {post.tags.map((t) => (

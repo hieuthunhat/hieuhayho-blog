@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import Nav from '@/components/layout/nav';
@@ -11,7 +12,9 @@ import Contact from '@/routes/contact';
 import NotFound from '@/routes/not-found';
 import AdminLogin from '@/routes/admin/login';
 import AdminDashboard from '@/routes/admin/index';
-import AdminPostEditor from '@/routes/admin/post-editor';
+// Tiptap is heavy and only admins need it: keep it out of the public bundle.
+const AdminPostEditor = lazy(() => import('@/routes/admin/post-editor'));
+const editorFallback = <p className="text-sm text-muted-foreground">loading…</p>;
 
 export default function App() {
   return (
@@ -37,7 +40,9 @@ export default function App() {
               path="/admin/posts/new"
               element={
                 <RequireAdmin>
-                  <AdminPostEditor mode="new" />
+                  <Suspense fallback={editorFallback}>
+                    <AdminPostEditor mode="new" />
+                  </Suspense>
                 </RequireAdmin>
               }
             />
@@ -45,7 +50,9 @@ export default function App() {
               path="/admin/posts/:slug/edit"
               element={
                 <RequireAdmin>
-                  <AdminPostEditor mode="edit" />
+                  <Suspense fallback={editorFallback}>
+                    <AdminPostEditor mode="edit" />
+                  </Suspense>
                 </RequireAdmin>
               }
             />

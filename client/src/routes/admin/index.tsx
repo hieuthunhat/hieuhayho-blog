@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import DashboardTable from '@/components/admin/dashboard-table';
+import { PageHeader } from '@/components/layout/page-header';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-provider';
 import type { Post } from '@/lib/types';
@@ -46,18 +47,20 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-medium text-blue-950">posts</h1>
-          <p className="text-sm text-muted-foreground">drafts and published, newest update first</p>
-        </div>
-        <div className="flex gap-2">
-          <Button asChild className="bg-blue-700 hover:bg-blue-800">
-            <Link to="/admin/posts/new">new post</Link>
-          </Button>
-          <Button variant="outline" onClick={onLogout}>logout</Button>
-        </div>
-      </div>
+      <PageHeader
+        title="posts"
+        subtitle="drafts and published, newest update first"
+        actions={
+          <>
+            <Button asChild>
+              <Link to="/admin/posts/new">new post</Link>
+            </Button>
+            <Button variant="outline" onClick={onLogout}>
+              logout
+            </Button>
+          </>
+        }
+      />
       {loading ? (
         <p className="text-sm text-muted-foreground">loading…</p>
       ) : (

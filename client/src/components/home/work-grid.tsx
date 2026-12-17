@@ -1,5 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { SectionHeader } from '@/components/layout/page-header';
 import { seedProjects } from '@/content/seed-projects';
 import type { Project } from '@/lib/types';
 
@@ -24,24 +25,18 @@ function ShapeBlock({ project }: { project: Project }) {
 export default function WorkGrid() {
   return (
     <section id="work" className="mb-6">
-      <div className="mb-4 flex items-baseline justify-between px-1">
-        <h2 className="text-lg font-medium text-blue-950">selected work</h2>
-        <span className="text-xs text-muted-foreground">2024 — 2026</span>
-      </div>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <SectionHeader title="selected work" aside="2024 — 2026" />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {seedProjects.map((p) => (
-          <Card
-            key={p.name}
-            className="cursor-pointer transition-colors hover:border-blue-300"
-          >
-            <CardContent className="p-5">
+          <Card key={p.name}>
+            <CardContent>
               <div
                 className="mb-3 flex h-24 items-center justify-center rounded-md"
                 style={{ background: p.bg }}
               >
                 <ShapeBlock project={p} />
               </div>
-              <div className="flex items-start justify-between">
+              <div className="flex items-baseline justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-blue-950">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.type}</p>

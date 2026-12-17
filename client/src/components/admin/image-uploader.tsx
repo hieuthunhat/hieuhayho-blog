@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
-import { api } from '@/lib/api';
 import { toast } from 'sonner';
+import { api } from '@/lib/api';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type Props = {
   label: string;
@@ -27,7 +29,13 @@ export default function ImageUploader({ label, onUploaded }: Props) {
   };
 
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border bg-white px-3 py-1.5 text-sm shadow-sm hover:bg-blue-50">
+    <label
+      className={cn(
+        buttonVariants({ variant: 'outline' }),
+        'cursor-pointer has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
+        busy && 'pointer-events-none opacity-50'
+      )}
+    >
       <span>{busy ? 'uploading…' : label}</span>
       <input
         ref={inputRef}
@@ -35,7 +43,7 @@ export default function ImageUploader({ label, onUploaded }: Props) {
         accept="image/*"
         aria-label={label}
         onChange={handleChange}
-        className="hidden"
+        className="sr-only"
       />
     </label>
   );

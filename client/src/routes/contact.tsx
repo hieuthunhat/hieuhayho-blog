@@ -46,10 +46,10 @@ export default function Contact() {
   };
 
   return (
-    <Card>
+    <Card className="mx-auto max-w-2xl">
       <CardContent className="p-8">
-        <h1 className="text-3xl font-medium text-blue-950">say hello</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <h1 className="text-2xl font-medium text-blue-950">say hello</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           I'll get back within 24h. Booking from June 2026.
         </p>
 
@@ -89,14 +89,10 @@ export default function Contact() {
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div>
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="bg-blue-700 hover:bg-blue-800"
-            >
+            <Button type="submit" disabled={submitting}>
               {submitting ? 'sending…' : 'send message'}
               {!submitting && <ArrowRight className="ml-1.5 h-4 w-4" />}
             </Button>

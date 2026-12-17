@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import PostCard from '@/components/blog/post-card';
+import { PageHeader } from '@/components/layout/page-header';
 
 type State =
   | { status: 'loading' }
@@ -30,16 +31,13 @@ export default function Blogs() {
 
   return (
     <section>
-      <div className="mb-4 flex items-baseline justify-between px-1">
-        <h2 className="text-lg font-medium text-blue-950">writing</h2>
-        <span className="text-xs text-muted-foreground">2026</span>
-      </div>
+      <PageHeader title="writing" subtitle="notes on design, code and shipping" />
 
       {state.status === 'loading' && (
         <div data-testid="blogs-loading" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Card key={i}>
-              <CardContent className="p-5">
+              <CardContent>
                 <Skeleton className="mb-2 h-5 w-2/3" />
                 <Skeleton className="mb-4 h-4 w-full" />
                 <Skeleton className="h-3 w-1/3" />
@@ -51,7 +49,7 @@ export default function Blogs() {
 
       {state.status === 'error' && (
         <Card>
-          <CardContent className="flex flex-col items-start gap-3 p-5">
+          <CardContent className="flex flex-col items-start gap-3">
             <p className="text-sm text-muted-foreground">{state.message}</p>
             <Button variant="outline" onClick={load}>
               retry
@@ -62,7 +60,7 @@ export default function Blogs() {
 
       {state.status === 'ok' && state.posts.length === 0 && (
         <Card>
-          <CardContent className="p-5">
+          <CardContent>
             <p className="text-sm text-muted-foreground">
               No posts yet — check back soon.
             </p>

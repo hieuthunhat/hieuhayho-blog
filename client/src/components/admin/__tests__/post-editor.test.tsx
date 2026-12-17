@@ -1,14 +1,14 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi, beforeEach } from 'vitest';
 import { AuthProvider } from '@/lib/auth-provider';
 import AdminPostEditor from '@/routes/admin/post-editor';
 
-// Mock MDEditor to avoid toolbar aria-label conflicts with form labels in jsdom
-vi.mock('@uiw/react-md-editor', () => ({
+// Tiptap needs layout APIs jsdom lacks; a textarea stands in (it has its own test).
+vi.mock('@/components/admin/rich-text-editor', () => ({
   default: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
-    <textarea data-testid="md-editor" value={value} onChange={(e) => onChange(e.target.value)} />
+    <textarea aria-label="post content" defaultValue={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
 
@@ -85,6 +85,34 @@ describe('<AdminPostEditor mode="new" />', () => {
           tags: ['intro', 'meta'],
           status: 'draft',
         })
+      )
+    );
+  });
+
+  it('saves the editor content and previews it rendered', async () => {
+    (api.admin.posts.create as ReturnType<typeof vi.fn>).mockResolvedValue({ slug: 'hello' });
+    const user = userEvent.setup();
+    setup('/admin/posts/new');
+    await waitFor(() => screen.getByLabelText(/title/i));
+    await user.type(screen.getByLabelText(/title/i), 'Hello');
+    await user.type(screen.getByLabelText(/post content/i), '## Section{enter}{enter}some **bold** text');
+    await user.type(screen.getByLabelText(/tags/i), 'a, b');
+
+    await user.click(screen.getByRole('radio', { name: 'preview' }));
+    const preview = screen.getByTestId('post-preview');
+    expect(within(preview).getByRole('heading', { level: 1, name: 'Hello' })).toBeInTheDocument();
+    expect(within(preview).getByRole('heading', { level: 2, name: 'Section' })).toBeInTheDocument();
+    expect(within(preview).getByText('bold').tagName).toBe('STRONG');
+    expect(within(preview).getByText('a')).toBeInTheDocument();
+    expect(screen.getByLabelText(/post content/i)).not.toBeVisible();
+
+    await user.click(screen.getByRole('radio', { name: 'write' }));
+    expect(screen.queryByTestId('post-preview')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() =>
+      expect(api.admin.posts.create).toHaveBeenCalledWith(
+        expect.objectContaining({ content: '## Section\n\nsome **bold** text' })
       )
     );
   });
