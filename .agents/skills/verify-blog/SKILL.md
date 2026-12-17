@@ -53,6 +53,8 @@ Read-only: pids alive, ports listening, `/api/health` ok, client shell served, e
 2. On the instance `base` origin, `evaluate_script`: `() => { document.cookie = '<printed value>; path=/; SameSite=Strict'; }`. Cookies are shared across localhost ports, so the API on the instance port receives it.
 3. `navigate_page` to `/admin`; `GET /api/auth/me` must return `{"admin":true}`.
 
+Alternative: in Vite dev with the emulator, `/admin/login` shows **sign in (local dev)** (`POST /api/auth/dev`); clicking it issues the cookie for that stack's own `JWT_SECRET`.
+
 The login page itself (button renders, "not configured" message when `VITE_GOOGLE_CLIENT_ID` is missing) can be verified; the Google round trip is covered by `server/src/__tests__/auth.test.ts` with verification mocked. Say so in the report.
 
 Proof standards:

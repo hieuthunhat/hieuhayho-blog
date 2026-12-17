@@ -44,9 +44,13 @@ Optional image URL (`coverImageUrl`) uploaded through `/api/admin/uploads` to Cl
 
 A message from the contact form, stored in `contact_submissions` with the sender IP. Readable only by the admin.
 
+### Project
+
+A portfolio entry in `projects/{slug}`, shown in the home work grid and managed at `/admin/projects`. `kind` is `work` (job, with role and company) or `personal` (side project, usually with `githubRepo`). Hidden when `visible` is false.
+
 ### Seed Projects
 
-The home page work grid data in `client/src/content/seed-projects.ts`. Static, not in Firestore yet (see the projects spec in `docs/superpowers/specs/`).
+The bundled project list in `client/src/content/seed-projects.ts`, mirrored by `server/src/scripts/seed-projects.ts` (`npm run seed:projects`). The home work grid falls back to it when `GET /api/projects` is empty or fails.
 
 ## Auth
 
@@ -56,7 +60,11 @@ The single owner account. Identity = a Google account whose verified email equal
 
 ### Admin Cookie
 
-Cookie `token` holding an HS256 JWT `{ sub: 'admin' }`, valid 7 days, `httpOnly` + `sameSite: strict`. Issued by `POST /api/auth/google`, checked by `requireAdmin`. Anyone holding `JWT_SECRET` can mint one, so the secret is as sensitive as the admin account.
+Cookie `token` holding an HS256 JWT `{ sub: 'admin' }`, valid 7 days, `httpOnly` + `sameSite: strict`. Issued by `POST /api/auth/google` (or, on a local emulator stack only, by [Dev Login](#dev-login)), checked by `requireAdmin`. Anyone holding `JWT_SECRET` can mint one, so the secret is as sensitive as the admin account.
+
+### Dev Login
+
+`POST /api/auth/dev` and the "sign in (local dev)" button on `/admin/login`. Issues the admin cookie without Google, so the admin is reachable locally. The server answers 404 unless `FIRESTORE_EMULATOR_HOST` is set, `NODE_ENV` is not `production` and `VERCEL` is unset; the button renders only in the Vite dev server.
 
 ### Google Credential
 
