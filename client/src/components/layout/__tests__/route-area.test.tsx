@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vitest';
 import RouteArea from '../route-area';
 
 describe('RouteArea', () => {
+  it('marks home full-bleed', () => {
+    const { unmount } = render(<MemoryRouter initialEntries={['/']}><RouteArea /></MemoryRouter>);
+    expect(document.documentElement.dataset.layout).toBe('full');
+    unmount();
+    expect(document.documentElement.dataset.layout).toBeUndefined();
+    render(<MemoryRouter initialEntries={['/blogs']}><RouteArea /></MemoryRouter>);
+    expect(document.documentElement.dataset.layout).toBeUndefined();
+  });
+
   it('flags admin routes on <html>', () => {
     const { unmount } = render(
       <MemoryRouter initialEntries={['/admin/posts/new']}><RouteArea /></MemoryRouter>

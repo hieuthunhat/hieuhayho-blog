@@ -24,6 +24,7 @@ export type Chapter = {
   id: string;
   /** Short name for the index ("work"). */
   label: string;
+  number?: string;
   /** Large chapter title; omit for an intro chapter that brings its own heading. */
   title?: string;
   lede?: ReactNode;
@@ -32,18 +33,19 @@ export type Chapter = {
 };
 
 export default function Chapters({ chapters }: { chapters: Chapter[] }) {
-  const [active, setActive] = useState(chapters[0]?.id);
+  const [active, setActive] = useState<string | undefined>(undefined);
   const tone = TONES[chapters.find((c) => c.id === active)?.tone ?? 'paper'];
 
   // Let page chrome outside this component (nav, footer) follow a dark tone.
   useEffect(() => {
+    if (active === undefined) return;
     const root = document.documentElement;
     if (tone.dark) root.dataset.pageTone = 'dark';
     else delete root.dataset.pageTone;
     return () => {
       delete root.dataset.pageTone;
     };
-  }, [tone.dark]);
+  }, [active, tone.dark]);
 
   // The chapter crossing the middle of the viewport is the active one.
   useEffect(() => {
@@ -62,7 +64,7 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
   }, [chapters]);
 
   return (
-    <div className="lg:grid lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-10">
+    <div className="mx-auto max-w-7xl px-8 lg:grid lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-10">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-700 ease-out"
@@ -93,7 +95,7 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
                     on && (tone.dark ? 'text-white' : 'text-blue-950')
                   )}
                 >
-                  <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="tabular-nums">{c.number ?? String(i + 1).padStart(2, '0')}</span>
                   <span
                     className={cn(
                       'h-px bg-current transition-all duration-500',
@@ -137,7 +139,7 @@ function ChapterSection({ chapter, index, dark }: { chapter: Chapter; index: num
               dark ? 'text-blue-200/70' : 'text-blue-700/70'
             )}
           >
-            {String(index + 1).padStart(2, '0')} / {chapter.label}
+            {chapter.number ?? String(index + 1).padStart(2, '0')} / {chapter.label}
           </p>
           <h2
             id={`${chapter.id}-title`}
