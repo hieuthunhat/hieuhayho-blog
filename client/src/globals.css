@@ -23,6 +23,11 @@ body {
   color: #172554; /* blue-950 */
 }
 
+html[data-area='admin'] body {
+  background-image: none;
+  background-color: #f8fafc;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
@@ -78,13 +83,13 @@ body {
   --secondary: oklch(0.97 0.014 254.604);
   --secondary-foreground: oklch(0.379 0.146 265.522);
   --muted: oklch(0.97 0.014 254.604);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.446 0.043 257.281);
   --accent: oklch(0.97 0.014 254.604);
   --accent-foreground: oklch(0.282 0.091 267.935);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.932 0.032 255.585);
-  --input: oklch(0.932 0.032 255.585);
-  --ring: oklch(0.623 0.214 259.815);
+  --input: #7c8aa0;
+  --ring: oklch(0.546 0.245 262.881);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
