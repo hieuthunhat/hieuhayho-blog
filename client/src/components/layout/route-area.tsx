@@ -11,7 +11,7 @@ export default function RouteArea(): null {
     } else {
       delete dataset.area;
     }
-    if (pathname.startsWith('/admin/posts/')) {
+    if (pathname === '/' || pathname.startsWith('/admin/posts/')) {
       dataset.layout = 'full';
     } else {
       delete dataset.layout;
