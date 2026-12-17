@@ -12,6 +12,8 @@ import NotFound from '@/routes/not-found';
 import AdminLogin from '@/routes/admin/login';
 import AdminDashboard from '@/routes/admin/index';
 import AdminPostEditor from '@/routes/admin/post-editor';
+import AdminProjects from '@/routes/admin/projects';
+import AdminProjectEditor from '@/routes/admin/project-editor';
 
 export default function App() {
   return (
@@ -46,6 +48,30 @@ export default function App() {
               element={
                 <RequireAdmin>
                   <AdminPostEditor mode="edit" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/projects"
+              element={
+                <RequireAdmin>
+                  <AdminProjects />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/projects/new"
+              element={
+                <RequireAdmin>
+                  <AdminProjectEditor mode="new" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/projects/:slug/edit"
+              element={
+                <RequireAdmin>
+                  <AdminProjectEditor mode="edit" />
                 </RequireAdmin>
               }
             />

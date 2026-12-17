@@ -1,5 +1,8 @@
 import type {
   ContactPayload,
+  GithubRepoInfo,
+  Project,
+  ProjectInput,
   Post,
   PostInput,
   PostSummary,
@@ -44,6 +47,9 @@ export const api = {
         throw e;
       }
     },
+  },
+  projects: {
+    list: () => http<Project[]>('/api/projects'),
   },
   contact: {
     send: (payload: ContactPayload) =>
@@ -93,6 +99,27 @@ export const api = {
         http<{ ok: true }>(`/api/admin/posts/${encodeURIComponent(slug)}`, {
           method: 'DELETE',
         }),
+    },
+    projects: {
+      list: () => http<Project[]>('/api/admin/projects'),
+      create: (input: ProjectInput) =>
+        http<Project>('/api/admin/projects', {
+          method: 'POST',
+          body: JSON.stringify(input),
+        }),
+      update: (slug: string, input: ProjectInput) =>
+        http<Project>(`/api/admin/projects/${encodeURIComponent(slug)}`, {
+          method: 'PUT',
+          body: JSON.stringify(input),
+        }),
+      delete: (slug: string) =>
+        http<{ ok: true }>(`/api/admin/projects/${encodeURIComponent(slug)}`, {
+          method: 'DELETE',
+        }),
+    },
+    github: {
+      repo: (name: string) =>
+        http<GithubRepoInfo>(`/api/admin/github/repo?name=${encodeURIComponent(name)}`),
     },
     uploads: {
       create: (file: File): Promise<UploadResponse> => {

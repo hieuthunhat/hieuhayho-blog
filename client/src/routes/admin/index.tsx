@@ -52,6 +52,9 @@ export default function AdminDashboard() {
           <p className="text-sm text-muted-foreground">drafts and published, newest update first</p>
         </div>
         <div className="flex gap-2">
+          <Button asChild variant="outline">
+            <Link to="/admin/projects">projects</Link>
+          </Button>
           <Button asChild className="bg-blue-700 hover:bg-blue-800">
             <Link to="/admin/posts/new">new post</Link>
           </Button>
