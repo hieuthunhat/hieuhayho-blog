@@ -14,3 +14,7 @@ emulator-data/
 
 # claude code local state
 .claude/
+
+# vercel cli (link state + pulled env / OIDC token)
+.vercel
+.env.local
