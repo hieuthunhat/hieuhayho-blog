@@ -119,7 +119,13 @@ export default function WorkReveal(): JSX.Element {
       const move = ease(range(p, 0.30, 0.52));
       const scale = lerp(1, endScale, move);
       const ox = lerp(0, endX - box.x * endScale, move);
-      const oy = lerp(0, endY - box.y * endScale, move);
+      const rowsTop = endY + box.h * endScale + (mobile ? 22 : 34);
+      // On short screens the rows can run past the visible part of the pinned stage
+      // (the stage keeps a 680px minimum). Once they are in, glide word and rows up together.
+      const visible = Math.min(height, window.innerHeight - (parseFloat(getComputedStyle(stage).top) || 0));
+      const overflow = Math.max(0, rowsTop + rows.offsetHeight + 24 - visible);
+      const shift = overflow * ease(range(p, 0.64, 0.92));
+      const oy = lerp(0, endY - box.y * endScale, move) - shift;
       const arrival = clamp(1 - section.getBoundingClientRect().top / window.innerHeight);
       const source = document.querySelector<HTMLElement>('[data-carry-source]');
       const carried = source?.dataset.carrySrc || null;
@@ -188,7 +194,7 @@ export default function WorkReveal(): JSX.Element {
       ctx.fillStyle = blue;
       ctx.fillRect(x + size * 0.05, base - dot, dot, dot);
       ctx.restore();
-      rows.style.top = `${endY + box.h * endScale + (mobile ? 22 : 34)}px`;
+      rows.style.top = `${rowsTop - shift}px`;
       rows.querySelectorAll<HTMLElement>('[data-experience-row]').forEach((row, index) => {
         const reveal = ease(range(p, 0.46 + index * 0.05, 0.58 + index * 0.05));
         row.style.opacity = String(reveal);
@@ -235,6 +241,11 @@ export default function WorkReveal(): JSX.Element {
                 <div>
                   <p><strong className="text-lg font-semibold sm:text-[22px]">{row.role}</strong>{' '}<span className="text-muted-foreground md:ml-2">{row.org}</span></p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{row.line}</p>
+                  {row.points && (
+                    <ul aria-label={`${row.role} at ${row.org}`} className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted-foreground marker:text-primary">
+                      {row.points.map((point) => <li key={point}>{point}</li>)}
+                    </ul>
+                  )}
                 </div>
                 <p className="font-mono text-[11px] leading-relaxed text-muted-foreground md:text-right">{row.tags.join(' · ')}</p>
               </li>

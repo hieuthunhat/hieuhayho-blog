@@ -19,7 +19,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('letterImages puts the carried photo on o', () => {
   expect(letterImages('/projects/aov-post-purchase-upsell.jpg', seedProjects, defaultIntro.slides)).toEqual([
     '/projects/aov-checkout-upsell.jpg', '/projects/aov-post-purchase-upsell.jpg',
-    '/projects/avada-shop-sim.jpg', '/intro/hanoi-university.jpg',
+    '/projects/avada-shop-sim.jpg', '/intro/reading.jpg',
   ]);
 });
 
@@ -42,8 +42,13 @@ it('lists experience rows', async () => {
   render(<WorkReveal />);
   expect(screen.getByText('Avada Group · AOV.ai')).toBeInTheDocument();
   expect(screen.getByText('HANU')).toBeInTheDocument();
-  expect(screen.getByText('2025 — now')).toBeInTheDocument();
+  expect(screen.getByText('2025 — 2026')).toBeInTheDocument();
   expect(screen.getByText('2022 — now')).toBeInTheDocument();
+  // The Avada role spells out what the work covered, one point per line.
+  const points = screen.getByRole('list', { name: 'NodeJS Developer at Avada Group · AOV.ai' });
+  expect(points.querySelectorAll('li').length).toBeGreaterThanOrEqual(3);
+  expect(points).toHaveTextContent(/database/);
+  expect(points).toHaveTextContent(/support tickets/);
   await waitFor(() => expect(api.intro.get).toHaveBeenCalled());
 });
 

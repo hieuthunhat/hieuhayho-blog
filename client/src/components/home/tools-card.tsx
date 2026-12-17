@@ -1,5 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { stack } from '@/content/stack';
+import { newTools, stack } from '@/content/stack';
 
 export default function ToolsCard() {
   return (
@@ -17,8 +17,17 @@ export default function ToolsCard() {
               </dt>
               <dd className="flex min-w-0 flex-wrap gap-2">
                 {tools.map((tool) => (
-                  <span key={tool} className="rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground">
-                    {tool}
+                  <span
+                    key={tool}
+                    data-tool
+                    className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground"
+                  >
+                    <span>{tool}</span>
+                    {newTools.has(tool) && (
+                      <span className="rounded bg-primary px-1 font-mono text-[10px] leading-4 text-primary-foreground">
+                        new
+                      </span>
+                    )}
                   </span>
                 ))}
               </dd>

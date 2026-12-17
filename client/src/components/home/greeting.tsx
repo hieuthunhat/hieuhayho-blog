@@ -109,7 +109,9 @@ export default function Greeting(): JSX.Element {
     if (staticMode) { setSelected(index); return; }
     const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
-    window.scrollTo({ top: window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) * (0.42 + index * 0.58 / count), behavior: 'smooth' });
+    // Aim a little past the slide's start: scrollY settles on a whole pixel, and
+    // landing a hair short of the boundary would floor back to the slide before.
+    window.scrollTo({ top: window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) * (0.42 + (index + 0.02) * 0.58 / count), behavior: 'smooth' });
   };
 
   const in1 = ease(range(sp, 0.2, 0.32));
@@ -135,7 +137,7 @@ export default function Greeting(): JSX.Element {
           <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
         )}
         <div id="about" className={staticMode ? 'relative mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-[calc(50%+2rem)] z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
-          style={{ opacity: staticMode ? 1 : ease(range(sp, 0.58, 0.68)), visibility: sp < 0.58 ? 'hidden' : 'visible', pointerEvents: sp > 0.8 ? 'auto' : 'none' }}>
+          style={{ opacity: staticMode ? 1 : ease(range(sp, 0.58, 0.68)), visibility: sp < 0.58 ? 'hidden' : 'visible', pointerEvents: sp >= 0.76 ? 'auto' : 'none' }}>
           {intro && <AboutCard intro={intro} active={active} onSelect={select} railProgress={railProgress}
             revealProgress={staticMode ? 1 : ease(range(sp, 0.62, 0.76))} photoRef={photoRef} />}
         </div>

@@ -18,8 +18,13 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 - Vercel Web Analytics.
 - Agent harness: `AGENTS.md`, repo skills in `.agents/skills/` (verify, review, add endpoint, add content type), git hooks, `agent:preflight`, unicode safety check, project docs (architecture, contributing, deployment, security, concepts).
 
+### Fixed
+
+- Home about card: clicking a slide tab (about me / study / hobby) keeps that slide selected; the scroll used to land a pixel short and fall back to the slide before. The tabs also take clicks as soon as the card has finished revealing.
+
 ### Changed
 
+- Home content refresh: a shorter "about me" slide; the "study" slide adds what HANU taught (DSA, app development, database design, AI) over a brighter campus-gate photo; the third slide is now "hobby" (psychology books, coding for fun, history). The NodeJS Developer role at Avada runs 2025 — 2026 and lists what it covered (features end to end, feature and database design, Shopify integrations, support tickets); the three Avada projects end Dec 2026. Project names link to the app or live site, replacing the separate "app store"/"live" links. The stack card keeps Koa, GraphQL, Spring Boot (new), Firebase, PostgreSQL, React and an AI row without Codex, OpenAI or Gemini. `/contact` and the home contact section list a phone number.
 - Logo: the "H" placeholder in the header and footer and Vite's default favicon are replaced by the hieu.dev mark (a figure writing at a desk, flat blue screen-print). The full-size mark is at `/brand/logo.svg`.
 - Home: stack chips no longer show project counts, the contact section lists the email once, and the footer drops its "on this page" column.
 - Consistent layout pass: equal-height post cards, left-aligned sections, centered article and contact columns, theme tokens instead of hard-coded blues, fixed-width status badges.
