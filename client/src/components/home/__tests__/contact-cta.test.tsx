@@ -1,0 +1,58 @@
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import ContactCTA from '@/components/home/contact-cta';
+import { CONTACT_EMAIL, socials } from '@/content/socials';
+
+function renderContact() {
+  return render(<MemoryRouter><ContactCTA /></MemoryRouter>);
+}
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('<ContactCTA />', () => {
+  it('links the email', () => {
+    renderContact();
+    expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(
+      'href', `mailto:${CONTACT_EMAIL}`
+    );
+  });
+
+  it('lists every social', () => {
+    renderContact();
+    for (const social of socials) {
+      const links = screen.getAllByRole('link', { name: social.label });
+      expect(links).toHaveLength(1);
+      expect(links[0]).toHaveAttribute('href', social.href);
+    }
+  });
+
+  it('links the contact form', () => {
+    renderContact();
+    expect(screen.getByRole('link', { name: /open the contact form/ })).toHaveAttribute(
+      'href', '/contact'
+    );
+  });
+
+  it('shows the Hà Nội time', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-17T11:30:00Z'));
+    const { unmount } = renderContact();
+    expect(screen.getByText('18:30')).toBeInTheDocument();
+    expect(screen.getByText(/Hà Nội · GMT\+7/)).toBeInTheDocument();
+
+    // Move across a minute boundary to observe the first 30-second refresh.
+    vi.setSystemTime(new Date('2026-12-17T11:30:45Z'));
+    act(() => { vi.advanceTimersByTime(29_999); });
+    expect(screen.getByText('18:30')).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.getByText('18:31')).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(screen.getByText('18:32')).toBeInTheDocument();
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
