@@ -5,6 +5,7 @@ import { adminAgent, getTestApp } from './helpers/test-app.js';
 import { seedProject } from './helpers/seed-firestore-test.js';
 import { clearGithubCache } from '../lib/github.js';
 import { projectsCol } from '../lib/firestore.js';
+import { seedProjectsData } from '../scripts/projects-data.js';
 
 const realFetch = globalThis.fetch;
 let githubCalls: string[] = [];
@@ -238,6 +239,47 @@ describe('DELETE /api/admin/projects/:slug', () => {
     const a = adminAgent();
     expect((await a.delete('/api/admin/projects/bye')).status).toBe(200);
     expect((await a.get('/api/admin/projects')).body).toEqual([]);
+  });
+});
+
+describe('POST /api/admin/projects/import-defaults', () => {
+  const defaultSlugs = seedProjectsData.map((p) => p.slug).sort();
+
+  it('requires admin', async () => {
+    const res = await request(getTestApp()).post('/api/admin/projects/import-defaults');
+    expect(res.status).toBe(401);
+  });
+
+  it('creates every default project into an empty collection', async () => {
+    const a = adminAgent();
+    const res = await a.post('/api/admin/projects/import-defaults');
+    expect(res.status).toBe(200);
+    expect([...res.body.created].sort()).toEqual(defaultSlugs);
+    expect(res.body.skipped).toEqual([]);
+
+    const list = (await a.get('/api/admin/projects')).body as { slug: string; image: string }[];
+    expect(list.map((p) => p.slug).sort()).toEqual(defaultSlugs);
+    expect(list.every((p) => p.image.startsWith('/projects/'))).toBe(true);
+  });
+
+  it('skips projects that already exist on a second run', async () => {
+    const a = adminAgent();
+    await a.post('/api/admin/projects/import-defaults');
+    const res = await a.post('/api/admin/projects/import-defaults');
+    expect(res.body.created).toEqual([]);
+    expect([...res.body.skipped].sort()).toEqual(defaultSlugs);
+  });
+
+  it('never overwrites a project edited in admin', async () => {
+    const slug = seedProjectsData[0].slug;
+    await seedProject({ slug, name: 'Edited by me' });
+    const a = adminAgent();
+    const res = await a.post('/api/admin/projects/import-defaults');
+    expect(res.body.skipped).toEqual([slug]);
+    expect(res.body.created).toHaveLength(seedProjectsData.length - 1);
+
+    const list = (await a.get('/api/admin/projects')).body as { slug: string; name: string }[];
+    expect(list.find((p) => p.slug === slug)?.name).toBe('Edited by me');
   });
 });
 

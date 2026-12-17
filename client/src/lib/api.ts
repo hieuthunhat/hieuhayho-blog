@@ -1,6 +1,7 @@
 import type {
   ContactPayload,
   GithubRepoInfo,
+  ImportDefaultsResult,
   Project,
   ProjectInput,
   Post,
@@ -116,6 +117,8 @@ export const api = {
         http<{ ok: true }>(`/api/admin/projects/${encodeURIComponent(slug)}`, {
           method: 'DELETE',
         }),
+      importDefaults: () =>
+        http<ImportDefaultsResult>('/api/admin/projects/import-defaults', { method: 'POST' }),
     },
     github: {
       repo: (name: string) =>

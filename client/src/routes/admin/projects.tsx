@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { seedProjects } from '@/content/seed-projects';
 import { api } from '@/lib/api';
 import { formatPeriod } from '@/lib/project-format';
 import type { Project } from '@/lib/types';
@@ -11,18 +12,37 @@ import type { Project } from '@/lib/types';
 export default function AdminProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [importing, setImporting] = useState(false);
+
+  const load = async () => {
+    try {
+      setProjects(await api.admin.projects.list());
+    } catch (e) {
+      toast.error((e as { message?: string }).message ?? 'Failed to load');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    (async () => {
-      try {
-        setProjects(await api.admin.projects.list());
-      } catch (e) {
-        toast.error((e as { message?: string }).message ?? 'Failed to load');
-      } finally {
-        setLoading(false);
-      }
-    })();
+    void load();
   }, []);
+
+  const onImport = async () => {
+    setImporting(true);
+    try {
+      const { created, skipped } = await api.admin.projects.importDefaults();
+      toast.success(
+        `Imported ${created.length} project${created.length === 1 ? '' : 's'}` +
+          (skipped.length ? ` (${skipped.length} already existed)` : '')
+      );
+      await load();
+    } catch (e) {
+      toast.error((e as { message?: string }).message ?? 'Import failed');
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const onDelete = async (slug: string) => {
     if (!window.confirm(`Delete "${slug}"? This is permanent.`)) return;
@@ -57,8 +77,14 @@ export default function AdminProjects() {
         <p className="text-sm text-muted-foreground">loading…</p>
       ) : projects.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center text-sm text-muted-foreground">
-            No projects yet — create your first one.
+          <CardContent className="flex flex-col items-center gap-4 p-8 text-center text-sm text-muted-foreground">
+            <p>
+              No projects yet. The home page is showing the built-in list; import it to edit
+              those projects here, or create your own.
+            </p>
+            <Button onClick={onImport} disabled={importing} className="bg-blue-700 hover:bg-blue-800">
+              {importing ? 'importing…' : `import my ${seedProjects.length} portfolio projects`}
+            </Button>
           </CardContent>
         </Card>
       ) : (
