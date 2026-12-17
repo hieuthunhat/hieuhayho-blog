@@ -19,7 +19,11 @@
     "test:server": "npm run test:run --workspace=server",
     "build:client": "npm run build --workspace=client",
     "build:server": "npm run build --workspace=server",
-    "seed": "npm run seed --workspace=server"
+    "seed": "npm run seed --workspace=server",
+    "typecheck": "tsc -b client && tsc -p server/tsconfig.json --noEmit",
+    "check:unicode": "node scripts/check-unicode-safety.mjs",
+    "agent:preflight": "node scripts/agent-preflight.mjs",
+    "prepare": "git config core.hooksPath .husky || true"
   },
   "overrides": {
     "generator-function": "1.0.0",

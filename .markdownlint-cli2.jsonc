@@ -1,0 +1,11 @@
+{
+  // Ported from worldmonitor: only blank-line rules are enforced.
+  // Run: npx markdownlint-cli2 "**/*.md"
+  "config": {
+    "default": false,
+    "MD012": true,
+    "MD022": true,
+    "MD032": true
+  },
+  "ignores": ["node_modules/**", "**/node_modules/**", "client/dist/**", "server/dist/**", "emulator-data/**", ".claude/**"]
+}
