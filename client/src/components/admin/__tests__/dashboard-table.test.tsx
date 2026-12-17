@@ -85,3 +85,11 @@ describe('<AdminDashboard />', () => {
     expect(api.admin.posts.delete).toHaveBeenCalledWith('a');
   });
 });
+
+it('invites the first post when empty', async () => {
+  vi.mocked(api.admin.posts.list).mockResolvedValue([]);
+  setup();
+  expect(await screen.findByRole('heading', { name: 'No posts yet' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'No posts yet' }).parentElement?.querySelector('a')).toHaveAttribute('href', '/admin/posts/new');
+  expect(screen.getAllByRole('link', { name: 'New post' }).length).toBeGreaterThan(0);
+});
