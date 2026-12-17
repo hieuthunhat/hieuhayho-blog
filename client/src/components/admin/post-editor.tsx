@@ -6,7 +6,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent } from '@/components/ui/card';
 import ImageUploader from '@/components/admin/image-uploader';
 import RichTextEditor from '@/components/admin/rich-text-editor';
 import PostArticle, { readingMinutes } from '@/components/blog/post-article';
@@ -124,165 +123,163 @@ export default function PostEditor(props: Props) {
   };
 
   return (
-    <div>
-      <Link
-        to="/admin"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        posts
-      </Link>
-
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-medium text-blue-950">
-          {props.mode === 'new' ? 'new post' : 'edit post'}
+    <div className="min-h-[calc(100dvh-4rem)] bg-white flex flex-col">
+      <div className="sticky top-16 z-30 flex h-13 items-center gap-3 border-b border-slate-200 bg-white px-5">
+        <Link to="/admin" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Posts
+        </Link>
+        <span className="text-slate-400" aria-hidden>/</span>
+        <h1 className="min-w-0 truncate text-sm font-medium text-blue-950">
+          {title.trim() || (props.mode === 'new' ? 'New post' : 'Untitled')}
         </h1>
-        <div className="flex items-center gap-2">
-          <span
-            aria-live="polite"
-            className={cn(
-              'mr-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-opacity',
-              !dirty && 'opacity-0'
-            )}
-          >
-            <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
-            {dirty ? 'unsaved changes' : ''}
-          </span>
-          <Segmented
-            label="view"
-            value={view}
-            onChange={setView}
-            options={[
-              { value: 'write', label: 'write' },
-              { value: 'preview', label: 'preview' },
-            ]}
-          />
-          <Button onClick={save} disabled={submitting} title="Save (⌘S)">
-            {submitting ? 'saving…' : 'save'}
-          </Button>
-        </div>
+        <span className={cn(
+          'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
+          status === 'draft' ? 'bg-slate-100 text-slate-700' : 'bg-green-100 text-green-800'
+        )}>
+          {status === 'draft' ? 'Draft' : 'Published'}
+        </span>
+        <div className="flex-1" />
+        <span
+          aria-live="polite"
+          className={cn(
+            'inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-opacity',
+            !dirty && 'opacity-0'
+          )}
+        >
+          <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
+          {dirty ? 'Unsaved changes' : ''}
+        </span>
+        <Segmented
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'write', label: 'Write' },
+            { value: 'preview', label: 'Preview' },
+          ]}
+        />
+        <Button onClick={save} disabled={submitting} title="Save (⌘S)">
+          {submitting ? 'Saving…' : 'Save'}
+          <kbd className="hidden text-xs sm:inline">⌘S</kbd>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        {/* Kept mounted while previewing so the editor keeps its undo history. */}
-        <Card
-          className="overflow-visible transition-shadow focus-within:shadow-lg focus-within:shadow-blue-900/5 focus-within:ring-blue-200"
-          hidden={view !== 'write'}
-        >
-          <div className="px-8 pt-8 pb-5">
-            <label htmlFor="title" className="sr-only">
-              title
-            </label>
-            <textarea
-              id="title"
-              ref={titleRef}
-              rows={1}
-              value={title}
-              onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
-              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
-              placeholder="Post title"
-              className="block w-full resize-none overflow-hidden bg-transparent text-4xl font-medium leading-tight tracking-tight text-blue-950 outline-none placeholder:text-muted-foreground/50"
-            />
+      <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {/* Kept mounted while previewing so the editor keeps its undo history. */}
+          <div hidden={view !== 'write'}>
+            <div className="mx-auto max-w-3xl px-8 pt-8 pb-5">
+              <label htmlFor="title" className="sr-only">
+                Title
+              </label>
+              <textarea
+                id="title"
+                ref={titleRef}
+                rows={1}
+                value={title}
+                onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                placeholder="Post title"
+                className="block w-full resize-none overflow-hidden bg-transparent text-4xl font-medium leading-tight tracking-tight text-blue-950 outline-none placeholder:text-muted-foreground/50"
+              />
+            </div>
+            <RichTextEditor value={content} onChange={setContent} className="[&_.tiptap]:mx-auto [&_.tiptap]:max-w-3xl" />
+            <div className="flex items-center justify-between gap-4 border-t px-8 py-2.5 text-xs text-muted-foreground">
+              <span>
+                {wordCount(content) === 0
+                  ? 'Empty'
+                  : `${wordCount(content)} words · ${readingMinutes(content)} min read`}
+              </span>
+              <span className="hidden sm:inline">Markdown shortcuts work · ⌘S to save</span>
+            </div>
           </div>
-          <RichTextEditor value={content} onChange={setContent} />
-          <div className="flex items-center justify-between gap-4 border-t px-8 py-2.5 text-xs text-muted-foreground">
-            <span>
-              {wordCount(content) === 0
-                ? 'empty'
-                : `${wordCount(content)} words · ${readingMinutes(content)} min read`}
-            </span>
-            <span className="hidden sm:inline">markdown shortcuts work · ⌘S to save</span>
-          </div>
-        </Card>
 
-        {view === 'preview' && (
-          <Card data-testid="post-preview">
-            <CardContent className="p-8">
+          {view === 'preview' && (
+            <div data-testid="post-preview" className="mx-auto max-w-3xl px-8 py-10">
               <PostArticle post={previewPost} />
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          )}
+        </div>
 
-        <Card>
-          <CardContent className="flex flex-col gap-5">
-            <Field label="status">
-              <Segmented
-                label="status"
-                value={status}
-                onChange={setStatus}
-                className="w-full"
-                options={[
-                  { value: 'draft', label: 'draft' },
-                  { value: 'published', label: 'published' },
-                ]}
-              />
-            </Field>
+        <aside aria-label="Post settings" className="flex flex-col gap-5 border-t border-slate-200 p-6 lg:border-t-0 lg:border-l">
+          <Field label="Status">
+            <Segmented
+              label="Status"
+              value={status}
+              onChange={setStatus}
+              className="w-full"
+              options={[
+                { value: 'draft', label: 'Draft' },
+                { value: 'published', label: 'Published' },
+              ]}
+            />
+          </Field>
 
-            <Field label="slug" htmlFor="slug">
-              <Input
-                id="slug"
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value);
-                }}
-              />
-            </Field>
+          <Field label="Slug" htmlFor="slug">
+            <Input
+              id="slug"
+              value={slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+            />
+          </Field>
 
-            <Field label="excerpt" htmlFor="excerpt">
-              <Textarea
-                id="excerpt"
-                rows={3}
-                value={excerpt}
-                onChange={(e) => setExcerpt(e.target.value)}
-              />
-            </Field>
+          <Field label="Excerpt" htmlFor="excerpt">
+            <Textarea
+              id="excerpt"
+              rows={3}
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+            />
+          </Field>
 
-            <Field label="tags" htmlFor="tags">
-              <Input
-                id="tags"
-                placeholder="comma, separated"
-                value={tagsRaw}
-                onChange={(e) => setTagsRaw(e.target.value)}
-              />
-            </Field>
+          <Field label="Tags" htmlFor="tags">
+            <Input
+              id="tags"
+              placeholder="comma, separated"
+              value={tagsRaw}
+              onChange={(e) => setTagsRaw(e.target.value)}
+            />
+          </Field>
 
-            <Field label="cover image">
-              {coverImageUrl ? (
-                <img src={coverImageUrl} alt="" className="aspect-[2/1] w-full rounded-lg object-cover" />
-              ) : (
-                <div className="flex aspect-[2/1] w-full items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
-                  no cover
-                </div>
-              )}
-              <div className="flex gap-2">
-                <ImageUploader
-                  label={coverImageUrl ? 'replace cover' : 'upload cover'}
-                  onUploaded={(u) => setCoverImageUrl(u)}
-                />
-                {coverImageUrl && (
-                  <Button variant="outline" onClick={() => setCoverImageUrl(null)}>
-                    remove
-                  </Button>
-                )}
-              </div>
-            </Field>
-
-            {props.mode === 'edit' && (
-              <div className="border-t pt-5">
-                <Button variant="destructive" className="w-full" onClick={remove}>
-                  delete post
-                </Button>
+          <Field label="Cover image">
+            {coverImageUrl ? (
+              <img src={coverImageUrl} alt="" className="aspect-[2/1] w-full rounded-lg object-cover" />
+            ) : (
+              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
+                no cover
               </div>
             )}
-          </CardContent>
-        </Card>
+            <div className="flex gap-2">
+              <ImageUploader
+                label={coverImageUrl ? 'replace cover' : 'upload cover'}
+                onUploaded={(u) => setCoverImageUrl(u)}
+              />
+              {coverImageUrl && (
+                <Button variant="outline" onClick={() => setCoverImageUrl(null)}>
+                  remove
+                </Button>
+              )}
+            </div>
+          </Field>
+
+          {props.mode === 'edit' && (
+            <div className="border-t pt-5">
+              <Button variant="destructive" className="w-full" onClick={remove}>
+                delete post
+              </Button>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );
 }
 
-function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
+function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: string; hint?: string; children: ReactNode }) {
   const Label = htmlFor ? 'label' : 'span';
   return (
     <div className="flex flex-col gap-1.5">
@@ -290,6 +287,7 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; 
         {label}
       </Label>
       {children}
+      {hint && <p id={`${htmlFor}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -308,26 +306,27 @@ function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className={cn('inline-flex h-8 items-center rounded-lg border bg-muted p-0.5', className)}
-    >
+    <fieldset className={cn('inline-flex h-8 shrink-0 items-center rounded-lg border bg-slate-100 p-0.5', className)}>
+      <legend className="sr-only">{label}</legend>
       {options.map((o) => (
-        <button
+        <label
           key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
           className={cn(
-            'h-full flex-1 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-blue-950',
-            value === o.value && 'bg-card text-blue-950 shadow-sm ring-1 ring-foreground/10'
+            'relative flex h-full flex-1 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-slate-600 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-600',
+            value === o.value ? 'bg-blue-950 text-white' : 'hover:text-blue-950'
           )}
         >
+          <input
+            type="radio"
+            name={label}
+            value={o.value}
+            checked={value === o.value}
+            onChange={() => onChange(o.value)}
+            className="sr-only"
+          />
           {o.label}
-        </button>
+        </label>
       ))}
-    </div>
+    </fieldset>
   );
 }

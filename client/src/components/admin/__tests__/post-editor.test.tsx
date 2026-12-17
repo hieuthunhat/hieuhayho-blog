@@ -48,6 +48,26 @@ beforeEach(() => {
 });
 
 describe('<AdminPostEditor mode="new" />', () => {
+  it('shows the post title, status and a back link in the top bar', async () => {
+    const user = userEvent.setup();
+    setup('/admin/posts/new');
+    const heading = await screen.findByRole('heading', { level: 1, name: 'New post' });
+    expect(screen.getByRole('link', { name: /posts/i })).toHaveAttribute('href', '/admin');
+    expect(within(heading.parentElement!).getByText('Draft')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/title/i), 'Hello');
+    expect(screen.getByRole('heading', { level: 1, name: 'Hello' })).toBeInTheDocument();
+  });
+
+  it('switches view with arrow keys', async () => {
+    const user = userEvent.setup();
+    setup('/admin/posts/new');
+    const write = await screen.findByRole('radio', { name: 'Write' });
+    write.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: 'Preview' })).toBeChecked();
+    expect(screen.getByTestId('post-preview')).toBeInTheDocument();
+  });
+
   it('auto-derives slug from title', async () => {
     const user = userEvent.setup();
     setup('/admin/posts/new');
@@ -98,7 +118,7 @@ describe('<AdminPostEditor mode="new" />', () => {
     await user.type(screen.getByLabelText(/post content/i), '## Section{enter}{enter}some **bold** text');
     await user.type(screen.getByLabelText(/tags/i), 'a, b');
 
-    await user.click(screen.getByRole('radio', { name: 'preview' }));
+    await user.click(screen.getByRole('radio', { name: 'Preview' }));
     const preview = screen.getByTestId('post-preview');
     expect(within(preview).getByRole('heading', { level: 1, name: 'Hello' })).toBeInTheDocument();
     expect(within(preview).getByRole('heading', { level: 2, name: 'Section' })).toBeInTheDocument();
@@ -106,7 +126,7 @@ describe('<AdminPostEditor mode="new" />', () => {
     expect(within(preview).getByText('a')).toBeInTheDocument();
     expect(screen.getByLabelText(/post content/i)).not.toBeVisible();
 
-    await user.click(screen.getByRole('radio', { name: 'write' }));
+    await user.click(screen.getByRole('radio', { name: 'Write' }));
     expect(screen.queryByTestId('post-preview')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /save/i }));
