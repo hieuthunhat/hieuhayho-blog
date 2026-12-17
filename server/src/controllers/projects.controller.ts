@@ -36,6 +36,10 @@ export const ProjectsController = {
     ctx.body = { ok: true };
   },
 
+  async importDefaults(ctx: Context) {
+    ctx.body = await ProjectsService.importDefaults();
+  },
+
   async githubRepo(ctx: Context) {
     const name = String(ctx.query.name ?? '');
     if (!REPO_NAME_RE.test(name)) {

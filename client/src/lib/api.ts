@@ -1,6 +1,7 @@
 import type {
   ContactPayload,
   GithubRepoInfo,
+  ImportDefaultsResult,
   Intro,
   IntroInput,
   Project,
@@ -133,6 +134,8 @@ export const api = {
         http<{ ok: true }>(`/api/admin/projects/${encodeURIComponent(slug)}`, {
           method: 'DELETE',
         }),
+      importDefaults: () =>
+        http<ImportDefaultsResult>('/api/admin/projects/import-defaults', { method: 'POST' }),
     },
     intro: {
       /** Uncached admin read; null until an intro is saved. */

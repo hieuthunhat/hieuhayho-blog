@@ -80,6 +80,9 @@ export type ProjectInput = {
   image: string | null;
 };
 
+/** Result of importing the bundled default projects (create-missing-only). */
+export type ImportDefaultsResult = { created: string[]; skipped: string[] };
+
 export type Project = ProjectInput & {
   createdAt: string;
   updatedAt: string;
