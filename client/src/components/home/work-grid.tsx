@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { seedProjects } from '@/content/seed-projects';
-import { api } from '@/lib/api';
+import { useProjects } from '@/lib/use-projects';
 import { formatPeriod } from '@/lib/project-format';
 import type { Project, ProjectKind } from '@/lib/types';
 
@@ -114,9 +112,17 @@ function ProjectCard({ project: p }: { project: Project }) {
   );
 }
 
-const GROUPS: { kind: ProjectKind; title: string }[] = [
-  { kind: 'work', title: 'work experience' },
-  { kind: 'personal', title: 'personal projects' },
+const GROUPS: { kind: ProjectKind; title: string; lede: string }[] = [
+  {
+    kind: 'work',
+    title: 'highlight projects',
+    lede: 'Shipped as a NodeJS Developer at Avada Group — apps Shopify merchants run their stores on.',
+  },
+  {
+    kind: 'personal',
+    title: 'personal projects',
+    lede: 'Built on my own time — to learn something, or because I wanted it to exist.',
+  },
 ];
 
 function headingId(kind: ProjectKind) {
@@ -124,19 +130,7 @@ function headingId(kind: ProjectKind) {
 }
 
 export default function WorkGrid() {
-  const [projects, setProjects] = useState<Project[] | null>(null);
-
-  useEffect(() => {
-    let cancel = false;
-    api.projects
-      .list()
-      // Empty means the DB hasn't been seeded yet: show the bundled list.
-      .then((list) => !cancel && setProjects(list.length ? list : seedProjects))
-      .catch(() => !cancel && setProjects(seedProjects));
-    return () => {
-      cancel = true;
-    };
-  }, []);
+  const projects = useProjects();
 
   return (
     <section id="work" className="mb-6">
@@ -146,15 +140,18 @@ export default function WorkGrid() {
           <Skeleton className="h-56" />
         </div>
       ) : (
-        GROUPS.map(({ kind, title }) => {
+        GROUPS.map(({ kind, title, lede }) => {
           const items = projects.filter((p) => p.kind === kind);
           if (items.length === 0) return null;
           return (
             <section key={kind} aria-labelledby={headingId(kind)} className="mb-6">
-              <div className="mb-4 px-1">
+              <div className="mb-4 flex items-end justify-between gap-4 px-1 max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-1">
                 <h2 id={headingId(kind)} className="text-lg font-medium text-blue-950">
                   {title}
                 </h2>
+                <p className="max-w-[420px] text-right text-sm leading-normal text-muted-foreground max-[560px]:text-left">
+                  {lede}
+                </p>
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((p) => (
