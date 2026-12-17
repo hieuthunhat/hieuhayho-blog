@@ -47,3 +47,38 @@ export type JwtPayload = {
   iat: number;
   exp: number;
 };
+
+export type ProjectKind = 'work' | 'personal';
+export type ProjectShape = 'square' | 'circle' | 'parallelogram';
+
+export type ProjectLinks = { live?: string; repo?: string };
+
+export type ProjectInput = {
+  slug: string;
+  kind: ProjectKind;
+  name: string;
+  summary: string;
+  highlights: string[];
+  role: string | null;
+  company: string | null;
+  /** 'YYYY-MM' */
+  startDate: string;
+  /** 'YYYY-MM', or null while ongoing */
+  endDate: string | null;
+  tags: string[];
+  links: ProjectLinks;
+  /** 'owner/name' */
+  githubRepo: string | null;
+  order: number;
+  visible: boolean;
+  bg: string;
+  accent: string;
+  shape: ProjectShape;
+  /** Card image: an http(s) URL or a site path like '/projects/x.jpg'; null shows the shape. */
+  image: string | null;
+};
+
+export type ProjectDoc = ProjectInput & {
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+};

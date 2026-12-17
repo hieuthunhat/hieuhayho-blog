@@ -55,6 +55,9 @@ export default function AdminDashboard() {
         subtitle="drafts and published, newest update first"
         actions={
           <>
+            <Button asChild variant="outline">
+              <Link to="/admin/projects">projects</Link>
+            </Button>
             <Button asChild>
               <Link to="/admin/posts/new">new post</Link>
             </Button>

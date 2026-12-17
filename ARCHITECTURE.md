@@ -32,10 +32,10 @@ Vercel (`vercel.json`): `buildCommand` builds the client only; `rewrites` send `
 ## 3. Frontend (`client/`)
 
 - **Entry:** `main.tsx` -> `App.tsx` (`react-router-dom` v7 routes, `AuthProvider`, `Toaster`). Admin editor route is `lazy()`-loaded so Tiptap stays out of the public bundle.
-- **Routes:** `/`, `/blogs`, `/blogs/:slug`, `/contact`, `/admin/login`, `/admin`, `/admin/posts/new`, `/admin/posts/:slug/edit`, `*` (not found). Admin routes are wrapped in `RequireAdmin`.
-- **Components:** `components/home` (hero, stats, work grid, tools, contact CTA), `components/blog` (post card, meta, `PostArticle`, `MarkdownContent`), `components/admin` (login, dashboard table, post editor, rich text editor, image uploader), `components/layout` (nav, footer, `PageHeader`), `components/ui` (shadcn primitives).
-- **Data:** `lib/api.ts` is the only HTTP client (`posts`, `contact`, `auth`, `admin` namespaces). No global store: pages fetch on mount; auth state lives in `lib/auth-provider.tsx` (`/api/auth/me` on load).
-- **Static content:** the home work grid reads `content/seed-projects.ts` (not yet in Firestore).
+- **Routes:** `/`, `/blogs`, `/blogs/:slug`, `/contact`, `/admin/login`, `/admin`, `/admin/posts/new`, `/admin/posts/:slug/edit`, `/admin/projects`, `/admin/projects/new`, `/admin/projects/:slug/edit`, `*` (not found). Admin routes are wrapped in `RequireAdmin`.
+- **Components:** `components/home` (hero, stats, work grid, tools, contact CTA), `components/blog` (post card, meta, `PostArticle`, `MarkdownContent`), `components/admin` (login, dashboard table, post editor, rich text editor, image uploader, project form), `components/layout` (nav, footer, `PageHeader`), `components/ui` (shadcn primitives).
+- **Data:** `lib/api.ts` is the only HTTP client (`posts`, `projects`, `contact`, `auth`, `admin` namespaces). No global store: pages fetch on mount; auth state lives in `lib/auth-provider.tsx` (`/api/auth/me` on load).
+- **Projects:** the home work grid reads `GET /api/projects`; when that list is empty or the request fails it falls back to the bundled `content/seed-projects.ts`.
 - **Styling:** Tailwind v4 with theme tokens in `globals.css`; the blueprint dot grid is on the viewport background. `PROSE_CLASSES` is shared by the editor surface, the preview, and the public article so they look identical.
 
 ## 4. API layer (`server/`)
@@ -45,7 +45,7 @@ routes/*.routes.ts   path + middleware only (requireAdmin, uploadImage)
 controllers/         parse input (validators/), call service, shape JSON (Timestamp -> ISO)
 services/            business rules (publish date, reading time, admin check)
 repositories/        the only code touching Firestore collections (lib/firestore.ts)
-lib/                 firestore, jwt, cookies, google-id-token, admin, cloudinary, slugify, reading-time, http-error
+lib/                 firestore, jwt, cookies, google-id-token, admin, dev-login, github, cloudinary, slugify, reading-time, http-error
 middleware/          request-logger, error-handler, require-admin, upload (multer, 5 MB, jpeg/png/webp/gif)
 ```
 
@@ -56,8 +56,12 @@ middleware/          request-logger, error-handler, require-admin, upload (multe
 | `GET /api/posts/:slug` | — | One published post (drafts 404) |
 | `POST /api/contact` | — | Store a contact submission |
 | `POST /api/auth/google` | — | Exchange a Google ID token for the admin cookie |
+| `POST /api/auth/dev` | — | Local dev only: issue the admin cookie without Google; 404 unless `FIRESTORE_EMULATOR_HOST` is set, `NODE_ENV` is not `production` and `VERCEL` is unset |
 | `GET /api/auth/me` | cookie | Is the session admin? |
 | `POST /api/auth/logout` | — | Clear the cookie |
+| `GET /api/projects` | — | Visible projects: work first, then `order`, then newest start; enriched with GitHub repo info |
+| `GET/POST /api/admin/projects`, `PUT/DELETE /api/admin/projects/:slug` | admin | Project CRUD (includes hidden projects) |
+| `GET /api/admin/github/repo?name=owner/repo` | admin | Look up a GitHub repo for the project form |
 | `GET/POST /api/admin/posts`, `GET/PUT/DELETE /api/admin/posts/:slug` | admin | Post CRUD (slug rename runs in a transaction) |
 | `POST /api/admin/uploads` | admin | Image upload to Cloudinary |
 | `GET /api/admin/contact-submissions` | admin | Read contact submissions |
@@ -67,6 +71,7 @@ Errors: throw `httpError(status, message)`; `error-handler.ts` returns `{ messag
 ## 5. Data model (Firestore)
 
 - **`posts/{slug}`** — `slug, title, excerpt, content (Markdown), tags[], status ('draft'|'published'), publishedAt|null, createdAt, updatedAt, readingMinutes, coverImageUrl|null`. `publishedAt` is set the first time status becomes `published`. `readingMinutes` is recomputed on every save. Index: `status ASC, publishedAt DESC` (`firestore.indexes.json`).
+- **`projects/{slug}`** — `slug, kind ('work'|'personal'), name, summary, highlights[], role|null, company|null, startDate ('YYYY-MM'), endDate|null (ongoing), tags[], links {live?, repo?}, githubRepo ('owner/name')|null, order, visible, bg, accent, shape, image|null, createdAt, updatedAt`. GitHub info (description, language, stars, homepage) is fetched at read time and cached in memory (1 h, failures 5 min); set `GITHUB_TOKEN` to lift the 60 req/h anonymous limit. Seed with `npm run seed:projects` (does not touch posts).
 - **`contact_submissions/{autoId}`** — `name, email, message, createdAt, ip`.
 - Types are mirrored in `server/src/types.ts` and `client/src/lib/types.ts`.
 
@@ -92,7 +97,7 @@ None beyond Vercel's static asset CDN and browser caching of hashed assets. API 
 ## 9. CI/CD
 
 - Local gates: `.husky/pre-commit`, `.husky/pre-push`.
-- GitHub Actions CI is specified in `docs/superpowers/specs/2026-12-17-projects-and-ci-design.md` (branch `feat/projects-ci`); until it lands, there is no CI.
+- GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `master`: `npm ci`, server typecheck (`build:server`), client build, client tests, then server tests inside `firebase emulators:exec`.
 - Vercel builds every push; production deploys from `master`. Dependabot (`.github/dependabot.yml`) proposes weekly npm and Actions updates.
 
 ## 10. Directory reference
@@ -102,12 +107,13 @@ None beyond Vercel's static asset CDN and browser caching of hashed assets. API 
 | `client/src/routes/` | Page components |
 | `client/src/components/` | UI by area; `ui/` is shadcn |
 | `client/src/lib/` | `api.ts`, `auth-provider.tsx`, `google-identity.ts`, `types.ts`, `utils.ts` |
-| `client/src/content/` | Static content (home projects) |
+| `client/src/content/` | Bundled fallback content (home projects when the API has none) |
 | `server/src/` | `app.ts` (Koa app), `index.ts` (local listener), layers above |
-| `server/src/scripts/seed-firestore.ts` | Seed sample posts |
+| `server/src/scripts/seed-firestore.ts`, `seed-projects.ts` | Seed sample posts; seed projects only |
 | `server/src/__tests__/` | API tests + helpers |
 | `api/index.ts` | Vercel function |
 | `firebase.json`, `.firebaserc`, `firestore.rules`, `firestore.indexes.json` | Firebase config |
+| `.github/workflows/ci.yml` | CI |
 | `docs/superpowers/` | Specs and implementation plans |
 | `docs/solutions/` | Solved problems worth remembering |
 | `decisions.md` | One-line architecture decisions |

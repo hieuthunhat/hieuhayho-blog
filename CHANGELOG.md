@@ -8,6 +8,10 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 - Admin post editor rebuilt on Tiptap v3 with Markdown in/out and a Write/Preview toggle; ⌘S saves. Preview uses the same article component as the public page.
 - Shared `PageHeader` / `SectionHeader`, `PostArticle`, and `MarkdownContent` components.
+- Local dev admin sign-in: a "sign in (local dev)" button on `/admin/login` (`POST /api/auth/dev`), only against the Firestore emulator and never in production.
+- Projects in Firestore (`/api/projects`, `/admin/projects`, GitHub enrichment, `npm run seed:projects`); the home page shows work experience and personal projects with images.
+- GitHub Actions CI: typecheck, build, client tests, emulator-backed server tests.
+- Vercel Web Analytics.
 - Agent harness: `AGENTS.md`, repo skills in `.agents/skills/` (verify, review, add endpoint, add content type), git hooks, `agent:preflight`, unicode safety check, project docs (architecture, contributing, deployment, security, concepts).
 
 ### Changed

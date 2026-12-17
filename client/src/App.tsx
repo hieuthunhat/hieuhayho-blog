@@ -13,6 +13,8 @@ import Contact from '@/routes/contact';
 import NotFound from '@/routes/not-found';
 import AdminLogin from '@/routes/admin/login';
 import AdminDashboard from '@/routes/admin/index';
+import AdminProjects from '@/routes/admin/projects';
+import AdminProjectEditor from '@/routes/admin/project-editor';
 // Tiptap is heavy and only admins need it: keep it out of the public bundle.
 const AdminPostEditor = lazy(() => import('@/routes/admin/post-editor'));
 import { EditorSkeleton } from '@/components/admin/admin-states';
@@ -56,6 +58,30 @@ export default function App() {
                   <Suspense fallback={editorFallback}>
                     <AdminPostEditor mode="edit" />
                   </Suspense>
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/projects"
+              element={
+                <RequireAdmin>
+                  <AdminProjects />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/projects/new"
+              element={
+                <RequireAdmin>
+                  <AdminProjectEditor mode="new" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/projects/:slug/edit"
+              element={
+                <RequireAdmin>
+                  <AdminProjectEditor mode="edit" />
                 </RequireAdmin>
               }
             />

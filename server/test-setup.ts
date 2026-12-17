@@ -6,7 +6,7 @@ process.env.JWT_SECRET = 'test-secret-do-not-use-in-prod-aaaaaaaaaaaaaaaaaaaaaaa
 process.env.GOOGLE_CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
 process.env.COOKIE_SECURE = 'false';
 process.env.CORS_ORIGIN = 'http://localhost:5173';
-process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080';
+process.env.FIRESTORE_EMULATOR_HOST ??= 'localhost:8080';
 // Own project namespace in the emulator: beforeEach wipes it, and it must never
 // touch the dev data under `hieublog-local`.
 process.env.GOOGLE_CLOUD_PROJECT = 'hieublog-test';

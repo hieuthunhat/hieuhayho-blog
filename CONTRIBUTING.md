@@ -21,12 +21,12 @@ Environment files (never committed; `.env*` is ignored repo-wide):
 
 | File | Keys |
 |---|---|
-| `server/.env` | `PORT`, `CORS_ORIGIN`, `JWT_SECRET` (≥32 chars), `GOOGLE_CLIENT_ID` (prod only; empty in dev), `COOKIE_SECURE`, `FIRESTORE_EMULATOR_HOST` **or** `FIREBASE_SERVICE_ACCOUNT_FILE` / `FIREBASE_SERVICE_ACCOUNT_JSON`, `CLOUDINARY_*` |
+| `server/.env` | `PORT`, `CORS_ORIGIN`, `JWT_SECRET` (≥32 chars), `GOOGLE_CLIENT_ID` (prod only; empty in dev), `COOKIE_SECURE`, `FIRESTORE_EMULATOR_HOST` **or** `FIREBASE_SERVICE_ACCOUNT_FILE` / `FIREBASE_SERVICE_ACCOUNT_JSON`, `CLOUDINARY_*`, `GITHUB_TOKEN` (optional; raises the GitHub API limit for project enrichment) |
 | `client/.env` | `VITE_API_BASE` (dev: `http://localhost:4000`; prod: empty), `VITE_GOOGLE_CLIENT_ID` (prod only; empty in dev) |
 
 `FIRESTORE_EMULATOR_HOST` decides where data goes: set -> emulator, empty/unset -> real Firestore with the service account. Keep it set for local work.
 
-Dev has no Google admin login (by choice): Google Sign-In is set up only for the production origin. For local admin work use `blog-verify.sh admin-cookie` from [verify-blog](.agents/skills/verify-blog/SKILL.md), which signs a cookie with an isolated instance's own secret.
+Dev has no Google admin login (by choice): Google Sign-In is set up only for the production origin. For local admin work, click **sign in (local dev)** on `/admin/login` (served by `POST /api/auth/dev`, which works only when `FIRESTORE_EMULATOR_HOST` is set and never on Vercel). Agents can also use `blog-verify.sh admin-cookie` from [verify-blog](.agents/skills/verify-blog/SKILL.md), which signs a cookie with an isolated instance's own secret.
 
 To deliberately hit production from your machine, see [DEPLOYMENT.md](DEPLOYMENT.md#working-against-production-from-local).
 

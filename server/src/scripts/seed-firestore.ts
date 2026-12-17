@@ -3,6 +3,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { postsCol } from '../lib/firestore.js';
 import { readingMinutes } from '../lib/reading-time.js';
 import type { PostDoc } from '../types.js';
+import { seedProjects } from './seed-projects.js';
 
 const seedPosts = [
   {
@@ -71,6 +72,8 @@ async function main() {
     // eslint-disable-next-line no-console
     console.log(`seeded ${p.slug}`);
   }
+
+  await seedProjects();
 }
 
 main()
