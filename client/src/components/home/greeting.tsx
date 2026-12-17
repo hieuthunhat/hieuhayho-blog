@@ -1,11 +1,26 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp, ease, lerp, range, usePrefersReducedMotion, useScrollProgress } from '@/lib/scroll-stage';
 import { useIntro } from '@/lib/use-intro';
+import { bootSoundOnce } from '@/lib/boot-sound';
 import AboutCard from './about-card';
 import { createGreetingCanvas } from './greeting-canvas';
 
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };
 const EMPTY_FRAME: Frame = { width: 0, height: 0, x: 0, y: 0, photoWidth: 0, photoHeight: 0 };
+// Fake console boot before the word draws: the bar fills over BOOT_FILL, holds at
+// 100% and fades, then the canvas timeline (0 → 6.4s) starts at BOOT seconds.
+const BOOT_FILL = 1.9;
+const BOOT = 2.3;
+const INTRO = 6.4;
+// Uneven fill with two stalls so it reads like real loading, not a tween.
+const BOOT_KEYS: Array<[number, number]> = [[0, 0], [0.14, 0.18], [0.3, 0.37], [0.48, 0.41], [0.62, 0.74], [0.78, 0.82], [0.9, 0.97], [1, 1]];
+function bootFill(x: number): number {
+  for (let i = 1; i < BOOT_KEYS.length; i++) {
+    const [x1, y1] = BOOT_KEYS[i];
+    if (x <= x1) { const [x0, y0] = BOOT_KEYS[i - 1]; return lerp(y0, y1, (x - x0) / (x1 - x0)); }
+  }
+  return 1;
+}
 
 export default function Greeting(): JSX.Element {
   const intro = useIntro();
@@ -21,6 +36,10 @@ export default function Greeting(): JSX.Element {
   const [coarse, setCoarse] = useState(false);
   const [selected, setSelected] = useState(0);
   const [frame, setFrame] = useState<Frame>(EMPTY_FRAME);
+  const [booting, setBooting] = useState(true);
+  const bootRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const percentRef = useRef<HTMLSpanElement>(null);
   const staticMode = reduced || canvasMissing;
   const sp = staticMode ? 1 : range(progress, 0, 0.4);
   const count = intro?.slides.length ?? 0;
@@ -47,7 +66,9 @@ export default function Greeting(): JSX.Element {
     let disposed = false;
     const resize = () => {
       renderer.current?.resize();
-      renderer.current?.draw(currentSp.current > 0 ? 6.4 : (performance.now() - (started.current ?? performance.now())) / 1000, currentSp.current);
+      const t = (performance.now() - (started.current ?? performance.now())) / 1000 - BOOT;
+      if (currentSp.current > 0) renderer.current?.draw(INTRO, currentSp.current);
+      else if (t >= 0) renderer.current?.draw(t, 0);
     };
     window.addEventListener('resize', resize);
     // Rebuild metrics when the bundled font finishes loading, without replaying the intro.
@@ -59,15 +80,35 @@ export default function Greeting(): JSX.Element {
     };
   }, [staticMode]);
 
+  // Boot chime as the word starts drawing; dropped once the visitor has scrolled past it.
+  const showBoot = !staticMode && booting && sp === 0;
+  // Scrolling skips the boot for good, so scrolling back up never replays it.
+  useEffect(() => { if (sp > 0) setBooting(false); }, [sp]);
+  useEffect(() => {
+    if (staticMode || booting) return;
+    return bootSoundOnce(() => currentSp.current <= 0.22);
+  }, [staticMode, booting]);
+
   useEffect(() => {
     if (staticMode || !renderer.current || sp > 0.22) return;
     let raf = 0;
     const draw = (now: number) => {
       started.current ??= now;
       const elapsed = (now - started.current) / 1000;
+      const t = elapsed - BOOT;
+      if (sp === 0 && t < 0) {
+        // Boot bar: write straight to the DOM, no React render per frame.
+        const fill = bootFill(clamp(elapsed / BOOT_FILL));
+        if (barRef.current) barRef.current.style.transform = `scaleX(${fill})`;
+        if (percentRef.current) percentRef.current.textContent = `${Math.round(fill * 100)}%`;
+        if (bootRef.current) bootRef.current.style.opacity = String(1 - range(elapsed, BOOT - 0.25, BOOT));
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      setBooting(false);
       // Native scrolling can skip the load animation immediately.
-      renderer.current?.draw(sp > 0 ? Math.max(6.4, elapsed) : elapsed, sp);
-      if (elapsed < 6.4 && sp === 0) raf = requestAnimationFrame(draw);
+      renderer.current?.draw(sp > 0 ? Math.max(INTRO, t) : t, sp);
+      if (t < INTRO && sp === 0) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
@@ -135,6 +176,19 @@ export default function Greeting(): JSX.Element {
           </div>
         ) : (
           <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
+        )}
+        {showBoot && (
+          <div ref={bootRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+            <div className="w-[min(320px,64vw)] font-mono text-[11px] tracking-widest text-blue-200/80">
+              <div className="mb-2.5 flex justify-between">
+                <span>booting hieu.dev</span>
+                <span ref={percentRef} className="tabular-nums text-blue-100">0%</span>
+              </div>
+              <div className="h-[3px] overflow-hidden rounded-full bg-white/10">
+                <div ref={barRef} className="h-full origin-left bg-[#60a5fa] shadow-[0_0_12px_#60a5fa]" style={{ transform: 'scaleX(0)' }} />
+              </div>
+            </div>
+          </div>
         )}
         <div id="about" className={staticMode ? 'relative mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-[calc(50%+2rem)] z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
           style={{ opacity: staticMode ? 1 : ease(range(sp, 0.58, 0.68)), visibility: sp < 0.58 ? 'hidden' : 'visible', pointerEvents: sp >= 0.76 ? 'auto' : 'none' }}>

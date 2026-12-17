@@ -35,6 +35,7 @@ describe('Greeting', () => {
     })));
     const { container } = render(<Greeting />);
     expect(container.querySelector('canvas')).toBeNull();
+    expect(screen.queryByText('booting hieu.dev')).toBeNull();
     expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe('');
     expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
     expect(document.documentElement.dataset.pageTone).toBeUndefined();
@@ -94,6 +95,19 @@ describe('animated greeting timeline', () => {
     expect(document.documentElement.dataset.homeIntro).toBeUndefined();
   });
 
+  it('shows a boot progress bar before the word, gone once the visitor scrolls', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const { rerender } = render(<Greeting />);
+    expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    progress.mockReturnValue(0.05);
+    rerender(<Greeting />);
+    expect(screen.queryByText('booting hieu.dev')).toBeNull();
+    progress.mockReturnValue(0);
+    rerender(<Greeting />);
+    expect(screen.queryByText('booting hieu.dev')).toBeNull();
+  });
+
   it('labels the panel in English', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
     render(<Greeting />);
@@ -115,6 +129,7 @@ describe('animated greeting timeline', () => {
     rerender(<Greeting />);
     expect(screen.getByText(defaultIntro.slides.at(-1)!.label)).toBeVisible();
   });
+
   it('a clicked tab stays selected once the scroll lands on whole pixels', async () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.5);
     const scrollTo = vi.fn();

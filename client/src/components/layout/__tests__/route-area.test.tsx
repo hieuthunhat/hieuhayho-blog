@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { act, render } from '@testing-library/react';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
 import RouteArea from '../route-area';
 
 describe('RouteArea', () => {
@@ -49,5 +49,19 @@ describe('RouteArea', () => {
     render(<MemoryRouter initialEntries={['/admin']}><RouteArea /></MemoryRouter>);
     expect(document.documentElement.dataset.area).toBe('admin');
     expect(document.documentElement.dataset.layout).toBeUndefined();
+  });
+
+  it('starts each new page at the top', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    let go: ReturnType<typeof useNavigate> = () => {};
+    function Grab() { go = useNavigate(); return null; }
+    render(<MemoryRouter initialEntries={['/']}><RouteArea /><Grab /></MemoryRouter>);
+    scrollTo.mockClear();
+    act(() => { go('/contact'); });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
+    scrollTo.mockClear();
+    act(() => { go('/#work'); });
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
   });
 });

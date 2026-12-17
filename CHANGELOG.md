@@ -12,6 +12,8 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 - Local dev admin sign-in: a "sign in (local dev)" button on `/admin/login` (`POST /api/auth/dev`), only against the Firestore emulator and never in production.
 - Home v13 sequence: full-bleed greeting → panel → about card → work reveal and experience, followed by the paper project list, sky stack (05), night contact (06) and detailed footer. Reduced motion shows static final states. Scroll-driven stages ease toward the scroll position, the header stays hidden over the greeting and panel, and a fixed section index (about → contact, from 1280px) tracks the current section and stops before the footer.
 - Home intro editable at `/admin/intro` (`site/intro`: 1–5 slides with optional images, up to 4 stats; no heading or badge). The old hero, slider and standalone stats components are replaced by the greeting and about card. Work projects link to their Shopify App Store listings ("app store").
+- Home greeting opens with a ~2s console-style boot bar (`booting hieu.dev` + percent) before the word draws; scrolling skips it, reduced motion never shows it.
+- Home greeting plays a boot sound once per page load as the word starts drawing: right away where the browser allows autoplay, otherwise on the first click/tap/key while the greeting is still on screen; skipped in reduced-motion mode. It plays `client/public/sounds/boot.m4a` when present, else a synthesised console-boot chime (Web Audio). The shipped `boot.m4a` is the owner-supplied "playstation-2-startup" sample from SampleFocus with 0.55s of leading silence trimmed (PlayStation is a Sony trademark; the recording is not licensed by this project).
 - `/contact` links to the real Gmail, GitHub (`hieuthunhat`), LinkedIn (`tronghieu13`) and X (`@hieuthu1st`) with their logos and handles, replacing the placeholder mail/GitHub/Twitter icons; a failed send names the email address.
 - Projects in Firestore (`/api/projects`, `/admin/projects`, GitHub enrichment, `npm run seed:projects`); the home page shows work experience and personal projects with images.
 - GitHub Actions CI: typecheck, build, client tests, emulator-backed server tests.
@@ -20,6 +22,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 ### Fixed
 
+- Client-side navigation starts each page at the top; `/contact` no longer opens scrolled down after leaving the long home page.
 - Home about card: clicking a slide tab (about me / study / hobby) keeps that slide selected; the scroll used to land a pixel short and fall back to the slide before. The tabs also take clicks as soon as the card has finished revealing.
 
 ### Changed
