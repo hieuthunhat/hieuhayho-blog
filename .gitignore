@@ -1,8 +1,9 @@
 node_modules
 
-# server env
-server/.env
-server/.env.local
+# env files (any folder) — only the committed *.example templates are tracked
+.env
+.env.*
+!.env.example
 server/dist
 server/secrets/
 
@@ -15,6 +16,5 @@ emulator-data/
 # claude code local state
 .claude/
 
-# vercel cli (link state + pulled env / OIDC token)
+# vercel cli link state
 .vercel
-.env.local
