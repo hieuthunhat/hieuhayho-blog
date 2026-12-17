@@ -150,12 +150,12 @@ export default function PostEditor(props: Props) {
         <span
           aria-live="polite"
           className={cn(
-            'inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-opacity',
+            'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground transition-opacity',
             !dirty && 'opacity-0'
           )}
         >
           <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
-          {dirty ? 'Unsaved changes' : ''}
+          <span className="max-sm:sr-only">{dirty ? 'Unsaved changes' : ''}</span>
         </span>
         <Segmented
           label="View"
@@ -327,7 +327,7 @@ function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: st
         {label}
       </Label>
       {children}
-      {hint && <p id={`${htmlFor}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p id={`${htmlFor}-hint`} className="text-xs break-words text-muted-foreground">{hint}</p>}
     </div>
   );
 }
