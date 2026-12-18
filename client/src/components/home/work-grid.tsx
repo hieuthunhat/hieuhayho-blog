@@ -1,5 +1,4 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProjects } from '@/lib/use-projects';
@@ -7,22 +6,12 @@ import { formatPeriod } from '@/lib/project-format';
 import type { Project, ProjectKind } from '@/lib/types';
 import SectionTitle from './section-title';
 
+/** No photo: the project's shape sketched in ink (its admin colours are not used on paper). */
 function ShapeBlock({ project }: { project: Project }) {
-  const baseStyle: React.CSSProperties = {
-    background: project.accent,
-  };
-  if (project.shape === 'circle') {
-    return <div className="h-10 w-10" style={{ ...baseStyle, borderRadius: '50%' }} />;
-  }
-  if (project.shape === 'parallelogram') {
-    return (
-      <div
-        className="h-10 w-10 rounded-md"
-        style={{ ...baseStyle, transform: 'skewX(-12deg)' }}
-      />
-    );
-  }
-  return <div className="h-10 w-10 rounded-md" style={baseStyle} />;
+  const outline = 'h-10 w-10 border-2 border-ink/70';
+  if (project.shape === 'circle') return <div className={`${outline} rounded-full`} />;
+  if (project.shape === 'parallelogram') return <div className={`${outline} -skew-x-12`} />;
+  return <div className={outline} />;
 }
 
 function ExternalLink({ href, label }: { href: string; label: string }) {
@@ -31,7 +20,7 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-0.5 text-xs text-blue-700 hover:underline"
+      className="inline-flex items-center gap-0.5 text-sm text-sanguine hover:underline"
     >
       {label}
       <ArrowUpRight className="h-3 w-3" aria-hidden />
@@ -54,21 +43,19 @@ function ProjectCard({ project: p }: { project: Project }) {
       : p.github?.language ?? null;
 
   return (
-    <Card className="transition-colors hover:border-blue-300">
-      <CardContent className="flex h-full flex-col p-5">
+    // A paper note on the page; the photo sits in an ink frame.
+    <article className="rounded-[3px] bg-card text-sm text-card-foreground shadow-[0_1px_2px_rgb(58_36_16/0.12),0_12px_28px_-14px_rgb(58_36_16/0.4)] transition-shadow hover:shadow-[0_1px_2px_rgb(58_36_16/0.14),0_18px_36px_-14px_rgb(58_36_16/0.5)]">
+      <div className="flex h-full flex-col p-5">
         {p.image ? (
           <img
             src={p.image}
             alt={p.name}
             loading="lazy"
             decoding="async"
-            className="mb-3 aspect-[2/1] w-full rounded-md border object-cover"
+            className="mb-3 aspect-[2/1] w-full border border-ink/80 object-cover p-[3px] outline outline-1 outline-offset-2 outline-ink/30"
           />
         ) : (
-          <div
-            className="mb-3 flex h-24 items-center justify-center rounded-md"
-            style={{ background: p.bg }}
-          >
+          <div className="mb-3 flex h-24 items-center justify-center border border-ink/40 bg-secondary/60">
             <ShapeBlock project={p} />
           </div>
         )}
@@ -79,13 +66,13 @@ function ProjectCard({ project: p }: { project: Project }) {
                 href={live}
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex items-center gap-0.5 text-sm font-medium text-blue-950 hover:text-blue-700 hover:underline"
+                className="group inline-flex items-center gap-0.5 text-base font-bold text-ink hover:text-sanguine hover:underline"
               >
                 {p.name}
-                <ArrowUpRight className="h-3.5 w-3.5 text-blue-700" aria-hidden />
+                <ArrowUpRight className="h-3.5 w-3.5 text-sanguine" aria-hidden />
               </a>
             ) : (
-              <p className="text-sm font-medium text-blue-950">{p.name}</p>
+              <p className="text-base font-bold text-ink">{p.name}</p>
             )}
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
           </div>
@@ -94,9 +81,9 @@ function ProjectCard({ project: p }: { project: Project }) {
             {p.github && p.github.stars > 0 && <p>★ {p.github.stars}</p>}
           </div>
         </div>
-        {summary && <p className="mt-2 text-xs text-slate-600">{summary}</p>}
+        {summary && <p className="mt-2 text-sm text-ink/80">{summary}</p>}
         {p.highlights.length > 0 && (
-          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-slate-600">
+          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-sm text-ink/80 marker:text-sanguine">
             {p.highlights.map((h) => (
               <li key={h}>{h}</li>
             ))}
@@ -104,7 +91,7 @@ function ProjectCard({ project: p }: { project: Project }) {
         )}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
           {p.tags.map((t) => (
-            <Badge key={t} variant="outline" className="text-xs font-normal">
+            <Badge key={t} variant="outline" className="rounded-[3px] border-ink/40 text-xs font-normal">
               {t}
             </Badge>
           ))}
@@ -114,20 +101,20 @@ function ProjectCard({ project: p }: { project: Project }) {
             </span>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }
 
 const GROUPS: { kind: ProjectKind; title: string; lede: string }[] = [
   {
     kind: 'work',
-    title: 'highlight projects',
+    title: 'Highlight projects',
     lede: 'Shipped as a NodeJS Developer at Avada Group — apps Shopify merchants run their stores on.',
   },
   {
     kind: 'personal',
-    title: 'personal projects',
+    title: 'Personal projects',
     lede: 'Built on my own time — to learn something, or because I wanted it to exist.',
   },
 ];

@@ -77,8 +77,8 @@ describe('<WorkGrid />', () => {
     vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
     render(<WorkGrid />);
 
-    const work = await screen.findByRole('region', { name: 'highlight projects' });
-    const personal = screen.getByRole('region', { name: 'personal projects' });
+    const work = await screen.findByRole('region', { name: 'Highlight projects' });
+    const personal = screen.getByRole('region', { name: 'Personal projects' });
     expect(work.compareDocumentPosition(personal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(work).getByText('Shipped as a NodeJS Developer at Avada Group — apps Shopify merchants run their stores on.')).toBeInTheDocument();
     expect(within(personal).getByText('Built on my own time — to learn something, or because I wanted it to exist.')).toBeInTheDocument();
@@ -93,8 +93,8 @@ describe('<WorkGrid />', () => {
   it('separates the two groups with a divider and display headings', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
     const { container } = render(<WorkGrid />);
-    await screen.findByRole('heading', { name: 'highlight projects' });
-    expect(screen.getByRole('heading', { name: 'personal projects' })).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Highlight projects' });
+    expect(screen.getByRole('heading', { name: 'Personal projects' })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-group-divider]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-section-title]')).toHaveLength(2);
   });
@@ -103,7 +103,7 @@ describe('<WorkGrid />', () => {
     vi.mocked(api.projects.list).mockResolvedValue([personalProject]);
     render(<WorkGrid />);
 
-    const personal = await screen.findByRole('region', { name: 'personal projects' });
+    const personal = await screen.findByRole('region', { name: 'Personal projects' });
     // summary is empty, so the GitHub description is shown
     expect(within(personal).getByText('Pixel battles from GitHub.')).toBeInTheDocument();
     expect(within(personal).getByText('TypeScript')).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe('<WorkGrid />', () => {
       'href',
       'https://demo.example/'
     );
-    expect(screen.queryByRole('region', { name: 'highlight projects' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Highlight projects' })).toBeNull();
   });
 
   it('falls back to the bundled projects when the API fails', async () => {
@@ -188,7 +188,7 @@ describe('<WorkGrid />', () => {
     vi.mocked(api.projects.list).mockResolvedValue([]);
     render(<WorkGrid />);
 
-    const work = await screen.findByRole('region', { name: 'highlight projects' });
+    const work = await screen.findByRole('region', { name: 'Highlight projects' });
     const links = within(work).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([
       'https://apps.shopify.com/aov-ai-checkout-upsell',

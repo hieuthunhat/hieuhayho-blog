@@ -6,20 +6,23 @@ import SectionTitle from './section-title';
 
 /**
  * Home page "chapters": each section fills the viewport, opens with a display title,
- * and tints the whole page while it is in view. Down the page the paper ages from the
- * white blueprint sheet to parchment, and each chapter's notebook drawing adds to the
- * last (spec 2026-12-19, "Notebook journey"). The home section index lives in section-index.tsx.
+ * and tints the whole page while it is in view. Down the page the paper deepens from
+ * fresh paper to parchment, and each chapter's notebook drawing adds to the last
+ * (spec 2026-12-19, "Notebook journey"). The home section index lives in section-index.tsx.
  */
 
 type Tone = 'paper' | 'vellum' | 'ivory' | 'parchment';
 
-/** Page paper, dot grid, ink, and whether the edges darken, per tone. */
-const TONES: Record<Tone, { bg: string; dot: string; ink: string; vignette?: boolean }> = {
-  paper: { bg: '#ffffff', dot: 'var(--color-blueprint-dot)', ink: '#172554' },
-  vellum: { bg: '#f8f1e1', dot: 'rgb(47 42 64 / 0.12)', ink: '#2f2a40' },
-  ivory: { bg: '#f1e3c2', dot: 'transparent', ink: '#4a2c14' },
-  parchment: { bg: '#e8d4a8', dot: 'transparent', ink: '#3f220c', vignette: true },
+/** Page paper, ink, and whether the edges darken, per tone: four shades of the same paper. */
+const TONES: Record<Tone, { bg: string; ink: string; vignette?: boolean }> = {
+  paper: { bg: '#f4ead2', ink: '#3a2410' },
+  vellum: { bg: '#f1e6cc', ink: '#3a2410' },
+  ivory: { bg: '#eedfbf', ink: '#3f220c' },
+  parchment: { bg: '#e8d4a8', ink: '#3f220c', vignette: true },
 };
+
+// The body's paper fibre (globals.css), repeated on the tinted backdrop that covers it.
+const FIBRE = 'repeating-linear-gradient(97deg, rgb(63 34 12 / 0.018) 0 1px, transparent 1px 7px)';
 
 export type Chapter = {
   id: string;
@@ -63,12 +66,7 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-700 ease-out"
-        style={{
-          backgroundColor: tone.bg,
-          color: tone.dot,
-          backgroundImage: 'radial-gradient(circle, currentColor 1.2px, transparent 1.2px)',
-          backgroundSize: '32px 32px',
-        }}
+        style={{ backgroundColor: tone.bg, backgroundImage: FIBRE }}
       >
         <div
           className="absolute inset-0 transition-opacity duration-700"
@@ -110,7 +108,7 @@ function ChapterSection({ chapter, index }: { chapter: Chapter; index: number })
       )}
       {chapter.titleNode ? (
         <header className="mb-10">
-          <p className="mb-3 font-mono text-xs tracking-[0.22em] uppercase tabular-nums opacity-70">{number}</p>
+          <p className="mb-3 text-sm tabular-nums opacity-70">{number}</p>
           {chapter.titleNode}
           {chapter.lede && <p className="mt-4 max-w-xl text-base leading-relaxed opacity-75">{chapter.lede}</p>}
         </header>

@@ -4,13 +4,22 @@ import { cn } from '@/lib/utils';
 export type IndexItem = { id: string; number: string; label: string };
 
 /**
- * The home page's left-edge index, from the about card to contact. It hides while the greeting
- * plays (`data-home-intro`), follows the page tone, and once the last section reaches the top it
- * scrolls away with that section instead of riding down onto the footer.
+ * The home page's left-edge index, from the about card to the contact sheet. It hides while the
+ * greeting plays (`data-home-intro`), and once the last section reaches the top it scrolls away
+ * with that section. `onActiveChange` hears each move to another section (not the first one).
  */
-export default function SectionIndex({ items }: { items: IndexItem[] }) {
+export default function SectionIndex({ items, onActiveChange }: { items: IndexItem[]; onActiveChange?: (id: string) => void }) {
   const [active, setActive] = useState<string | undefined>(undefined);
   const ref = useRef<HTMLElement>(null);
+  const previous = useRef<string | undefined>(undefined);
+  const onChange = useRef(onActiveChange);
+  onChange.current = onActiveChange;
+
+  useEffect(() => {
+    if (active === undefined) return;
+    if (previous.current !== undefined && previous.current !== active) onChange.current?.(active);
+    previous.current = active;
+  }, [active]);
 
   // The section crossing the middle of the viewport is the active one.
   useEffect(() => {
@@ -56,7 +65,7 @@ export default function SectionIndex({ items }: { items: IndexItem[] }) {
       aria-label="sections"
       className="fixed left-6 top-[40vh] z-30 hidden transition-opacity duration-500 xl:block in-data-[home-intro]:pointer-events-none in-data-[home-intro]:opacity-0"
     >
-      <ol className="flex flex-col gap-2.5 font-mono text-xs">
+      <ol className="flex flex-col gap-2.5 text-sm">
         {items.map((item) => {
           const on = item.id === active;
           return (
@@ -69,9 +78,8 @@ export default function SectionIndex({ items }: { items: IndexItem[] }) {
                   document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 className={cn(
-                  'group flex items-center gap-2 text-blue-900/50 transition-colors duration-500 hover:text-blue-950',
-                  'in-data-[page-tone=dark]:text-blue-200/60 in-data-[page-tone=dark]:hover:text-white',
-                  on && 'text-blue-950 in-data-[page-tone=dark]:text-white'
+                  'group flex items-center gap-2 text-ink/50 transition-colors duration-500 hover:text-ink',
+                  on && 'text-sanguine hover:text-sanguine'
                 )}
               >
                 <span className="tabular-nums">{item.number}</span>

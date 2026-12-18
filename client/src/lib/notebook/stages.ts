@@ -19,7 +19,7 @@ const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, contact: 59,
 // Section drawings sit on the page tone (no paper of their own: a paper rect would show
 // the svg's edge); only the footer is a whole sheet.
 const PAGE: Record<Stage, Omit<PageOptions, 'w' | 'h'>> = {
-  exp: { ink: '#3552a8' },
+  exp: { ink: '#3a2410' },
   work: { ink: '#2f2a40' },
   stack: { ink: '#4a2c14' },
   contact: { ink: '#3f220c' },
@@ -38,7 +38,7 @@ function train(a: { x: number; y: number }, module: number) {
 }
 
 const COMPOSE: Record<Stage, (pen: Pen) => void> = {
-  // White page, blue graphite: only the construction of gear a.
+  // Fresh paper, light ink: only the construction of gear a.
   exp(pen) {
     const ink = pen.ink;
     pen.construction(960, 205, 150);
