@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { hanoiTime } from '@/lib/hanoi-time';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,12 @@ const headingClass = 'mb-1 font-mono text-xs tracking-[0.08em] text-blue-200/55'
 const linkClass = 'hover:text-white hover:underline underline-offset-4 focus-visible:outline-offset-4';
 
 export default function Footer() {
+  const { pathname } = useLocation();
+  // Admin screens are tools, not pages; the site footer only adds scroll there.
+  return pathname.startsWith('/admin') ? null : <SiteFooter />;
+}
+
+function SiteFooter() {
   const [time, setTime] = useState(() => hanoiTime(new Date()));
 
   useEffect(() => {

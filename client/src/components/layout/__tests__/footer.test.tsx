@@ -12,6 +12,16 @@ function renderFooter(path = '/') {
 }
 
 describe('Footer', () => {
+  it.each(['/admin', '/admin/login', '/admin/posts/abc/edit'])('is hidden on admin route %s', (path) => {
+    const { container } = renderFooter(path);
+    expect(container.querySelector('footer')).toBeNull();
+  });
+
+  it('shows on public routes', () => {
+    const { container } = renderFooter('/blogs');
+    expect(container.querySelector('footer')).toBeInTheDocument();
+  });
+
   it('shows the logo mark instead of the "H" placeholder', () => {
     const { container } = renderFooter();
     const mark = container.querySelector('img[src="/brand/logo-mark.svg"]');
