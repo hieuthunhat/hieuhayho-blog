@@ -24,6 +24,18 @@ describe('<StayConnected />', () => {
     expect(visiblePhrase()).toBe('Restons en contact');
   });
 
+  it('cycles through five phrases, none of them Vietnamese', () => {
+    vi.useFakeTimers();
+    render(<StayConnected />);
+    const seen = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      seen.add(visiblePhrase() ?? '');
+      act(() => { vi.advanceTimersByTime(2600); });
+    }
+    expect([...seen]).toEqual(['Stay Connected', 'Restiamo in contatto', 'Restons en contact', 'Sigamos en contacto', 'Bleiben wir in Kontakt']);
+    expect(document.body.textContent).not.toMatch(/[ăđơưĂĐƠƯ\u1EA0-\u1EF9]|Tiếng Việt|Giữ liên lạc/);
+  });
+
   it('stays on Stay Connected under reduced motion', () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
     vi.useFakeTimers();

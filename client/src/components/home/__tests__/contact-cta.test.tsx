@@ -1,6 +1,6 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import ContactCTA from '@/components/home/contact-cta';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
 
@@ -8,10 +8,7 @@ function renderContact() {
   return render(<MemoryRouter><ContactCTA /></MemoryRouter>);
 }
 
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
+afterEach(cleanup);
 
 describe('<ContactCTA />', () => {
   it('writes in ink on the parchment page, not white on night blue', () => {
@@ -48,29 +45,17 @@ describe('<ContactCTA />', () => {
     expect(phone).not.toHaveAttribute('target');
   });
 
-  it('links the contact form', () => {
+  it('links the letter form on /contact', () => {
     renderContact();
-    expect(screen.getByRole('link', { name: /open the contact form/ })).toHaveAttribute(
-      'href', '/contact'
-    );
+    expect(screen.getByRole('link', { name: 'write a letter →' })).toHaveAttribute('href', '/contact');
   });
 
-  it('shows the Ha Noi time', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-12-17T11:30:00Z'));
-    const { unmount } = renderContact();
-    expect(screen.getByText('18:30')).toBeInTheDocument();
-    expect(screen.getByText(/Ha Noi · GMT\+7/)).toBeInTheDocument();
-
-    // Move across a minute boundary to observe the first 30-second refresh.
-    vi.setSystemTime(new Date('2026-12-17T11:30:45Z'));
-    act(() => { vi.advanceTimersByTime(29_999); });
-    expect(screen.getByText('18:30')).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(1); });
-    expect(screen.getByText('18:31')).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(60_000); });
-    expect(screen.getByText('18:32')).toBeInTheDocument();
-    unmount();
-    expect(vi.getTimerCount()).toBe(0);
+  // The sheet's body only: the card aside is gone and the clock lives in the colophon.
+  it('has no card aside and no clock', () => {
+    const { container } = renderContact();
+    expect(screen.queryByText(/or write it here/)).toBeNull();
+    expect(screen.queryByRole('link', { name: /open the contact form/ })).toBeNull();
+    expect(container.querySelector('time')).toBeNull();
+    expect(container.querySelector('[data-slot="card"]')).toBeNull();
   });
 });

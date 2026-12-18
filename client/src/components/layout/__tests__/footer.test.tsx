@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CONTACT_EMAIL } from '@/content/socials';
 import Footer from '../footer';
 
 function renderFooter(path = '/') {
@@ -11,69 +12,101 @@ function renderFooter(path = '/') {
   );
 }
 
-describe('Footer', () => {
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const sheet = (container: HTMLElement) => container.querySelector<HTMLElement>('footer#site-contact')!;
+const strip = (container: HTMLElement) => within(container.querySelector<HTMLElement>('[data-sheet-strip]')!);
+
+describe('Footer (the contact sheet)', () => {
   it.each(['/admin', '/admin/login', '/admin/posts/abc/edit'])('is hidden on admin route %s', (path) => {
     const { container } = renderFooter(path);
     expect(container.querySelector('footer')).toBeNull();
   });
 
-  it('shows on public routes', () => {
-    const { container } = renderFooter('/blogs');
-    expect(container.querySelector('footer')).toBeInTheDocument();
+  it.each(['/', '/blogs', '/blogs/some-post', '/contact'])('shows on public route %s', (path) => {
+    const { container } = renderFooter(path);
+    expect(sheet(container)).toBeInTheDocument();
   });
 
-  it('shows the owner name and back to top', () => {
-    renderFooter();
-    expect(screen.getByText('Nguyen Trong Hieu')).toBeInTheDocument();
-    expect(screen.getByText(/software engineer in Ha Noi — building web products end to end\./)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /back to top/ })).toHaveAttribute('href', '#');
-    expect(screen.getByText(/© 2026 Nguyen Trong Hieu · made with care · Ha Noi/)).toBeInTheDocument();
-    const timeline = within(screen.getByRole('list', { name: 'timeline' }));
-    expect(timeline.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2022HANU', '2025Avada', '2026now']);
-  });
-
-  it('draws the notebook sheet behind the info', () => {
+  it('is the site-contact landmark, named by its Stay Connected heading', () => {
     const { container } = renderFooter();
-    const sheet = container.querySelector('[data-notebook-stage="footer"]');
-    expect(sheet).toHaveAttribute('aria-hidden', 'true');
-    expect(sheet?.textContent).toContain('pondo che move ogni cosa');
-    expect(container.querySelector('img[src="/brand/logo-mark.svg"]')).toBeNull();
+    expect(sheet(container)).toHaveAttribute('aria-labelledby', 'site-contact-title');
+    expect(screen.getByRole('heading', { level: 2, name: 'Stay Connected' })).toHaveAttribute('id', 'site-contact-title');
   });
 
-  it('numbers the margin notes i to viii across pages and elsewhere', () => {
+  it('invites a message: lede, email, rows and a letter', () => {
     renderFooter();
-    const pages = screen.getByRole('navigation', { name: 'pages' });
-    const elsewhere = screen.getByRole('navigation', { name: 'elsewhere' });
-    expect(pages).toHaveTextContent(/^pagesi\.homeii\.blogiii\.contactiv\.projects/);
-    expect(elsewhere).toHaveTextContent(/^elsewherev\./);
-    expect(within(elsewhere).getByRole('link', { name: /Email/ })).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
+    expect(screen.getByText('Questions, ideas, or just want to talk shop — I read every message.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute('href', `mailto:${CONTACT_EMAIL}`);
+    for (const name of ['Phone', 'GitHub', 'LinkedIn', 'X']) {
+      expect(screen.getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: 'write a letter →' })).toHaveAttribute('href', '/contact');
   });
 
-  it('has no on-this-page column (the section index covers it)', () => {
-    renderFooter();
-    expect(screen.queryByRole('navigation', { name: 'on this page' })).toBeNull();
+  it('signs the strip with the name and tagline', () => {
+    const { container } = renderFooter();
+    const s = strip(container);
+    expect(s.getByText('Nguyen Trong Hieu')).toBeInTheDocument();
+    expect(s.getByText('software engineer in Ha Noi — building web products end to end.')).toBeInTheDocument();
   });
 
-  it('projects is not a link yet', () => {
-    renderFooter();
-    expect(screen.getByText('projects').closest('a')).toBeNull();
-    expect(screen.getByText('soon')).toBeInTheDocument();
-  });
-
-  it('pages link home, blog and contact', () => {
-    renderFooter();
-    const pages = within(screen.getByRole('navigation', { name: 'pages' }));
+  it('numbers the pages i to iv, with projects not a link yet', () => {
+    const { container } = renderFooter();
+    const nav = strip(container).getByRole('navigation', { name: 'pages' });
+    const pages = within(nav);
     expect(pages.getByRole('link', { name: 'home' })).toHaveAttribute('href', '/');
     expect(pages.getByRole('link', { name: 'blog' })).toHaveAttribute('href', '/blogs');
     expect(pages.getByRole('link', { name: 'contact' })).toHaveAttribute('href', '/contact');
+    expect(nav.textContent).toMatch(/i\.\s*home\s*ii\.\s*blog\s*iii\.\s*contact\s*iv\.\s*projects — soon/);
+    expect(pages.getByText('projects').closest('a')).toBeNull();
+    expect(pages.getByText('soon')).toBeInTheDocument();
   });
 
-  it('keeps the phone out of the elsewhere column, which only lists profiles', () => {
+  it('keeps the timeline', () => {
+    const { container } = renderFooter();
+    const timeline = within(strip(container).getByRole('list', { name: 'timeline' }));
+    expect(timeline.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2022HANU', '2025Avada', '2026now']);
+  });
+
+  it('closes with the colophon, its Ha Noi clock and back to top', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-17T11:30:00Z'));
+    const { container, unmount } = renderFooter();
+    const s = strip(container);
+    expect(s.getByText(/© 2026 Nguyen Trong Hieu · made with care · Ha Noi/)).toBeInTheDocument();
+    expect(s.getByText('18:30').tagName).toBe('TIME');
+    expect(s.getByRole('link', { name: '↑ back to top' })).toHaveAttribute('href', '#');
+
+    // Move across a minute boundary to observe the first 30-second refresh.
+    vi.setSystemTime(new Date('2026-12-17T11:30:45Z'));
+    act(() => { vi.advanceTimersByTime(29_999); });
+    expect(s.getByText('18:30')).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(s.getByText('18:31')).toBeInTheDocument();
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('has no separate elsewhere list (the rows replace it)', () => {
     renderFooter();
-    const elsewhere = within(screen.getByRole('navigation', { name: 'elsewhere' }));
-    expect(elsewhere.queryByRole('link', { name: /phone/i })).toBeNull();
-    for (const link of elsewhere.getAllByRole('link')) {
-      expect(link.getAttribute('href')).toMatch(/^(https:|mailto:)/);
-    }
+    expect(screen.queryByRole('navigation', { name: 'elsewhere' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'on this page' })).toBeNull();
+  });
+
+  it('keeps the drawing in its own column, never in the body or the strip', () => {
+    const { container } = renderFooter();
+    const art = container.querySelector('[data-notebook-stage="sheet"]');
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(art?.textContent).toContain('pondo che move ogni cosa');
+    expect(art?.closest('[data-sheet-art]')).not.toBeNull();
+    expect(art?.closest('[data-sheet-body]')).toBeNull();
+    expect(art?.closest('[data-sheet-strip]')).toBeNull();
+    expect(container.querySelector('[data-sheet-art]')?.contains(container.querySelector('[data-sheet-body]'))).toBe(false);
+    expect(container.querySelector('[data-sheet-art]')?.contains(container.querySelector('[data-sheet-strip]'))).toBe(false);
+    expect(container.querySelectorAll('[data-notebook-stage]')).toHaveLength(1);
   });
 });

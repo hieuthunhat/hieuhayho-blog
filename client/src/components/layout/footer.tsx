@@ -1,47 +1,40 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import ContactCTA from '@/components/home/contact-cta';
 import NotebookArt from '@/components/home/notebook-art';
-import { CONTACT_EMAIL, socials } from '@/content/socials';
+import StayConnected from '@/components/home/stay-connected';
 import { hanoiTime } from '@/lib/hanoi-time';
-import { cn } from '@/lib/utils';
 
 export default function Footer() {
   const { pathname } = useLocation();
   // Admin screens are tools, not pages; the site footer only adds scroll there.
-  return pathname.startsWith('/admin') ? null : <SiteFooter />;
+  return pathname.startsWith('/admin') ? null : <ContactSheet />;
 }
 
-const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 const TIMELINE = [
   { year: '2022', label: 'HANU' },
   { year: '2025', label: 'Avada' },
   { year: '2026', label: 'now' },
 ];
 
-/*
- * The footer is the journey's last page: a whole notebook sheet (NotebookArt "footer").
- * From 860px the owner's info sits on the sheet in handwriting, at the approved mockup's
- * positions: `at(x, y)` takes a point on the 1200×800 sheet, and sizes use `cqw` so the
- * writing scales with the sheet. Below 860px the drawing stays whole and the info flows
- * under it in one column, on the same parchment.
- */
-const at = (x: number, y: number, extra: Record<string, string> = {}) =>
-  ({ '--x': `${(x / 1200) * 100}%`, '--y': `${(y / 800) * 100}%`, ...extra }) as CSSProperties;
-const placed = 'min-[860px]:absolute min-[860px]:left-[var(--x)] min-[860px]:top-[var(--y)]';
-// Sizes on the 1200-wide sheet, as container width units.
-const cqw = (px: number) => `${((px / 1200) * 100).toFixed(2)}cqw`;
-const link = 'decoration-sanguine/60 underline-offset-4 hover:text-sanguine hover:underline focus-visible:outline-offset-4';
+const link = 'decoration-sanguine/60 underline-offset-4 transition-colors hover:text-sanguine hover:underline';
 
 function Note({ n, children }: { n: string; children: ReactNode }) {
   return (
-    <span className="flex items-baseline">
-      <span className="w-9 shrink-0 text-[0.7em] opacity-70 min-[860px]:w-[1.85em]">{n}.</span>
+    <li className="flex items-baseline">
+      <span className="w-8 shrink-0 text-[0.75em] opacity-50">{n}.</span>
       {children}
-    </span>
+    </li>
   );
 }
 
-function SiteFooter() {
+/*
+ * The contact sheet: one parchment sheet closing every public page (spec 2026-12-19 §5,
+ * layout A). From 860px the body sits left and the drawing has the right column to itself;
+ * the strip runs full width below both. Narrower, it is one column: body, strip, then the
+ * drawing, which hides below 480px. The drawing is never positioned over text.
+ */
+function ContactSheet() {
   const [time, setTime] = useState(() => hanoiTime(new Date()));
 
   useEffect(() => {
@@ -49,101 +42,61 @@ function SiteFooter() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const profiles = socials.filter((social) => social.href.startsWith('https://'));
-  const noteSize = { '--note': cqw(24), '--head': cqw(17) } as CSSProperties;
-
   return (
-    <footer className="overflow-hidden bg-[#eedcb4] font-sans text-[#2a1406]">
-      <div className="relative mx-auto max-w-[1400px] [container-type:inline-size]">
-        <NotebookArt stage="footer" className="block w-full" />
-        <div className="relative px-8 pt-6 pb-10 min-[860px]:absolute min-[860px]:inset-0 min-[860px]:p-0" style={noteSize}>
-          {/* The sanguine stroke under the name and the timeline's ruler, on the sheet's grid. */}
-          <svg aria-hidden="true" viewBox="0 0 1200 800" className="pointer-events-none absolute inset-0 hidden size-full min-[860px]:block">
-            <path d="M646 118 C760 108 900 126 1010 114 S1130 106 1150 118" fill="none" stroke="#a8462a" strokeWidth="2.4" strokeLinecap="round" opacity=".75" />
-            <path d={`M420 740 H620 ${Array.from({ length: 21 }, (_, i) => `M${420 + i * 10} 740 V${740 - (i % 5 ? 4 : 9)}`).join(' ')}`} fill="none" stroke="#2a1406" strokeWidth="1" strokeLinecap="round" />
-          </svg>
-          <Link
-            to="/"
-            style={at(1150, 0, { '--s': cqw(28) })}
-            className={cn('mb-1 block w-fit text-[1.5rem] leading-none font-bold text-sanguine min-[860px]:mb-0 min-[860px]:-translate-x-full min-[860px]:text-[length:var(--s)]', placed, link)}
-          >
-            hieu.dev
-          </Link>
-          <p
-            style={at(640, 34, { '--s': cqw(84) })}
-            className={cn('m-0 font-display text-[3.5rem] leading-none whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
-          >
-            Nguyen Trong Hieu
-          </p>
-          <p
-            style={at(648, 120, { '--s': cqw(21) })}
-            className={cn('mt-2 mb-8 max-w-md text-lg font-medium leading-snug min-[860px]:m-0 min-[860px]:max-w-none min-[860px]:whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
-          >
-            software engineer in Ha Noi — building web products end to end.
-          </p>
+    <footer
+      id="site-contact"
+      aria-labelledby="site-contact-title"
+      className="overflow-hidden bg-parchment bg-[image:radial-gradient(ellipse_at_45%_40%,rgba(255,248,230,.5),rgba(110,70,25,.28))] font-sans font-light text-sepia shadow-[inset_0_0_60px_rgba(80,45,15,.35)]"
+    >
+      <div className="mx-auto grid max-w-[1200px] gap-x-12 gap-y-10 px-6 pt-12 pb-8 min-[860px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] min-[860px]:px-12 min-[860px]:pt-16">
+        <div data-sheet-body className="min-w-0">
+          <p className="m-0 text-sm tracking-[0.04em] opacity-60">contact</p>
+          <StayConnected id="site-contact-title" />
+          <div aria-hidden="true" className="mt-1 mb-4 h-[3px] w-28 rounded-full bg-sanguine opacity-75" />
+          <p className="mt-0 mb-5 max-w-sm">Questions, ideas, or just want to talk shop — I read every message.</p>
+          <ContactCTA />
+        </div>
 
-          <nav
-            aria-label="pages"
-            style={at(650, 645)}
-            className={cn('mb-6 flex flex-col gap-1 text-[1.4rem] font-bold leading-tight min-[860px]:m-0 min-[860px]:gap-0 min-[860px]:text-[length:var(--note)] min-[860px]:leading-[1.17]', placed)}
-          >
-            <p className="m-0 text-base font-normal opacity-70 min-[860px]:text-[length:var(--head)]">pages</p>
-            <Note n={ROMAN[0]}><Link to="/" className={link}>home</Link></Note>
-            <Note n={ROMAN[1]}><Link to="/blogs" className={link}>blog</Link></Note>
-            <Note n={ROMAN[2]}><Link to="/contact" className={link}>contact</Link></Note>
-            <Note n={ROMAN[3]}>
-              <span className="opacity-60" title="coming later">
-                <span>projects</span> — <span>soon</span>
-              </span>
-            </Note>
-          </nav>
-          <nav
-            aria-label="elsewhere"
-            style={at(930, 645)}
-            className={cn('mb-8 flex flex-col gap-1 text-[1.4rem] font-bold leading-tight min-[860px]:m-0 min-[860px]:gap-0 min-[860px]:text-[length:var(--note)] min-[860px]:leading-[1.17]', placed)}
-          >
-            <p className="m-0 text-base font-normal opacity-70 min-[860px]:text-[length:var(--head)]">elsewhere</p>
-            {/* Profiles only: mail gets its own row, and the phone lives on /contact. */}
-            {profiles.map((social, i) => (
-              <Note key={social.label} n={ROMAN[4 + i]}>
-                <a href={social.href} target="_blank" rel="noreferrer" className={link}>
-                  {social.label} <span aria-hidden="true">↗</span>
-                </a>
-              </Note>
-            ))}
-            <Note n={ROMAN[4 + profiles.length]}>
-              <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
-                Email <span aria-hidden="true">↗</span>
-              </a>
-            </Note>
-          </nav>
+        <div data-sheet-art aria-hidden="true" className="order-3 min-w-0 max-[479px]:hidden min-[860px]:order-none">
+          <NotebookArt stage="sheet" className="mx-auto block h-auto max-h-[640px] w-full" />
+        </div>
 
-          <ol
-            aria-label="timeline"
-            style={at(370, 745, { '--s': cqw(16), '--w': `${(300 / 1200) * 100}%` })}
-            className={cn('m-0 mb-8 grid max-w-xs list-none grid-cols-3 border-t-2 border-current p-0 pt-1.5 min-[860px]:mb-0 min-[860px]:w-[var(--w)] min-[860px]:max-w-none min-[860px]:border-0 min-[860px]:p-0 min-[860px]:text-[length:var(--s)]', placed)}
-          >
-            {TIMELINE.map(({ year, label }) => (
-              <li key={year} className="flex flex-col items-center leading-tight">
-                <b className="font-bold">{year}</b>
-                <span className="text-[0.85em]">{label}</span>
-              </li>
-            ))}
-          </ol>
+        <div data-sheet-strip className="order-2 min-w-0 border-t-[1.5px] border-sepia pt-4 min-[860px]:order-none min-[860px]:col-span-2">
+          <div className="flex flex-col gap-6 min-[860px]:flex-row min-[860px]:flex-wrap min-[860px]:items-end min-[860px]:justify-between">
+            <div className="min-w-0">
+              <p className="m-0 font-display text-[2.75rem] leading-[1.25] pb-3 min-[860px]:text-[3.5rem] font-bold">Nguyen Trong Hieu</p>
+              <p className="m-0 text-sm">software engineer in Ha Noi — building web products end to end.</p>
+            </div>
 
-          <p
-            style={at(36, 776, { '--s': cqw(16) })}
-            className={cn('m-0 mb-3 text-base opacity-85 min-[860px]:mb-0 min-[860px]:whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
-          >
-            © 2026 Nguyen Trong Hieu · made with care · Ha Noi <time>{time}</time>
-          </p>
-          <a
-            href="#"
-            style={at(1150, 774, { '--s': cqw(18) })}
-            className={cn('block w-fit text-lg font-bold min-[860px]:-translate-x-full min-[860px]:whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed, link)}
-          >
-            ↑ back to top
-          </a>
+            <nav aria-label="pages">
+              <ol className="m-0 list-none p-0 leading-snug">
+                <Note n="i"><Link to="/" className={link}>home</Link></Note>
+                <Note n="ii"><Link to="/blogs" className={link}>blog</Link></Note>
+                <Note n="iii"><Link to="/contact" className={link}>contact</Link></Note>
+                <Note n="iv">
+                  <span className="opacity-60" title="coming later">
+                    <span>projects</span> — <span>soon</span>
+                  </span>
+                </Note>
+              </ol>
+            </nav>
+
+            <ol aria-label="timeline" className="m-0 flex w-fit list-none gap-7 border-t-[1.5px] border-sepia p-0 pt-1">
+              {TIMELINE.map(({ year, label }) => (
+                <li key={year} className="flex flex-col items-center leading-tight">
+                  <b className="font-normal">{year}</b>
+                  <span className="text-xs opacity-70">{label}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm">
+            <p className="m-0 opacity-75">
+              © 2026 Nguyen Trong Hieu · made with care · Ha Noi <time>{time}</time>
+            </p>
+            <a href="#" className={link}>↑ back to top</a>
+          </div>
         </div>
       </div>
     </footer>

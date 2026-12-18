@@ -12,7 +12,7 @@ const PHRASES: [phrase: string, language: string][] = [
 const CYCLE_MS = 2600;
 
 /**
- * The contact chapter's title: "Stay Connected" handwritten, then rewritten in another
+ * The contact sheet's title: "Stay Connected" handwritten, then rewritten in another
  * language every 2.6s, like a phone's hello screen. Pauses off-screen and in a hidden
  * tab; reduced motion keeps "Stay Connected".
  */
@@ -52,8 +52,9 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
   const [phrase, language] = PHRASES[current];
 
   return (
-    <div ref={ref} className="stay-connected">
-      <h2 id={id} className="relative m-0 h-[1.35em] font-display text-[clamp(2.8rem,9.8vw,6.65rem)] leading-[1.1] font-bold">
+    // The longest phrase is ~9.6em wide: sizing the title by its own width keeps all five inside.
+    <div ref={ref} className="stay-connected @container">
+      <h2 id={id} className="relative m-0 h-[1.4em] font-display text-[clamp(2rem,10.2cqw,4rem)] leading-[1.15] font-bold">
         <span className="sr-only">Stay Connected</span>
         <span aria-hidden="true">
           {!reduced && current !== 0 && (
@@ -62,7 +63,7 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
           <span key={`in-${current}`} data-phrase-current className="stay-phrase stay-phrase-in">{phrase}</span>
         </span>
       </h2>
-      <p aria-hidden="true" className="h-[1.3em] font-sans text-sm tracking-[0.04em] text-sanguine/90">— {language}</p>
+      <p aria-hidden="true" className="m-0 h-[1.3em] font-sans text-xs italic opacity-70">— {language}</p>
     </div>
   );
 }

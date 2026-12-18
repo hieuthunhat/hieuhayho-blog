@@ -6,7 +6,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
 
 describe('drawStage', () => {
-  it.each<Stage>(['exp', 'work', 'stack', 'contact', 'footer'])('draws %s the same way every time', (stage) => {
+  it.each<Stage>(['exp', 'work', 'stack', 'sheet'])('draws %s the same way every time', (stage) => {
     const a = svg();
     const b = svg();
     drawStage(a, stage);
@@ -20,24 +20,34 @@ describe('drawStage', () => {
     const a = svg();
     const b = svg();
     drawStage(a, 'stack');
-    drawStage(b, 'footer');
+    drawStage(b, 'sheet');
     const ids = (s: SVGSVGElement) => Array.from(s.querySelectorAll('[id]'), (e) => e.id);
     expect(ids(a).filter((id) => ids(b).includes(id))).toEqual([]);
   });
 
-  it('writes the footer notes in Italian', () => {
+  it('writes the footer notes in Italian on the contact sheet', () => {
     const s = svg();
-    drawStage(s, 'footer');
+    drawStage(s, 'sheet');
     expect(s.textContent).toContain('pondo che move ogni cosa');
     expect(s.textContent).toContain('f. 7 r.');
   });
 
-  // The footer is on every public page and is built before first paint: hatching must only
+  // The sheet is on every public page and is built before first paint: hatching must only
   // cover the shapes it shades, not the whole rotated bounding circle of their gear.
-  it.each<[Stage, number]>([['stack', 450_000], ['contact', 700_000], ['footer', 1_000_000]])('keeps the %s drawing under %i characters of markup', (stage, budget) => {
+  it.each<[Stage, number]>([['stack', 450_000], ['sheet', 500_000]])('keeps the %s drawing under %i characters of markup', (stage, budget) => {
     const s = svg();
     drawStage(s, stage);
     expect(s.innerHTML.length).toBeLessThan(budget);
+  });
+
+  it('draws the sheet as a 560×700 column drawing with no paper of its own', () => {
+    expect(STAGE_SIZE.sheet).toEqual({ w: 560, h: 700 });
+    const s = svg();
+    drawStage(s, 'sheet');
+    // The sheet's parchment is CSS: a paper rect would show the svg's edge in its column.
+    expect(s.querySelector(':scope > rect')).toBeNull();
+    // @ts-expect-error the whole-page footer drawing is gone; the sheet replaces it.
+    expect(() => drawStage(svg(), 'footer')).toThrow();
   });
 
   it('marks strokes for the draw-in', () => {
