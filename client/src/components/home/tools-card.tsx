@@ -16,19 +16,25 @@ export default function ToolsCard() {
                 {area}
               </dt>
               <dd className="flex min-w-0 flex-wrap gap-2">
-                {tools.map((tool) => (
-                  <span
-                    key={tool}
+                {tools.map(({ name, href }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
                     data-tool
-                    className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground"
+                    className="group inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground transition-colors hover:text-[var(--color-sanguine)] focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span>{tool}</span>
-                    {newTools.has(tool) && (
+                    <span>{name}</span>
+                    {newTools.has(name) && (
                       <span className="rounded bg-primary px-1 font-mono text-[10px] leading-4 text-primary-foreground">
                         new
                       </span>
                     )}
-                  </span>
+                    <span aria-hidden className="text-xs opacity-50 transition-opacity group-hover:opacity-100">
+                      ↗
+                    </span>
+                  </a>
                 ))}
               </dd>
             </div>
