@@ -3,14 +3,14 @@ import Chapters, { type Chapter } from '@/components/home/chapters';
 
 const chapters: Chapter[] = [
   { id: 'intro', label: 'intro', tone: 'paper', content: <p>hero here</p> },
-  { id: 'chapter-work', label: 'work', title: 'work', lede: 'things shipped', tone: 'mist', content: <p>grid</p> },
-  { id: 'chapter-contact', label: 'contact', title: 'say hello', tone: 'night', content: <p>cta</p> },
+  { id: 'chapter-work', label: 'work', title: 'work', lede: 'things shipped', tone: 'vellum', content: <p>grid</p> },
+  { id: 'chapter-contact', label: 'contact', title: 'say hello', tone: 'parchment', content: <p>cta</p> },
 ];
 
 describe('<Chapters />', () => {
   it('uses the chapter number in the label', () => {
     render(<Chapters chapters={[
-      { id: 'chapter-stack', number: '04', label: 'stack', title: 'stack', tone: 'sky', content: <p>tools</p> },
+      { id: 'chapter-stack', number: '04', label: 'stack', title: 'stack', tone: 'ivory', content: <p>tools</p> },
     ]} />);
     expect(screen.getByText('04 / stack')).toBeInTheDocument();
   });
@@ -51,7 +51,7 @@ describe('<Chapters />', () => {
     expect(screen.getByText('grid')).toBeInTheDocument();
   });
 
-  it('sets the dark page-tone flag for an active night chapter and clears it on unmount', () => {
+  it('no chapter sets the dark page tone, the contact chapter included', () => {
     vi.stubGlobal('IntersectionObserver', class {
       constructor(private cb: IntersectionObserverCallback) {}
       observe(el: Element) {
@@ -62,12 +62,19 @@ describe('<Chapters />', () => {
       disconnect() {}
     });
     try {
-      const { unmount } = render(<Chapters chapters={chapters} />);
-      expect(document.documentElement.dataset.pageTone).toBe('dark');
-      unmount();
+      render(<Chapters chapters={chapters} />);
       expect(document.documentElement.dataset.pageTone).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('puts notebook art behind a chapter and a custom title node in place of the display title', () => {
+    render(<Chapters chapters={[
+      { id: 'chapter-contact', label: 'contact', number: '06', title: 'Stay Connected', titleNode: <h2 id="chapter-contact-title">custom</h2>, art: 'contact', tone: 'parchment', content: <p>cta</p> },
+    ]} />);
+    expect(screen.getByRole('region', { name: 'custom' })).toBeInTheDocument();
+    expect(document.querySelector('[data-notebook-stage="contact"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('06 / contact')).toBeInTheDocument();
   });
 });

@@ -23,7 +23,7 @@ export default function ToolsCard() {
                     target="_blank"
                     rel="noreferrer"
                     data-tool
-                    className="group inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground transition-colors hover:text-[var(--color-sanguine)] focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground transition-colors hover:text-sanguine focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>{name}</span>
                     {newTools.has(name) && (

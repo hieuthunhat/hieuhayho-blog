@@ -14,6 +14,11 @@ afterEach(() => {
 });
 
 describe('<ContactCTA />', () => {
+  it('writes in ink on the parchment page, not white on night blue', () => {
+    const { container } = renderContact();
+    expect(container.innerHTML).not.toMatch(/text-white|text-blue-(100|200|300)/);
+  });
+
   it('links the email', () => {
     renderContact();
     expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(

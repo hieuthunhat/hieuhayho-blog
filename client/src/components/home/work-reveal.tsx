@@ -6,6 +6,7 @@ import { clamp, ease, lerp, range, usePrefersReducedMotion, useScrollProgress } 
 import type { IntroSlide, Project } from '@/lib/types';
 import { useIntro } from '@/lib/use-intro';
 import { useProjects } from '@/lib/use-projects';
+import NotebookArt from './notebook-art';
 
 export function letterImages(carried: string | null, projects: Project[], slides: IntroSlide[]): (string | null)[] {
   const seen = new Set(carried ? [carried] : []);
@@ -230,6 +231,8 @@ export default function WorkReveal(): JSX.Element {
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="relative bg-background text-foreground" style={staticView ? undefined : { height: '300svh' }}>
       <div ref={stageRef} className={staticView ? 'px-4 py-16 sm:px-6' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
         <h2 id="work-heading" className={staticView ? 'mx-auto mb-8 max-w-[1050px] text-[clamp(4rem,18vw,8rem)] font-black leading-none tracking-tighter text-primary' : 'sr-only'}>work.</h2>
+        {/* First construction lines of gear a: the notebook journey begins here. */}
+        <NotebookArt stage="exp" className="absolute top-1/2 right-0 w-[min(100%,1200px)] -translate-y-1/2 opacity-80 max-md:hidden" />
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed z-50 bg-primary bg-cover bg-center opacity-0" />}
         <div ref={rowsRef} className={staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 sm:inset-x-6 mx-auto max-w-[1050px]'}>

@@ -3,6 +3,7 @@ import WorkReveal from '@/components/home/work-reveal';
 import WorkGrid from '@/components/home/work-grid';
 import ToolsCard from '@/components/home/tools-card';
 import ContactCTA from '@/components/home/contact-cta';
+import StayConnected from '@/components/home/stay-connected';
 import Chapters, { type Chapter } from '@/components/home/chapters';
 import SectionIndex, { type IndexItem } from '@/components/home/section-index';
 
@@ -11,7 +12,8 @@ const CHAPTERS: Chapter[] = [
     id: 'chapter-work',
     label: 'work',
     number: '04',
-    tone: 'paper',
+    tone: 'vellum',
+    art: 'work',
     content: <WorkGrid />,
   },
   {
@@ -20,16 +22,18 @@ const CHAPTERS: Chapter[] = [
     number: '05',
     title: 'stack',
     lede: 'What I actually ship with.',
-    tone: 'sky',
+    tone: 'ivory',
+    art: 'stack',
     content: <ToolsCard />,
   },
   {
     id: 'chapter-contact',
     label: 'contact',
     number: '06',
-    title: 'say hello',
+    titleNode: <StayConnected id="chapter-contact-title" />,
     lede: 'Questions, ideas, or just want to talk shop — I read every message.',
-    tone: 'night',
+    tone: 'parchment',
+    art: 'contact',
     content: <ContactCTA />,
   },
 ];
