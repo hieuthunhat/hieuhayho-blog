@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import type { ApiError, PostSummary } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import PostCard from '@/components/blog/post-card';
 import { PageHeader } from '@/components/layout/page-header';
 
@@ -11,6 +9,9 @@ type State =
   | { status: 'loading' }
   | { status: 'ok'; posts: PostSummary[] }
   | { status: 'error'; message: string };
+
+// Entries are ruled off from each other with a dashed sepia line, like a notebook.
+const RULED = 'divide-y divide-dashed divide-sepia/30';
 
 export default function Blogs() {
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -30,50 +31,49 @@ export default function Blogs() {
   }, []);
 
   return (
-    <section>
-      <PageHeader title="writing" subtitle="notes on design, code and shipping" />
+    <section className="mx-auto max-w-3xl">
+      <PageHeader label="writing" title="The Notebook" subtitle="notes on design, code and shipping" />
 
       {state.status === 'loading' && (
-        <div data-testid="blogs-loading" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div data-testid="blogs-loading" className={RULED}>
           {[0, 1, 2].map((i) => (
-            <Card key={i}>
-              <CardContent>
-                <Skeleton className="mb-2 h-5 w-2/3" />
-                <Skeleton className="mb-4 h-4 w-full" />
+            <div key={i} className="grid grid-cols-[3.5rem_1fr] gap-x-4 py-6 sm:grid-cols-[4.5rem_1fr]">
+              <Skeleton className="h-8 w-12" />
+              <div>
+                <Skeleton className="mb-3 h-8 w-2/3" />
+                <Skeleton className="mb-2 h-4 w-full" />
                 <Skeleton className="h-3 w-1/3" />
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
       )}
 
       {state.status === 'error' && (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3">
-            <p className="text-sm text-muted-foreground">{state.message}</p>
-            <Button variant="outline" onClick={load}>
-              retry
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-start gap-3 py-6">
+          <p className="text-ink/70">{state.message}</p>
+          <button
+            type="button"
+            onClick={load}
+            className="text-sanguine underline decoration-sanguine/50 decoration-2 underline-offset-4 transition-colors hover:decoration-sanguine"
+          >
+            retry
+          </button>
+        </div>
       )}
 
       {state.status === 'ok' && state.posts.length === 0 && (
-        <Card>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              No posts yet — check back soon.
-            </p>
-          </CardContent>
-        </Card>
+        <p className="py-6 text-ink/70">No posts yet — check back soon.</p>
       )}
 
       {state.status === 'ok' && state.posts.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ol className={RULED}>
           {state.posts.map((p) => (
-            <PostCard key={p.slug} post={p} />
+            <li key={p.slug}>
+              <PostCard post={p} />
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </section>
   );

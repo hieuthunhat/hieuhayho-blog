@@ -37,6 +37,17 @@ describe('<Contact />', () => {
     expect(screen.getByRole('button', { name: /send message/i })).toBeInTheDocument();
   });
 
+  it('writes the letter on paper: no card, fields as ruled lines', () => {
+    const { container } = renderContact();
+    expect(container.querySelector('[data-slot="card"]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('font-display');
+    for (const label of [/name/i, /email/i, /message/i]) {
+      const field = screen.getByLabelText(label);
+      expect(field).toHaveClass('bg-transparent');
+      expect(field.className).toMatch(/border-b/);
+    }
+  });
+
   it('shows a validation message when submitting an empty form', async () => {
     const user = userEvent.setup();
     renderContact();

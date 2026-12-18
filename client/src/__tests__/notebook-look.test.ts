@@ -27,10 +27,6 @@ const LEGACY = new Set(['/src/components/home/greeting-canvas.ts', '/src/compone
 
 // Not restyled yet: each plan task removes the files it restyles.
 const PENDING = new Set([
-  '/src/components/blog/markdown-content.tsx',
-  '/src/components/blog/post-article.tsx',
-  '/src/components/blog/post-card.tsx',
-  '/src/components/blog/post-meta.tsx',
   '/src/components/home/about-card.tsx',
   '/src/components/home/chapters.tsx',
   '/src/components/home/contact-cta.tsx',
@@ -45,17 +41,12 @@ const PENDING = new Set([
   '/src/components/home/work-grid.tsx',
   '/src/components/home/work-reveal.tsx',
   '/src/components/layout/footer.tsx',
-  '/src/components/layout/page-header.tsx',
   '/src/components/layout/route-area.tsx',
   '/src/lib/notebook/draw.ts',
   '/src/lib/notebook/italian.ts',
   '/src/lib/notebook/rng.ts',
   '/src/lib/notebook/stages.ts',
-  '/src/routes/blog-detail.tsx',
-  '/src/routes/blogs.tsx',
-  '/src/routes/contact.tsx',
   '/src/routes/home.tsx',
-  '/src/routes/not-found.tsx',
 ]);
 
 describe('notebook look', () => {
