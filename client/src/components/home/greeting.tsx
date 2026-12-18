@@ -235,7 +235,7 @@ export default function Greeting(): JSX.Element {
 
   return (
     <section id="xin-chao" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 70 : 90) + 480}svh` }}>
-      <h1 className="sr-only">{word} — I'm Hiếu, a Software Engineer</h1>
+      <h1 className="sr-only">{word} — I'm Hieu, a Software Engineer</h1>
       <div ref={stageRef} className={staticMode ? 'relative bg-background pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
         style={staticMode ? undefined : { backgroundColor: background, backgroundImage: `radial-gradient(circle, ${paper < 0.5 ? 'rgba(96,165,250,.25)' : 'rgba(29,78,216,.25)'} 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>
         {staticMode ? (
@@ -290,7 +290,7 @@ export default function Greeting(): JSX.Element {
           }}>
             <span className="absolute left-7 top-6 font-mono text-xs tracking-widest" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — greeting</span>
             <div className="absolute left-[7vw] right-[4vw] top-1/2 -translate-y-1/2 text-[clamp(30px,7.6vw,140px)] font-bold leading-[.9] tracking-[-.05em]">
-              <span className="block" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hiếu</span>
+              <span className="block" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hieu</span>
               <span className="-mt-[.06em] ml-[1.2em] block text-[#0b1240]" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>
             </div>
             <figure data-greeting-portrait className="absolute bottom-[calc(50%+16px)] right-[7vw] w-[min(clamp(120px,20vw,340px),calc((42cqh_-_58px)*0.8_+_18px))]" style={{ transform: `translateX(${(1 - in1) * 40 + out1 * 4}vw)` }}>

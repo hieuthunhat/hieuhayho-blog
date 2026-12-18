@@ -56,7 +56,7 @@ export default function ContactCTA() {
             </Link>
             <p className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs text-sepia/60">
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-green-400 shadow-[0_0_0_3px_rgba(74,222,128,0.2)]" />
-              Hà Nội · GMT+7 · <time>{time}</time>
+              Ha Noi · GMT+7 · <time>{time}</time>
             </p>
           </CardContent>
         </Card>

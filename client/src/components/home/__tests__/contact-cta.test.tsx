@@ -55,12 +55,12 @@ describe('<ContactCTA />', () => {
     );
   });
 
-  it('shows the Hà Nội time', () => {
+  it('shows the Ha Noi time', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-17T11:30:00Z'));
     const { unmount } = renderContact();
     expect(screen.getByText('18:30')).toBeInTheDocument();
-    expect(screen.getByText(/Hà Nội · GMT\+7/)).toBeInTheDocument();
+    expect(screen.getByText(/Ha Noi · GMT\+7/)).toBeInTheDocument();
 
     // Move across a minute boundary to observe the first 30-second refresh.
     vi.setSystemTime(new Date('2026-12-17T11:30:45Z'));

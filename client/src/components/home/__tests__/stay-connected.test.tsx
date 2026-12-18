@@ -21,7 +21,7 @@ describe('<StayConnected />', () => {
     expect(visiblePhrase()).toBe('Restiamo in contatto');
     expect(screen.getByText('— Italiano')).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(2600); });
-    expect(visiblePhrase()).toBe('Giữ liên lạc nhé');
+    expect(visiblePhrase()).toBe('Restons en contact');
   });
 
   it('stays on Stay Connected under reduced motion', () => {

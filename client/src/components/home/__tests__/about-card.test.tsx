@@ -43,7 +43,7 @@ describe('AboutCard', () => {
   });
   it('renders a bold first sentence and controlled rail', () => {
     const { container } = render(<AboutCard {...props} />);
-    expect(screen.getByText('I’m Nguyễn Trọng Hiếu, a software engineer in Hà Nội.').tagName).toBe('STRONG');
+    expect(screen.getByText('I’m Nguyen Trong Hieu, a software engineer in Ha Noi.').tagName).toBe('STRONG');
     expect(container.querySelector('[data-rail-fill]')).toHaveStyle({ width: '50%' });
     expect(screen.getByRole('button', { name: 'previous slide' })).toBeDisabled();
   });

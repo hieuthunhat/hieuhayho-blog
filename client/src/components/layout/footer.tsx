@@ -53,7 +53,7 @@ function SiteFooter() {
   const noteSize = { '--note': cqw(24), '--head': cqw(17) } as CSSProperties;
 
   return (
-    <footer className="overflow-hidden bg-[#eedcb4] font-[family-name:var(--font-hand)] text-[#2a1406]">
+    <footer className="overflow-hidden bg-[#eedcb4] font-sans text-[#2a1406]">
       <div className="relative mx-auto max-w-[1400px] [container-type:inline-size]">
         <NotebookArt stage="footer" className="block w-full" />
         <div className="relative px-8 pt-6 pb-10 min-[860px]:absolute min-[860px]:inset-0 min-[860px]:p-0" style={noteSize}>
@@ -71,15 +71,15 @@ function SiteFooter() {
           </Link>
           <p
             style={at(640, 34, { '--s': cqw(84) })}
-            className={cn('m-0 font-[family-name:var(--font-name)] text-[3.5rem] leading-none whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
+            className={cn('m-0 font-display text-[3.5rem] leading-none whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
           >
-            Nguyễn Trọng Hiếu
+            Nguyen Trong Hieu
           </p>
           <p
             style={at(648, 120, { '--s': cqw(21) })}
             className={cn('mt-2 mb-8 max-w-md text-lg font-medium leading-snug min-[860px]:m-0 min-[860px]:max-w-none min-[860px]:whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
           >
-            software engineer in Hà Nội — building web products end to end.
+            software engineer in Ha Noi — building web products end to end.
           </p>
 
           <nav
@@ -135,7 +135,7 @@ function SiteFooter() {
             style={at(36, 776, { '--s': cqw(16) })}
             className={cn('m-0 mb-3 text-base opacity-85 min-[860px]:mb-0 min-[860px]:whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
           >
-            © 2026 Nguyễn Trọng Hiếu · made with care · Hà Nội <time>{time}</time>
+            © 2026 Nguyen Trong Hieu · made with care · Ha Noi <time>{time}</time>
           </p>
           <a
             href="#"

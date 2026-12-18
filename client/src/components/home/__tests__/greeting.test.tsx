@@ -19,7 +19,7 @@ afterEach(() => {
 describe('Greeting', () => {
   it('has one h1 with the greeting name', () => {
     render(<Greeting />);
-    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hiếu, a Software Engineer" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
@@ -133,7 +133,7 @@ describe('animated greeting timeline', () => {
     expect(play).toHaveBeenCalledTimes(1);
     expect(bootSound.bootSession.lang).toBe('en');
     expect(create.mock.lastCall![1]).toEqual({ word: 'hello' });
-    expect(screen.getByRole('heading', { level: 1, name: "hello — I'm Hiếu, a Software Engineer" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "hello — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Eng' })).toBeNull();
     frame(2600); frame(3000); frame(3100);
     expect(screen.queryByText('booting hieu.dev')).toBeNull();
@@ -223,7 +223,7 @@ describe('animated greeting timeline', () => {
     expect(screen.queryByText('booting hieu.dev')).toBeNull();
     expect(play).not.toHaveBeenCalled();
     expect(bootSound.bootSession.lang).toBe('vi');
-    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hiếu, a Software Engineer" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
   });
 
   it('boots once per page load', () => {

@@ -2,49 +2,66 @@
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-/* Notebook journey faces (spec 2026-12-19): titles, handwriting, the name, Italian decoration. */
-@import "@fontsource/cormorant-garamond/500-italic.css";
-@import "@fontsource/cormorant-garamond/700.css";
-@import "@fontsource/dancing-script/500.css";
-@import "@fontsource/dancing-script/700.css";
-@import "@fontsource/italianno/400.css";
+/* Notebook site faces (spec 2026-12-19-notebook-site-design.md): Tangerine for display,
+   Kalam for everything read, IM Fell English only for the decorative Italian notes. */
+@import "@fontsource/tangerine/400.css";
+@import "@fontsource/tangerine/700.css";
+@import "@fontsource/kalam/300.css";
+@import "@fontsource/kalam/400.css";
+@import "@fontsource/kalam/700.css";
 @import "@fontsource/im-fell-english/400.css";
 @import "@fontsource/im-fell-english/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-blueprint-bg: #ffffff;
-  --color-blueprint-dot: #1d4ed8;
-  --color-sanguine: #a8462a;
+  --color-paper: #f4ead2;
+  --color-parchment: #e8d4a8;
+  --color-ink: #3a2410;
   --color-sepia: #3f220c;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-hand: 'Dancing Script', cursive;
-  --font-name: 'Italianno', cursive;
+  --color-sanguine: #a8462a;
+  --font-display: 'Tangerine', cursive;
   --font-fell: 'IM Fell English', Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
+/* Paper with a faint fibre and darker edges, the same on every public page. */
 body {
-  background-color: var(--color-blueprint-bg);
-  background-image: radial-gradient(circle, var(--color-blueprint-dot) 1.2px, transparent 1.2px);
-  background-size: 32px 32px;
-  background-position: 0 0;
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, transparent 60%, rgb(90 53 16 / 0.12)),
+    repeating-linear-gradient(97deg, rgb(63 34 12 / 0.018) 0 1px, transparent 1px 7px);
   background-attachment: fixed;
   min-height: 100vh;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  color: #172554; /* blue-950 */
+  color: var(--color-ink);
 }
 
 html[data-area='admin'] body {
   background-image: none;
-  background-color: #f8fafc;
+  background-color: var(--color-paper);
+}
+
+/* The candle intro locks the page from the first press until Hello is written. */
+html[data-intro-lock] {
+  overflow: hidden;
+}
+
+/* Code is the one thing never handwritten: monospace on dark ink. */
+pre, code, kbd, samp {
+  font-family: var(--font-mono);
+}
+pre {
+  background-color: #2a1a0c;
+  color: var(--color-paper);
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-heading: var(--font-display);
+  --font-sans: 'Kalam', cursive;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -86,38 +103,38 @@ html[data-area='admin'] body {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.282 0.091 267.935);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.282 0.091 267.935);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.282 0.091 267.935);
-  --primary: oklch(0.488 0.243 264.376);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0.014 254.604);
-  --secondary-foreground: oklch(0.379 0.146 265.522);
-  --muted: oklch(0.97 0.014 254.604);
-  --muted-foreground: oklch(0.446 0.043 257.281);
-  --accent: oklch(0.97 0.014 254.604);
-  --accent-foreground: oklch(0.282 0.091 267.935);
+  --background: #f4ead2;
+  --foreground: #3a2410;
+  --card: #f7efdc;
+  --card-foreground: #3a2410;
+  --popover: #f7efdc;
+  --popover-foreground: #3a2410;
+  --primary: #3f220c;
+  --primary-foreground: #f4ead2;
+  --secondary: #eadbb9;
+  --secondary-foreground: #3f220c;
+  --muted: #eadbb9;
+  --muted-foreground: rgb(58 36 16 / 0.68);
+  --accent: #eadbb9;
+  --accent-foreground: #3a2410;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.932 0.032 255.585);
-  --input: #7c8aa0;
-  --ring: oklch(0.546 0.245 262.881);
+  --border: rgb(63 34 12 / 0.22);
+  --input: rgb(63 34 12 / 0.35);
+  --ring: #a8462a;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #efe2c4;
+  --sidebar-foreground: #3a2410;
+  --sidebar-primary: #3f220c;
+  --sidebar-primary-foreground: #f4ead2;
+  --sidebar-accent: #eadbb9;
+  --sidebar-accent-foreground: #3a2410;
+  --sidebar-border: rgb(63 34 12 / 0.22);
+  --sidebar-ring: #a8462a;
 }
 
 .dark {
@@ -146,7 +163,7 @@ html[data-area='admin'] body {
   --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: oklch(0.922 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -256,7 +273,7 @@ html[data-area='admin'] body {
 /* Section display titles (components/home/section-title.tsx): uppercase serif
    inks in left to right, then a sanguine underline draws under it. */
 .section-title {
-  color: var(--chapter-ink, #172554);
+  color: var(--chapter-ink, var(--color-ink));
 }
 .section-title-heading {
   position: relative;
@@ -382,10 +399,4 @@ html[data-area='admin'] body {
   .stay-phrase-out {
     animation: none;
   }
-}
-
-/* Greeting boot: the Vie / Eng choice rises in once the bar is full. */
-@keyframes boot-choice {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
 }

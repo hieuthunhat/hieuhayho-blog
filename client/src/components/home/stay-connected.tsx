@@ -5,7 +5,6 @@ import { usePrefersReducedMotion } from '@/lib/scroll-stage';
 const PHRASES: [phrase: string, language: string][] = [
   ['Stay Connected', 'English'],
   ['Restiamo in contatto', 'Italiano'],
-  ['Giữ liên lạc nhé', 'Tiếng Việt'],
   ['Restons en contact', 'Français'],
   ['Sigamos en contacto', 'Español'],
   ['Bleiben wir in Kontakt', 'Deutsch'],
@@ -54,7 +53,7 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
 
   return (
     <div ref={ref} className="stay-connected">
-      <h2 id={id} className="relative m-0 h-[1.35em] font-[family-name:var(--font-hand)] text-[clamp(2rem,7vw,4.75rem)] leading-[1.1] font-bold">
+      <h2 id={id} className="relative m-0 h-[1.35em] font-display text-[clamp(2.8rem,9.8vw,6.65rem)] leading-[1.1] font-bold">
         <span className="sr-only">Stay Connected</span>
         <span aria-hidden="true">
           {!reduced && current !== 0 && (
@@ -63,7 +62,7 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
           <span key={`in-${current}`} data-phrase-current className="stay-phrase stay-phrase-in">{phrase}</span>
         </span>
       </h2>
-      <p aria-hidden="true" className="h-[1.3em] font-[family-name:var(--font-display)] text-sm italic tracking-[0.04em] text-sanguine/90">— {language}</p>
+      <p aria-hidden="true" className="h-[1.3em] font-sans text-sm tracking-[0.04em] text-sanguine/90">— {language}</p>
     </div>
   );
 }

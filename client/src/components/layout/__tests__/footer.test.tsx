@@ -24,10 +24,10 @@ describe('Footer', () => {
 
   it('shows the owner name and back to top', () => {
     renderFooter();
-    expect(screen.getByText('Nguyễn Trọng Hiếu')).toBeInTheDocument();
-    expect(screen.getByText(/software engineer in Hà Nội — building web products end to end\./)).toBeInTheDocument();
+    expect(screen.getByText('Nguyen Trong Hieu')).toBeInTheDocument();
+    expect(screen.getByText(/software engineer in Ha Noi — building web products end to end\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to top/ })).toHaveAttribute('href', '#');
-    expect(screen.getByText(/© 2026 Nguyễn Trọng Hiếu · made with care · Hà Nội/)).toBeInTheDocument();
+    expect(screen.getByText(/© 2026 Nguyen Trong Hieu · made with care · Ha Noi/)).toBeInTheDocument();
     const timeline = within(screen.getByRole('list', { name: 'timeline' }));
     expect(timeline.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2022HANU', '2025Avada', '2026now']);
   });

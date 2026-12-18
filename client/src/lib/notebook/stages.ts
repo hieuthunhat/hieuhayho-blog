@@ -150,7 +150,7 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     const hand = pen.g();
     const DARK = '#2a1406';
     const write = (x: number, y: number, text: string, anchor: 'start' | 'end' = 'start') => {
-      pen.el('text', { x, y, 'font-family': 'Dancing Script', 'font-size': 19, 'font-weight': 500, fill: DARK, 'text-anchor': anchor }, hand).textContent = text;
+      pen.el('text', { x, y, 'font-family': 'Kalam', 'font-size': 17, 'font-weight': 400, fill: DARK, 'text-anchor': anchor }, hand).textContent = text;
     };
     const leader = (x1: number, y1: number, x2: number, y2: number) => pen.line(hand, x1, y1, x2, y2, 0.7, DARK, { 'stroke-dasharray': '1 3' });
     leader(A.x - 70, A.y - 120, 290, A.y - 226);
