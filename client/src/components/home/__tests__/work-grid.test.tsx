@@ -90,6 +90,15 @@ describe('<WorkGrid />', () => {
     expect(within(personal).getByText('Battle Replay')).toBeInTheDocument();
   });
 
+  it('separates the two groups with a divider and display headings', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
+    const { container } = render(<WorkGrid />);
+    await screen.findByRole('heading', { name: 'highlight projects' });
+    expect(screen.getByRole('heading', { name: 'personal projects' })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-group-divider]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-section-title]')).toHaveLength(2);
+  });
+
   it('uses GitHub data for personal projects', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([personalProject]);
     render(<WorkGrid />);

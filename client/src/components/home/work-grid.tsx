@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useProjects } from '@/lib/use-projects';
 import { formatPeriod } from '@/lib/project-format';
 import type { Project, ProjectKind } from '@/lib/types';
+import SectionTitle from './section-title';
 
 function ShapeBlock({ project }: { project: Project }) {
   const baseStyle: React.CSSProperties = {
@@ -146,18 +147,19 @@ export default function WorkGrid() {
           <Skeleton className="h-56" />
         </div>
       ) : (
-        GROUPS.map(({ kind, title, lede }) => {
+        GROUPS.filter(({ kind }) => projects.some((p) => p.kind === kind)).map(({ kind, title, lede }, index) => {
           const items = projects.filter((p) => p.kind === kind);
-          if (items.length === 0) return null;
           return (
-            <section key={kind} aria-labelledby={headingId(kind)} className="mb-6">
-              <div className="mb-4 flex items-end justify-between gap-4 px-1 max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-1">
-                <h2 id={headingId(kind)} className="text-lg font-medium text-blue-950">
-                  {title}
-                </h2>
-                <p className="max-w-[420px] text-right text-sm leading-normal text-muted-foreground max-[560px]:text-left">
-                  {lede}
-                </p>
+            <section key={kind} aria-labelledby={headingId(kind)} className={index > 0 ? 'mt-24' : undefined}>
+              {index > 0 && (
+                <div data-group-divider aria-hidden className="-mt-12 mb-12 flex items-center gap-3 text-primary/40">
+                  <span className="h-px flex-1 bg-current" />
+                  <span className="size-1.5 rounded-full bg-current" />
+                  <span className="h-px flex-1 bg-current" />
+                </div>
+              )}
+              <div className="mb-8 px-1">
+                <SectionTitle id={headingId(kind)} title={title} lede={lede} size="group" />
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((p) => (

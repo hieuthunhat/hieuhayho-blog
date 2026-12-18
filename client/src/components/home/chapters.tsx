@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { useInView } from '@/lib/use-in-view';
+import SectionTitle from './section-title';
 
 /**
  * Home page "chapters": each section fills the viewport, opens with a large
@@ -96,50 +97,18 @@ function ChapterSection({ chapter, index, dark }: { chapter: Chapter; index: num
       ref={ref}
       data-shown={shown || undefined}
       aria-labelledby={chapter.title ? `${chapter.id}-title` : undefined}
+      style={dark ? ({ '--chapter-ink': '#ffffff' } as CSSProperties) : undefined}
       className="chapter flex scroll-mt-16 flex-col justify-center py-16 lg:min-h-[calc(100svh-4rem)] lg:py-24"
     >
       {chapter.title && (
         <header className="mb-10">
-          <p
-            className={cn(
-              'chapter-fade mb-3 font-mono text-xs tabular-nums',
-              dark ? 'text-blue-200/70' : 'text-blue-700/70'
-            )}
-          >
-            {chapter.number ?? String(index + 1).padStart(2, '0')} / {chapter.label}
-          </p>
-          <h2
+          <SectionTitle
             id={`${chapter.id}-title`}
-            aria-label={chapter.title}
-            className={cn(
-              'chapter-title text-[clamp(3.5rem,11vw,8.5rem)] font-medium leading-[0.95] tracking-tighter',
-              dark ? 'text-white' : 'text-blue-950'
-            )}
-          >
-            <span aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-              {[...chapter.title].map((ch, i) => (
-                <span key={i} className="chapter-char" style={{ '--i': i } as CSSProperties}>
-                  {ch === ' ' ? '\u00a0' : ch}
-                </span>
-              ))}
-            </span>
-          </h2>
-          <div className="mt-5 flex items-center gap-3">
-            <span className={cn('chapter-node size-1.5 rounded-full', dark ? 'bg-blue-300' : 'bg-primary')} />
-            <span
-              className={cn('chapter-rule h-px max-w-md flex-1', dark ? 'bg-blue-300/50' : 'bg-primary/40')}
-            />
-          </div>
-          {chapter.lede && (
-            <p
-              className={cn(
-                'chapter-fade mt-6 max-w-xl text-base leading-relaxed',
-                dark ? 'text-blue-100/80' : 'text-muted-foreground'
-              )}
-            >
-              {chapter.lede}
-            </p>
-          )}
+            number={`${chapter.number ?? String(index + 1).padStart(2, '0')} / ${chapter.label}`}
+            title={chapter.title}
+            lede={chapter.lede}
+            size="chapter"
+          />
         </header>
       )}
       <div className="chapter-body">{chapter.content}</div>
@@ -147,27 +116,3 @@ function ChapterSection({ chapter, index, dark }: { chapter: Chapter; index: num
   );
 }
 
-/** True once the element has scrolled ~20% into view; stays true. */
-function useInView(ref: React.RefObject<HTMLElement | null>) {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -20% 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-  return shown;
-}

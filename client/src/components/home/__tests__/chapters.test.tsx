@@ -37,6 +37,7 @@ describe('<Chapters />', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'work' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'say hello' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'say hello' })).toHaveAttribute('id', 'chapter-contact');
+    expect(screen.getByRole('heading', { level: 2, name: 'work' }).closest('[data-section-title]')).not.toBeNull();
   });
 
   it('leaves the section index to the home page', () => {
