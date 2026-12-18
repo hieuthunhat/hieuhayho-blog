@@ -115,7 +115,7 @@ Approved layout A (mockup `contact-footer.html`), on every public page, hidden o
 
 ## Content from the database
 
-The live intro (`site/intro`), projects (`/api/projects`) and posts come from Firestore and may contain Vietnamese diacritics, which Tangerine/Kalam cannot draw. OPEN — owner to decide (see below).
+The live intro (`site/intro`), projects (`/api/projects`) and posts come from Firestore and may contain Vietnamese diacritics, which Tangerine/Kalam cannot draw. Decided by the owner (2026-12-19): the owner rewrites that stored text in `/admin` as English without diacritics. No code-side stripping and no Vietnamese fallback font. The plan ends with a checklist of every stored field to rewrite (intro, each project, each post title/summary/body) so the owner can do it before production.
 
 ## Constraints
 
@@ -125,6 +125,10 @@ The live intro (`site/intro`), projects (`/api/projects`) and posts come from Fi
 - Tests: focused vitest for each changed component (intro state machine, scroll lock, skip-by-scroll, mute persistence, page-shift debounce, footer layout links), `npm run typecheck`, `npm run test:client`, `npm run build:client`, browser check at 1440 and 390 (intro both clicks, skip, reduced motion, blog list/detail, contact sheet on home and on a blog page).
 - `CHANGELOG.md` updated, including each sound file's source and licence.
 - Delivery: push `master-2` for a Vercel preview; production only after the owner approves.
+
+## Status
+
+Approved by the owner on 2026-12-19.
 
 ## Left to the builder
 
