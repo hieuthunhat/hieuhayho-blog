@@ -3,11 +3,12 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { ApiError, Post } from '@/lib/types';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import PostArticle from '@/components/blog/post-article';
+
+// Sanguine links with a pen underline, like the nav.
+const BACK =
+  'text-sanguine underline decoration-sanguine/40 decoration-2 underline-offset-4 transition-colors hover:decoration-sanguine';
 
 type State =
   | { status: 'loading' }
@@ -37,43 +38,34 @@ export default function BlogDetail() {
 
   return (
     <article className="mx-auto max-w-3xl">
-      <Link
-        to="/blogs"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900"
-      >
+      <Link to="/blogs" className={`mb-8 inline-flex items-center gap-1.5 text-[17px] ${BACK}`}>
         <ArrowLeft className="h-4 w-4" />
         back to writing
       </Link>
 
-      <Card>
-        <CardContent className="p-8">
-          {state.status === 'loading' && (
-            <div>
-              <Skeleton className="mb-4 h-8 w-3/4" />
-              <Skeleton className="mb-2 h-4 w-1/3" />
-              <Separator className="my-6" />
-              {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="mb-2 h-4 w-full" />
-              ))}
-            </div>
-          )}
+      {state.status === 'loading' && (
+        <div>
+          <Skeleton className="mb-3 h-4 w-1/3" />
+          <Skeleton className="mb-6 h-12 w-3/4" />
+          <hr className="my-8 border-0 border-t border-dashed border-sepia/30" />
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="mb-3 h-4 w-full" />
+          ))}
+        </div>
+      )}
 
-          {state.status === 'not-found' && (
-            <div className="flex flex-col items-start gap-3">
-              <p className="text-sm text-muted-foreground">Post not found.</p>
-              <Button asChild variant="outline">
-                <Link to="/blogs">back to writing</Link>
-              </Button>
-            </div>
-          )}
+      {state.status === 'not-found' && (
+        <div className="flex flex-col items-start gap-3">
+          <p className="font-display text-5xl font-bold text-ink">Post not found.</p>
+          <Link to="/blogs" className={BACK}>
+            back to writing
+          </Link>
+        </div>
+      )}
 
-          {state.status === 'error' && (
-            <p className="text-sm text-muted-foreground">{state.message}</p>
-          )}
+      {state.status === 'error' && <p className="text-ink/70">{state.message}</p>}
 
-          {state.status === 'ok' && <PostArticle post={state.post} />}
-        </CardContent>
-      </Card>
+      {state.status === 'ok' && <PostArticle post={state.post} />}
     </article>
   );
 }

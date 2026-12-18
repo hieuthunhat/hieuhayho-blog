@@ -31,7 +31,11 @@ The best interfaces ask less of you.
 ## A short list
 
 - Fewer colors
-- Fewer animations`,
+- Fewer animations
+
+\`\`\`ts
+const calm = true;
+\`\`\``,
 };
 
 function renderAt(path: string) {
@@ -56,6 +60,26 @@ describe('<BlogDetail />', () => {
       expect(screen.getAllByText('On building calm interfaces').length).toBeGreaterThan(0)
     );
     expect(screen.getByText(/Fewer colors/)).toBeInTheDocument();
+  });
+
+  it('sets the title in Tangerine with a sanguine underline, the body in Kalam and code in monospace', async () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue(samplePost);
+    const { container } = renderAt('/blogs/calm-interfaces');
+    // The post's own title comes first; the markdown repeats it as its first heading.
+    const [title] = await screen.findAllByRole('heading', { level: 1, name: samplePost.title });
+    expect(title).toHaveClass('font-display');
+    expect(title.className).toMatch(/after:bg-sanguine/);
+
+    const body = container.querySelector('.prose');
+    expect(body).toHaveClass('font-sans');
+    expect(body?.className).toMatch(/prose-headings:font-display/);
+    expect(body?.className).not.toMatch(/blue/);
+
+    const pre = body?.querySelector('pre');
+    expect(pre).toHaveTextContent('const calm = true;');
+    expect(pre?.className ?? '').not.toMatch(/font-(sans|display)/);
+    expect(body?.className).toMatch(/prose-pre:font-mono/);
+    expect(container.querySelector('[data-slot="card"]')).toBeNull();
   });
 
   it('renders a not-found state when slug does not exist', async () => {
