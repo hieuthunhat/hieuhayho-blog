@@ -6,6 +6,10 @@ const NS = 'http://www.w3.org/2000/svg';
 const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
 
 describe('drawStage', () => {
+  it('has one drawing per remaining stage: the contact chapter is gone, its drawing lives on the sheet', () => {
+    expect(Object.keys(STAGE_SIZE)).toEqual(['exp', 'work', 'stack', 'sheet']);
+  });
+
   it.each<Stage>(['exp', 'work', 'stack', 'sheet'])('draws %s the same way every time', (stage) => {
     const a = svg();
     const b = svg();

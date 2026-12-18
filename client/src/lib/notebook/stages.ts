@@ -3,21 +3,19 @@ import { Pen, type PageOptions } from './draw';
 
 /**
  * One drawing per journey stage; each adds to the last (spec 2026-12-19, "Notebook journey").
- * `sheet` is the contact sheet's column (the site footer). `contact` stays only while the
- * home page still has its own contact chapter (plan Task 7 removes it).
+ * `sheet` is the contact sheet's column (the site footer).
  */
-export type Stage = 'exp' | 'work' | 'stack' | 'contact' | 'sheet';
+export type Stage = 'exp' | 'work' | 'stack' | 'sheet';
 
 export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
   exp: { w: 1200, h: 400 },
   work: { w: 1200, h: 600 },
   stack: { w: 1200, h: 420 },
-  contact: { w: 1200, h: 470 },
   sheet: { w: 560, h: 700 },
 };
 
 // Seeds match the approved mockup's bands, so the hatching falls the same way.
-const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, contact: 59, sheet: 72 };
+const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, sheet: 72 };
 
 // Drawings sit on the page tone (no paper of their own: a paper rect would show the
 // svg's edge); the sheet's parchment and vignette are CSS on the footer.
@@ -25,7 +23,6 @@ const PAGE: Record<Stage, Omit<PageOptions, 'w' | 'h'>> = {
   exp: { ink: '#3a2410' },
   work: { ink: '#2f2a40' },
   stack: { ink: '#4a2c14' },
-  contact: { ink: '#3f220c' },
   sheet: { ink: '#3f220c' },
 };
 
@@ -81,22 +78,6 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.mirrorBlock(40, 350, 250, 4, 10.5, 0.6);
   },
   // Parchment: the domed tempietto, dense mirror text, gears in the corner.
-  contact(pen) {
-    pen.sanguine(1000, 280, 210, 0.22);
-    pen.tempietto(990, 395, 0.78);
-    pen.note(855, 452, NOTES.temple);
-    pen.note(1100, 170, NOTES.domeHeight);
-    const m = 4;
-    const cx = 60;
-    const cy = 470;
-    pen.gear(cx, cy, 40, m, 0.2, 6);
-    pen.gear(cx + m * 28 * Math.cos(-0.9), cy + m * 28 * Math.sin(-0.9), 16, m, 0.3, 4);
-    pen.mirrorBlock(560, 30, 250, 5, 11, 0.8);
-    pen.mirrorBlock(430, 410, 200, 3, 10, 0.6);
-    pen.note(250, 455, NOTES.weight);
-  },
-  // The contact sheet's column, 560×700: the tempietto above, the train and its weight
-  // below, one mirror block, and the footer's Italian notes, all inside the box.
   sheet(pen) {
     const ink = pen.ink;
     pen.mirrorBlock(20, 34, 128, 5, 10.5, 0.7);
