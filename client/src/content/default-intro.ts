@@ -6,8 +6,8 @@ export const defaultIntro: IntroInput = {
     {
       label: 'about me',
       body: 'I’m Nguyễn Trọng Hiếu. I started writing code at 17 and have kept at it ever since.',
-      // Hoàn Kiếm Lake, Hanoi — Daderot, Wikimedia Commons, CC0.
-      image: '/intro/hanoi-hoan-kiem-lake.jpg',
+      // Portrait of the owner — photo supplied by the owner (2026-12-18).
+      image: '/intro/portrait.jpg',
     },
     {
       label: 'study',
