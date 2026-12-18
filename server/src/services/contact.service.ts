@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Timestamp } from 'firebase-admin/firestore';
+import { escapeHtml, INK, markdownToEmailHtml, markdownToPlainText } from '../lib/email-html.js';
 import { httpError } from '../lib/http-error.js';
 import { isMailerConfigured, sendMail } from '../lib/mailer.js';
 import { ContactRepository, type ContactRecord } from '../repositories/contact.repository.js';
@@ -13,13 +14,23 @@ const RATE_MAX = 3;
 const rateKey = (ip: string | null) =>
   `contact_${createHash('sha256').update(ip ?? 'unknown').digest('hex').slice(0, 32)}`;
 
-function quote(record: ContactRecord): string {
-  const when = record.createdAt.toDate().toUTCString();
+const quoteHeader = (record: ContactRecord) =>
+  `On ${record.createdAt.toDate().toUTCString()}, ${record.name} wrote:`;
+
+/** The reply (Markdown from the admin editor) as an email, with their message quoted below. */
+function replyMail(record: ContactRecord, body: string): { text: string; html: string } {
   const quoted = record.message
     .split('\n')
     .map((line) => `> ${line}`)
     .join('\n');
-  return `On ${when}, ${record.name} wrote:\n${quoted}`;
+  const text = `${markdownToPlainText(body)}\n\n${quoteHeader(record)}\n${quoted}\n`;
+  const html =
+    `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:${INK}">` +
+    markdownToEmailHtml(body) +
+    `<p style="margin:24px 0 8px;color:#64748b;font-size:13px">${escapeHtml(quoteHeader(record))}</p>` +
+    `<blockquote style="margin:0;padding:0 0 0 12px;border-left:3px solid #cbd5e1;color:#475569;white-space:pre-wrap">${escapeHtml(record.message)}</blockquote>` +
+    `</div>`;
+  return { text, html };
 }
 
 async function getOr404(id: string): Promise<ContactRecord> {
@@ -67,7 +78,7 @@ export const ContactService = {
       await sendMail({
         to: record.email,
         subject: 'Re: your message on hieu.dev',
-        text: `${body}\n\n${quote(record)}\n`,
+        ...replyMail(record, body),
       });
     } catch (e) {
       throw httpError(502, `Couldn't send the email: ${(e as Error).message}`);

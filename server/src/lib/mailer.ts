@@ -8,7 +8,7 @@ export function isMailerConfigured(): boolean {
   return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 }
 
-export type OutgoingMail = { to: string; subject: string; text: string };
+export type OutgoingMail = { to: string; subject: string; text: string; html?: string };
 
 export async function sendMail(mail: OutgoingMail): Promise<void> {
   const user = process.env.GMAIL_USER;

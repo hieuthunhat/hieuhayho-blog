@@ -18,6 +18,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 - Projects in Firestore (`/api/projects`, `/admin/projects`, GitHub enrichment, `npm run seed:projects`); the home page shows work experience and personal projects with images.
 - GitHub Actions CI: typecheck, build, client tests, emulator-backed server tests.
 - Vercel Web Analytics.
+- Admin inbox replies are written in the same rich-text editor as posts (toolbar, colors, images) and sent as a styled HTML email with a plain-text part; the reply is stored as Markdown and shown formatted in the thread.
 - Agent harness: `AGENTS.md`, repo skills in `.agents/skills/` (verify, review, add endpoint, add content type), git hooks, `agent:preflight`, unicode safety check, project docs (architecture, contributing, deployment, security, concepts).
 
 ### Fixed

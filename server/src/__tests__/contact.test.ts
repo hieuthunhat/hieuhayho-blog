@@ -169,6 +169,37 @@ describe('POST /api/admin/contact-submissions/:id/reply', () => {
     expect(stored?.replies).toHaveLength(1);
   });
 
+  it('sends the editor markdown as styled HTML with a plain-text part', async () => {
+    const id = await addMessage({ message: 'a <b>bold</b> ask' });
+    const body = [
+      '## Plan',
+      '',
+      'Some **bold** and a <span data-color="red">warm</span> word with <mark data-color="yellow">light</mark>.',
+      '',
+      '- one',
+      '- two',
+      '',
+      '<script>alert(1)</script>',
+    ].join('\n');
+    const res = await adminAgent().post(`/api/admin/contact-submissions/${id}/reply`).send({ body });
+    expect(res.status).toBe(200);
+    expect(res.body.replies[0].body).toBe(body);
+
+    const mail = sendSpy.mock.calls[0][0] as mailer.OutgoingMail;
+    expect(mail.html).toMatch(/<h2 style="[^"]+">Plan<\/h2>/);
+    expect(mail.html).toContain('<strong>bold</strong>');
+    expect(mail.html).toContain('<span style="color:#dc2626">warm</span>');
+    expect(mail.html).toMatch(/<mark style="background:#fef08a[^"]*">light<\/mark>/);
+    expect(mail.html).toMatch(/<li style="[^"]+">one<\/li>/);
+    // raw HTML other than the palette tags is shown as text, never rendered
+    expect(mail.html).not.toContain('<script>');
+    expect(mail.html).toContain('&lt;script&gt;');
+    // their message is quoted escaped
+    expect(mail.html).toContain('a &lt;b&gt;bold&lt;/b&gt; ask');
+    expect(mail.text).toContain('a warm word with light.');
+    expect(mail.text).toContain('> a <b>bold</b> ask');
+  });
+
   it('answers 503 and sends nothing when Gmail is not configured', async () => {
     delete process.env.GMAIL_APP_PASSWORD;
     const id = await addMessage();

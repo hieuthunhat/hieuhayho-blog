@@ -44,9 +44,23 @@ type Props = {
   onChange: (markdown: string) => void;
   placeholder?: string;
   className?: string;
+  /** Accessible name of the writing surface. */
+  ariaLabel?: string;
+  /** Extra classes for the writing surface (e.g. a smaller min-height). */
+  contentClassName?: string;
+  /** Extra classes for the toolbar (e.g. a different sticky offset). */
+  toolbarClassName?: string;
 };
 
-export default function RichTextEditor({ value, onChange, placeholder, className }: Props) {
+export default function RichTextEditor({
+  value,
+  onChange,
+  placeholder,
+  className,
+  ariaLabel = 'post content',
+  contentClassName,
+  toolbarClassName,
+}: Props) {
   const editor = useEditor({
     extensions: [
       // Underline has no markdown syntax, so it would be lost on save.
@@ -67,8 +81,8 @@ export default function RichTextEditor({ value, onChange, placeholder, className
     contentType: 'markdown',
     editorProps: {
       attributes: {
-        class: cn(PROSE_CLASSES, 'min-h-[440px] px-8 py-7 focus:outline-none'),
-        'aria-label': 'post content',
+        class: cn(PROSE_CLASSES, 'min-h-[440px] px-8 py-7 focus:outline-none', contentClassName),
+        'aria-label': ariaLabel,
       },
     },
     onUpdate: ({ editor }) => onChange(editor.getMarkdown()),
@@ -76,7 +90,7 @@ export default function RichTextEditor({ value, onChange, placeholder, className
 
   return (
     <div className={cn('rich-text-editor', className)}>
-      <Toolbar editor={editor} />
+      <Toolbar editor={editor} className={toolbarClassName} />
       {editor && <SelectionMenu editor={editor} />}
       <EditorContent editor={editor} />
     </div>
@@ -95,7 +109,7 @@ function editLink(editor: Editor) {
   else chain.setLink({ href: url.trim() }).run();
 }
 
-function Toolbar({ editor }: { editor: Editor | null }) {
+function Toolbar({ editor, className }: { editor: Editor | null; className?: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -147,7 +161,10 @@ function Toolbar({ editor }: { editor: Editor | null }) {
     <div
       role="toolbar"
       aria-label="formatting"
-      className="sticky top-[calc(4rem+3.25rem)] z-[25] flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5"
+      className={cn(
+        'sticky top-[calc(4rem+3.25rem)] z-[25] flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5',
+        className
+      )}
     >
       <Group>
         <Tool label="Undo" shortcut={`${MOD}Z`} onClick={() => chain().undo().run()} disabled={!state.canUndo}>
