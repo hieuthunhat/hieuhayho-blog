@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { api } from '@/lib/api';
 import { defaultIntro } from '@/content/default-intro';
+import { experience } from '@/content/experience';
 import { seedProjects } from '@/content/seed-projects';
 import { resetProjectsCache } from '@/lib/use-projects';
 import WorkReveal, { letterImages } from '../work-reveal';
@@ -62,4 +63,12 @@ it('reduced motion renders the final state', async () => {
   expect(container.querySelector('canvas')).toBeNull();
   expect(container.querySelector('[data-work-carry]')).toBeNull();
   await waitFor(() => expect(api.intro.get).toHaveBeenCalled());
+});
+
+it('keeps the HANU row in step with the study slide', () => {
+  const hanu = experience.find(row => row.org === 'HANU')!;
+  const study = defaultIntro.slides[1].body;
+  expect(study).toContain(hanu.line);
+  expect(hanu.points?.length).toBe(2);
+  hanu.points!.forEach(point => expect(study).toContain(point));
 });

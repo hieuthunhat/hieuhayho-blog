@@ -43,8 +43,15 @@ describe('AboutCard', () => {
   });
   it('renders a bold first sentence and controlled rail', () => {
     const { container } = render(<AboutCard {...props} />);
-    expect(screen.getByText('I’m Nguyễn Trọng Hiếu.').tagName).toBe('STRONG');
+    expect(screen.getByText('I’m Nguyễn Trọng Hiếu, a software engineer in Hà Nội.').tagName).toBe('STRONG');
     expect(container.querySelector('[data-rail-fill]')).toHaveStyle({ width: '50%' });
     expect(screen.getByRole('button', { name: 'previous slide' })).toBeDisabled();
+  });
+  it('renders - lines as a bullet list after a bold lead', () => {
+    const intro = { ...defaultIntro, slides: [{ label: 'study', body: 'Lead here.\n\n- one\n- two', image: null }] };
+    render(<AboutCard {...props} intro={intro} />);
+    expect(screen.getByText('Lead here.').tagName).toBe('STRONG');
+    expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(expect.arrayContaining(['one', 'two']));
+    expect(screen.getByText('one').closest('ul')).toHaveClass('list-disc');
   });
 });

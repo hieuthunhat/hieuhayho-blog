@@ -29,7 +29,12 @@ export const experience: ExperienceRow[] = [
     years: '2022 — now',
     role: 'Software Engineering',
     org: 'HANU',
-    line: 'Started just as AI began showing up in everyday tools — and kept building anyway.',
+    // Same wording as the study slide in default-intro.ts.
+    line: 'Began just as AI reached everyday tools — and kept building anyway.',
+    points: [
+      'Data structures and algorithms, and database design.',
+      'Building apps end to end, plus the foundations of AI.',
+    ],
     tags: ['student'],
   },
 ];

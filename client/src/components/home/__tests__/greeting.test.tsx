@@ -231,7 +231,7 @@ describe('animated greeting timeline', () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.42);
     const { rerender, container } = render(<Greeting />);
     expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
-    expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe(`${defaultIntro.slides.length * 140 + 480}svh`);
+    expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe(`${defaultIntro.slides.length * 90 + 480}svh`);
     for (const index of [1, 2, 1, 0]) {
       progress.mockReturnValue(0.42 + (index + 0.5) * 0.58 / defaultIntro.slides.length);
       rerender(<Greeting />);
@@ -259,6 +259,16 @@ describe('animated greeting timeline', () => {
       rerender(<Greeting />);
       expect(screen.getByRole('tab', { name: new RegExp(defaultIntro.slides[index].label) })).toHaveAttribute('aria-selected', 'true');
     }
+  });
+
+  it('a clicked tab jumps instead of smooth scrolling', async () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.5);
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    const user = userEvent.setup();
+    render(<Greeting />);
+    await user.click(await screen.findByRole('tab', { name: new RegExp(defaultIntro.slides[1].label) }));
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'instant' }));
   });
 
   it('takes clicks as soon as the about card has finished revealing', () => {
@@ -351,7 +361,8 @@ describe('Greeting intro content', () => {
   ])('falls back to default slide content when %s', async (_name, arrange) => {
     arrange();
     render(<Greeting />);
-    expect(await screen.findByRole('tabpanel')).toHaveTextContent(defaultIntro.slides[0].body);
+    const panel = await screen.findByRole('tabpanel');
+    defaultIntro.slides[0].body.split('\n\n').forEach(paragraph => expect(panel).toHaveTextContent(paragraph));
   });
 
   it('renders no stats list when there are no stats', async () => {

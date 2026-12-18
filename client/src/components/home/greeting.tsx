@@ -211,7 +211,7 @@ export default function Greeting(): JSX.Element {
     if (!rect) return;
     // Aim a little past the slide's start: scrollY settles on a whole pixel, and
     // landing a hair short of the boundary would floor back to the slide before.
-    window.scrollTo({ top: window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) * (0.42 + (index + 0.02) * 0.58 / count), behavior: 'smooth' });
+    window.scrollTo({ top: window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) * (0.42 + (index + 0.02) * 0.58 / count), behavior: 'instant' });
   };
 
   const in1 = ease(range(sp, 0.2, 0.32));
@@ -225,7 +225,7 @@ export default function Greeting(): JSX.Element {
   const background = `rgb(${Math.round(lerp(4, 255, paper))}, ${Math.round(lerp(6, 255, paper))}, ${Math.round(lerp(26, 255, paper))})`;
 
   return (
-    <section id="xin-chao" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 100 : 140) + 480}svh` }}>
+    <section id="xin-chao" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 70 : 90) + 480}svh` }}>
       <h1 className="sr-only">{word} — I'm Hiếu, a Software Engineer</h1>
       <div ref={stageRef} className={staticMode ? 'relative bg-background pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
         style={staticMode ? undefined : { backgroundColor: background, backgroundImage: `radial-gradient(circle, ${paper < 0.5 ? 'rgba(96,165,250,.25)' : 'rgba(29,78,216,.25)'} 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>

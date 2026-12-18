@@ -16,6 +16,11 @@ export type AboutCardProps = {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const scrambleChars = 'abcdefghijklmnopqrstuvwxyz0123456789/—_';
+// Slide transition, ms: text leaves, then enters; the image wipe spans the whole transition.
+const SLIDE_MS = 420;
+const TEXT_OUT_MS = 110;
+const TEXT_IN_MS = 220;
+const CAPTION_MS = 260;
 
 function StatValue({ value, revealed, reduced }: { value: string; revealed: boolean; reduced: boolean }) {
   const [started, setStarted] = useState(false);
@@ -42,6 +47,10 @@ function StatValue({ value, revealed, reduced }: { value: string; revealed: bool
 
 function Body({ body }: { body: string }) {
   return <>{body.split(/\n\s*\n/).map((paragraph, index) => {
+    const lines = paragraph.trim().split('\n');
+    if (lines.every(line => line.startsWith('- '))) {
+      return <ul key={index} className="mb-3 list-disc space-y-1 pl-5 marker:text-primary">{lines.map((line, item) => <li key={item}>{line.slice(2)}</li>)}</ul>;
+    }
     const end = paragraph.search(/[.!?](?:\s|$)/);
     return <p key={index} className="mb-3">{index === 0 ? <><strong className="font-medium text-foreground">{end < 0 ? paragraph : paragraph.slice(0, end + 1)}</strong>{end < 0 ? '' : paragraph.slice(end + 1)}</> : paragraph}</p>;
   })}</>;
@@ -52,7 +61,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
   const id = useId();
   const tabsRef = useRef<HTMLDivElement>(null);
   const previous = useRef(active);
-  const [transition, setTransition] = useState({ from: active, to: active, elapsed: 720 });
+  const [transition, setTransition] = useState({ from: active, to: active, elapsed: SLIDE_MS });
   const [pill, setPill] = useState({ left: 4, width: 0 });
   const slide = intro.slides[active];
 
@@ -72,7 +81,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
     const from = previous.current;
     previous.current = active;
     if (reduced || from === active) {
-      setTransition({ from: active, to: active, elapsed: 720 });
+      setTransition({ from: active, to: active, elapsed: SLIDE_MS });
       return;
     }
     const start = performance.now();
@@ -81,20 +90,20 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
     const tick = (now: number) => {
       const elapsed = now - start;
       setTransition({ from, to: active, elapsed });
-      if (elapsed < 720) frame = requestAnimationFrame(tick);
+      if (elapsed < SLIDE_MS) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [active, reduced]);
 
-  const moving = !reduced && transition.to === active && transition.elapsed < 720;
+  const moving = !reduced && transition.to === active && transition.elapsed < SLIDE_MS;
   const direction = Math.sign(active - transition.from) || 1;
-  const outgoing = moving && transition.elapsed < 170;
-  const textProgress = outgoing ? clamp(transition.elapsed / 170) : 1 - (1 - clamp((transition.elapsed - 170) / 340)) ** 3;
+  const outgoing = moving && transition.elapsed < TEXT_OUT_MS;
+  const textProgress = outgoing ? clamp(transition.elapsed / TEXT_OUT_MS) : 1 - (1 - clamp((transition.elapsed - TEXT_OUT_MS) / TEXT_IN_MS)) ** 3;
   const textOffset = moving ? outgoing ? -direction * 28 * textProgress : direction * 28 * (1 - textProgress) : 0;
   const textOpacity = moving ? outgoing ? 1 - textProgress : textProgress : 1;
   const caption = `fig. ${pad(active + 1)} — ${slide?.label ?? ''}`;
-  const captionProgress = moving ? clamp(transition.elapsed / 450) : 1;
+  const captionProgress = moving ? clamp(transition.elapsed / CAPTION_MS) : 1;
   const scrambledCaption = captionProgress >= 1 ? caption : Array.from(caption, (char, index) => index / caption.length < captionProgress || char === ' ' ? char : scrambleChars[Math.floor(Math.random() * scrambleChars.length)]).join('');
   const reveal = reduced ? 1 : clamp(revealProgress);
   const select = (index: number, focus = false) => {
@@ -137,8 +146,8 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
               {intro.slides.map((item, index) => item.image && <img key={index} src={item.image} alt="" decoding="async" data-carry-source={index === active && !reduced ? '' : undefined} data-carry-src={index === active && !reduced ? item.image : undefined} className="absolute inset-0 h-full w-full object-cover" style={{
                 opacity: index === active || moving && index === transition.from ? 1 : 0,
                 zIndex: index === active ? 2 : moving && index === transition.from ? 1 : 0,
-                clipPath: index === active && moving ? direction > 0 ? `inset(0 0 0 ${(1 - clamp(transition.elapsed / 720)) * 100}%)` : `inset(0 ${(1 - clamp(transition.elapsed / 720)) * 100}% 0 0)` : 'inset(0)',
-                transform: index === active && moving ? `scale(${1 + .12 * (1 - clamp(transition.elapsed / 720))})` : 'none',
+                clipPath: index === active && moving ? direction > 0 ? `inset(0 0 0 ${(1 - clamp(transition.elapsed / SLIDE_MS)) * 100}%)` : `inset(0 ${(1 - clamp(transition.elapsed / SLIDE_MS)) * 100}% 0 0)` : 'inset(0)',
+                transform: index === active && moving ? `scale(${1 + .12 * (1 - clamp(transition.elapsed / SLIDE_MS))})` : 'none',
               }} />)}
             </div>
             <figcaption className="mt-2 min-h-[1.5em] font-mono text-[11.5px] tracking-wide text-muted-foreground" aria-label={caption}><span aria-hidden>{scrambledCaption}</span></figcaption>
