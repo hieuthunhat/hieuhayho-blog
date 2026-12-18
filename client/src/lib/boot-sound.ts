@@ -96,8 +96,11 @@ function playBuffer(ctx: Ctx, buffer: AudioBuffer): void {
   source.start();
 }
 
-/** Once per page load: the greeting's "press any key" boot only runs on the first visit to home. */
-export const bootSession = { done: false };
+/**
+ * Once per page load: the greeting's boot only runs on the first visit to home.
+ * `lang` is the visitor's pick at the end of the boot (Vie / Eng); skipping the boot keeps `vi`.
+ */
+export const bootSession: { done: boolean; lang: 'vi' | 'en' } = { done: false, lang: 'vi' };
 
 /**
  * Starts downloading the boot sound now; `play()` must be called from inside a

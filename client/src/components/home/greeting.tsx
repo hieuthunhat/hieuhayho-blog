@@ -7,16 +7,17 @@ import { createGreetingCanvas } from './greeting-canvas';
 
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };
 const EMPTY_FRAME: Frame = { width: 0, height: 0, x: 0, y: 0, photoWidth: 0, photoHeight: 0 };
-// Console-style boot before the word draws: the bar fills over BOOT_FILL, then
-// waits for "press any key" (browsers only allow sound after a gesture). The
-// press plays the boot sound, the bar fades over BOOT_FADE, and the canvas
-// timeline (0 → INTRO s) starts. Once per page load; scrolling skips it.
+// Console-style boot before the word draws: the bar fills over BOOT_FILL and
+// ignores every press until it is full. Then it offers Vie / Eng (browsers only
+// allow sound after a gesture, and the pick is that gesture): the pick plays the
+// boot sound, sets the word, the bar fades over BOOT_FADE, and the canvas
+// timeline (0 → INTRO s) starts. Once per page load; scrolling skips it (in Vie).
 const BOOT_FILL = 1.9;
 const BOOT_FADE = 0.25;
 const INTRO = 6.4;
-const PRESS_EVENTS = ['pointerdown', 'keydown'] as const;
-// Not "any key": focus moves and lone modifiers (shortcuts are checked separately).
-const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape']);
+export const GREETING_WORDS = { vi: 'xin chào', en: 'hello' } as const;
+type Lang = keyof typeof GREETING_WORDS;
+const LANGS: Array<[Lang, string]> = [['vi', 'Vie'], ['en', 'Eng']];
 // Keys that would scroll the page away from the greeting while it waits.
 const SCROLL_KEYS = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
 // Uneven fill with two stalls so it reads like real loading, not a tween.
@@ -45,6 +46,11 @@ export default function Greeting(): JSX.Element {
   const [frame, setFrame] = useState<Frame>(EMPTY_FRAME);
   const [booting, setBooting] = useState(() => !bootSession.done);
   const [waiting, setWaiting] = useState(false);
+  const [lang, setLang] = useState<Lang>(() => bootSession.lang);
+  const word = GREETING_WORDS[lang];
+  const waitingRef = useRef(false);
+  waitingRef.current = waiting;
+  const soundRef = useRef<ReturnType<typeof createBootSound> | null>(null);
   const pressed = useRef(false);
   const fadeFrom = useRef<number | null>(null);
   const introStart = useRef<number | null>(null);
@@ -72,7 +78,7 @@ export default function Greeting(): JSX.Element {
 
   useEffect(() => {
     if (staticMode || !canvasRef.current) return;
-    renderer.current = createGreetingCanvas(canvasRef.current, { word: 'xin chào' });
+    renderer.current = createGreetingCanvas(canvasRef.current, { word });
     if (!renderer.current) { setCanvasMissing(true); return; }
     let disposed = false;
     const resize = () => {
@@ -88,7 +94,7 @@ export default function Greeting(): JSX.Element {
       window.removeEventListener('resize', resize);
       renderer.current = null;
     };
-  }, [staticMode]);
+  }, [staticMode, word]);
 
   const showBoot = !staticMode && booting && sp === 0;
   // Scrolling skips the boot (and its sound) for good: scrolling back up shows the finished word.
@@ -100,22 +106,32 @@ export default function Greeting(): JSX.Element {
     setBooting(false);
   }, [sp, booting]);
 
-  // "Press any key": the gesture itself starts the sound, so it plays every time.
+  // The pick is the gesture that starts the sound, so it plays every time.
+  // Nothing before the bar is full counts: no sound, nothing remembered.
+  const choose = (next: Lang) => {
+    if (!waitingRef.current || pressed.current) return;
+    pressed.current = true;
+    bootSession.lang = next;
+    setLang(next);
+    soundRef.current?.play();
+    setWaiting(false);
+  };
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+
   useEffect(() => {
     if (staticMode || !booting) return;
-    const sound = createBootSound();
-    const press = (event: Event) => {
-      if (event instanceof KeyboardEvent) {
-        if (event.metaKey || event.ctrlKey || event.altKey || IGNORED_KEYS.has(event.key)) return;
-        if (SCROLL_KEYS.has(event.key)) event.preventDefault();
-      }
-      if (pressed.current) return;
-      pressed.current = true;
-      sound.play();
-      setWaiting(false);
+    soundRef.current = createBootSound();
+    const keydown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const onChoice = event.target instanceof Element && event.target.closest('[data-boot-choice]');
+      if (SCROLL_KEYS.has(event.key) && !onChoice) event.preventDefault();
+      const key = event.key.toLowerCase();
+      if (key === 'v') chooseRef.current('vi');
+      else if (key === 'e') chooseRef.current('en');
     };
-    for (const name of PRESS_EVENTS) window.addEventListener(name, press);
-    return () => { for (const name of PRESS_EVENTS) window.removeEventListener(name, press); };
+    window.addEventListener('keydown', keydown);
+    return () => { window.removeEventListener('keydown', keydown); soundRef.current = null; };
   }, [staticMode, booting]);
 
   useEffect(() => {
@@ -209,28 +225,39 @@ export default function Greeting(): JSX.Element {
 
   return (
     <section id="xin-chao" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 100 : 140) + 480}svh` }}>
-      <h1 className="sr-only">xin chào — I'm Hiếu, a Software Engineer</h1>
+      <h1 className="sr-only">{word} — I'm Hiếu, a Software Engineer</h1>
       <div ref={stageRef} className={staticMode ? 'relative bg-background pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
         style={staticMode ? undefined : { backgroundColor: background, backgroundImage: `radial-gradient(circle, ${paper < 0.5 ? 'rgba(96,165,250,.25)' : 'rgba(29,78,216,.25)'} 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>
         {staticMode ? (
           <div aria-hidden="true" className="mx-auto mb-12 max-w-5xl px-6 text-center text-[clamp(4rem,14vw,11rem)] font-bold leading-none tracking-tighter text-foreground">
-            <span className="block min-[561px]:inline">xin </span><span>chào.</span>
+            {word.includes(' ') ? <><span className="block min-[561px]:inline">{word.slice(0, word.lastIndexOf(' ') + 1)}</span><span>{word.slice(word.lastIndexOf(' ') + 1)}.</span></> : <span>{word}.</span>}
           </div>
         ) : (
           <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
         )}
         {showBoot && (
-          <div ref={bootRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div ref={bootRef} className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
             <div className="w-[min(320px,64vw)] font-mono text-[11px] tracking-widest text-blue-200/80">
-              <div className="mb-2.5 flex justify-between">
+              <div aria-hidden="true" className="mb-2.5 flex justify-between">
                 <span>booting hieu.dev</span>
                 <span ref={percentRef} className="tabular-nums text-blue-100">0%</span>
               </div>
-              <div className="h-[3px] overflow-hidden rounded-full bg-white/10">
+              <div aria-hidden="true" className="h-[3px] overflow-hidden rounded-full bg-white/10">
                 <div ref={barRef} className="h-full origin-left bg-[#60a5fa] shadow-[0_0_12px_#60a5fa]" style={{ transform: 'scaleX(0)' }} />
               </div>
-              <div className="mt-8 h-4 text-center text-xs tracking-[0.3em] text-blue-100">
-                {waiting && <span className="animate-pulse">{coarse ? 'tap to start' : 'press any key'}</span>}
+              <div role="group" aria-label="choose a language" className="mt-7 flex h-9 justify-center gap-3"
+                onKeyDown={(event) => {
+                  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                  const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')];
+                  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+                  buttons[(at + (event.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length]?.focus();
+                }}>
+                {waiting && LANGS.map(([code, label]) => (
+                  <button key={code} type="button" data-boot-choice onClick={() => choose(code)}
+                    className="pointer-events-auto min-w-20 animate-[boot-choice_.5s_ease-out_both] rounded-md border border-blue-300/40 px-4 text-xs tracking-[0.3em] text-blue-100 transition-[border-color,box-shadow,color] hover:border-[#60a5fa] hover:text-white hover:shadow-[0_0_12px_#60a5fa] focus-visible:border-[#60a5fa] focus-visible:text-white focus-visible:shadow-[0_0_12px_#60a5fa] focus-visible:outline-none">
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

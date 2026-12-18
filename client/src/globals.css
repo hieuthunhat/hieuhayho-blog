@@ -265,3 +265,9 @@ html[data-area='admin'] body {
     transition: none;
   }
 }
+
+/* Greeting boot: the Vie / Eng choice rises in once the bar is full. */
+@keyframes boot-choice {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

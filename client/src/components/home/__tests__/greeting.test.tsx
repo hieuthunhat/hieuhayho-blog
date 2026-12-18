@@ -73,6 +73,7 @@ function manualFrames() {
 describe('animated greeting timeline', () => {
   beforeEach(() => {
     bootSound.bootSession.done = false;
+    bootSound.bootSession.lang = 'vi';
     vi.spyOn(greetingCanvas, 'createGreetingCanvas').mockReturnValue({ draw: vi.fn(), resize: vi.fn() });
   });
 
@@ -105,29 +106,35 @@ describe('animated greeting timeline', () => {
     expect(document.documentElement.dataset.homeIntro).toBeUndefined();
   });
 
-  it('fills the boot bar, waits for any key, then plays the sound and draws the word', () => {
+  it('fills the boot bar, then offers Vie and Eng; Eng plays the sound and draws hello', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const play = vi.fn();
     vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
     const frame = manualFrames();
     render(<Greeting />);
-    const draw = vi.mocked(greetingCanvas.createGreetingCanvas).mock.results[0].value.draw;
+    const create = vi.mocked(greetingCanvas.createGreetingCanvas);
+    const draw = create.mock.results[0].value.draw;
     frame(0); frame(1000);
     expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
-    expect(screen.queryByText('press any key')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Eng' })).toBeNull();
     frame(2000);
     expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('press any key')).toBeInTheDocument();
-    // Shortcuts and Tab are not "any key"; the word waits.
+    expect(screen.getByRole('button', { name: 'Vie' })).toBeInTheDocument();
+    expect(screen.queryByText('press any key')).toBeNull();
+    // Shortcuts, Tab and other letters are not a choice; the word waits.
     fireEvent.keyDown(window, { key: 'r', metaKey: true });
     fireEvent.keyDown(window, { key: 'Tab' });
+    fireEvent.keyDown(window, { key: 'x' });
+    fireEvent.pointerDown(window);
     frame(2500);
     expect(play).not.toHaveBeenCalled();
     expect(draw).not.toHaveBeenCalled();
-    // Space would scroll the page away from the greeting.
-    expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Eng' }));
     expect(play).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('press any key')).toBeNull();
+    expect(bootSound.bootSession.lang).toBe('en');
+    expect(create.mock.lastCall![1]).toEqual({ word: 'hello' });
+    expect(screen.getByRole('heading', { level: 1, name: "hello — I'm Hiếu, a Software Engineer" })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Eng' })).toBeNull();
     frame(2600); frame(3000); frame(3100);
     expect(screen.queryByText('booting hieu.dev')).toBeNull();
     // The word starts from the top of its timeline once the bar has faded.
@@ -137,7 +144,7 @@ describe('animated greeting timeline', () => {
     expect(bootSound.bootSession.done).toBe(true);
   });
 
-  it('a press while the bar is still filling goes straight on at 100%', () => {
+  it('ignores presses before the bar is full', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const play = vi.fn();
     vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
@@ -145,10 +152,43 @@ describe('animated greeting timeline', () => {
     render(<Greeting />);
     frame(0); frame(500);
     fireEvent.pointerDown(window);
-    expect(play).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: 'v' });
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(play).not.toHaveBeenCalled();
     frame(1900); frame(2300);
-    expect(screen.queryByText('press any key')).toBeNull();
+    expect(play).not.toHaveBeenCalled();
+    expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Eng' })).toBeInTheDocument();
+  });
+
+  it('picks a language with the V and E keys once the bar is full', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const play = vi.fn();
+    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(0); frame(2000);
+    fireEvent.keyDown(window, { key: 'E' });
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(bootSound.bootSession.lang).toBe('en');
+    fireEvent.keyDown(window, { key: 'v' });
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(bootSound.bootSession.lang).toBe('en');
+  });
+
+  it('scrolling before choosing skips the boot with xin chào and no sound', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const play = vi.fn();
+    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
+    const frame = manualFrames();
+    const { rerender } = render(<Greeting />);
+    frame(0); frame(2000);
+    progress.mockReturnValue(0.05);
+    rerender(<Greeting />);
     expect(screen.queryByText('booting hieu.dev')).toBeNull();
+    expect(play).not.toHaveBeenCalled();
+    expect(bootSound.bootSession.lang).toBe('vi');
+    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hiếu, a Software Engineer" })).toBeInTheDocument();
   });
 
   it('boots once per page load', () => {
