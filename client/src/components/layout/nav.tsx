@@ -18,8 +18,10 @@ export default function Nav() {
 
   return (
     // On home the nav floats over the full-bleed page and slides away while the
-    // greeting plays (`data-home-intro`, set by greeting.tsx); keyboard focus brings it back.
-    <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-blue-100 bg-white/85 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-white/70 in-data-[page-tone=dark]:bg-white! in-data-[home-intro]:-translate-y-full focus-within:translate-y-0!">
+    // greeting plays (`data-home-intro`, set by greeting.tsx). Keyboard focus
+    // (:focus-visible) brings it back; plain focus must not, because a clicked
+    // nav link keeps focus after navigating home.
+    <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-blue-100 bg-white/85 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-white/70 in-data-[page-tone=dark]:bg-white! in-data-[home-intro]:-translate-y-full has-focus-visible:translate-y-0!">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-4">
         <Link to="/" className="flex items-center gap-2.5">
           <img src="/brand/logo-mark.svg" alt="" className="size-8 rounded-md" />
