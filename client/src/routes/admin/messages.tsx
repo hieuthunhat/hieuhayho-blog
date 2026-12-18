@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Textarea } from '@/components/ui/textarea';
 import { PageHeader } from '@/components/layout/page-header';
 import { PostListSkeleton, StateMessage } from '@/components/admin/admin-states';
+import { MarkdownContent } from '@/components/blog/markdown-content';
 import { api } from '@/lib/api';
 import { refreshUnreadMessages } from '@/lib/use-unread-messages';
 import type { ContactMessage } from '@/lib/types';
 import { cn } from '@/lib/utils';
+
+// Tiptap is heavy: load the editor only when a reply box is shown.
+const RichTextEditor = lazy(() => import('@/components/admin/rich-text-editor'));
 
 const formatWhen = (iso: string) =>
   new Date(iso).toLocaleString('en-US', {
@@ -243,7 +246,7 @@ export default function AdminMessages() {
                           <p className="mb-1 text-xs text-muted-foreground">
                             sent {formatWhen(r.sentAt)}
                           </p>
-                          <p className="whitespace-pre-wrap text-sm text-blue-950">{r.body}</p>
+                          <MarkdownContent content={r.body} className="prose-sm" />
                         </div>
                       ))}
                     </div>
@@ -251,17 +254,25 @@ export default function AdminMessages() {
 
                   {emailConfigured ? (
                     <div className="space-y-3">
-                      <label htmlFor="reply" className="text-sm font-medium text-blue-950">
-                        reply to {selected.email}
-                      </label>
-                      <Textarea
-                        id="reply"
-                        rows={6}
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        placeholder="Write your reply. Their message is quoted below it in the email."
-                      />
-                      <div className="flex justify-end">
+                      <p className="text-sm font-medium text-blue-950">reply to {selected.email}</p>
+                      <div className="rounded-lg border border-slate-200 bg-white focus-within:border-blue-300">
+                        <Suspense fallback={<div className="h-[260px] rounded-lg bg-muted/40" />}>
+                          <RichTextEditor
+                            // a fresh, empty editor per message and after each sent reply
+                            key={`${selected.id}-${selected.replies.length}`}
+                            value=""
+                            onChange={setDraft}
+                            ariaLabel={`reply to ${selected.email}`}
+                            placeholder="Write your reply…"
+                            contentClassName="min-h-[200px] px-5 py-4"
+                            toolbarClassName="top-16 rounded-t-lg"
+                          />
+                        </Suspense>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-xs text-muted-foreground">
+                          Sent as a formatted email, with their message quoted below it.
+                        </p>
                         <Button onClick={onSend} disabled={sending || !draft.trim()}>
                           {sending ? 'sending…' : 'send reply'}
                         </Button>

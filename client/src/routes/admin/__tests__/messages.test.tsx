@@ -5,6 +5,13 @@ import { vi, beforeEach } from 'vitest';
 import AdminMessages from '@/routes/admin/messages';
 import type { ContactMessage } from '@/lib/types';
 
+// Tiptap needs layout APIs jsdom lacks; a textarea stands in (it has its own test).
+vi.mock('@/components/admin/rich-text-editor', () => ({
+  default: ({ onChange, ariaLabel }: { onChange: (v: string) => void; ariaLabel?: string }) => (
+    <textarea aria-label={ariaLabel} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
+
 vi.mock('@/lib/api', () => ({
   api: {
     admin: {
@@ -67,17 +74,18 @@ describe('<AdminMessages />', () => {
     vi.mocked(api.admin.messages.reply).mockResolvedValue({
       ...bob,
       status: 'replied',
-      replies: [{ body: 'Sure, Friday works.', sentAt: '2026-12-02T09:00:00.000Z' }],
+      replies: [{ body: 'Sure, **Friday** works.', sentAt: '2026-12-02T09:00:00.000Z' }],
     });
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: /Bob/ }));
-    await user.type(screen.getByLabelText(/reply to bob@example.com/), 'Sure, Friday works.');
+    await user.type(await screen.findByLabelText(/reply to bob@example.com/), 'Sure, **Friday** works.');
     await user.click(screen.getByRole('button', { name: 'send reply' }));
 
-    expect(api.admin.messages.reply).toHaveBeenCalledWith('m2', 'Sure, Friday works.');
+    expect(api.admin.messages.reply).toHaveBeenCalledWith('m2', 'Sure, **Friday** works.');
     expect(await screen.findByText('your replies')).toBeInTheDocument();
-    expect(screen.getByText('Sure, Friday works.')).toBeInTheDocument();
+    // the sent markdown renders formatted in the thread
+    expect(screen.getByText('Friday').tagName).toBe('STRONG');
   });
 
   it('offers a mail-app reply when sending from the server is not configured', async () => {

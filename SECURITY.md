@@ -19,7 +19,7 @@ In scope: the deployed site and API, this repository's code and config. Out of s
 | Input | Where handled | Control |
 |---|---|---|
 | Contact form body | `validators/contact.validator.ts`, `services/contact.service.ts` | Trim, required fields, email format, length caps; hidden `website` honeypot (filled = answered ok, not stored); 3 messages per client IP per 10 minutes (`rate_limits` collection, IP hashed) |
-| Admin reply body | `validators/contact.validator.ts` | Trim, non-empty, 5000-char cap; sent only to the stored sender address via Gmail SMTP (`lib/mailer.ts`, `GMAIL_APP_PASSWORD` is a secret) |
+| Admin reply body | `validators/contact.validator.ts` | Trim, non-empty, 5000-char cap; Markdown rendered to email HTML by `lib/email-html.ts`, where raw HTML is escaped except the palette `<span|mark data-color>` and bare strong/em; sent only to the stored sender address via Gmail SMTP (`lib/mailer.ts`, `GMAIL_APP_PASSWORD` is a secret) |
 | Post fields from admin | `validators/posts.validator.ts` | Required fields, `status` enum, `tags` array. Slug format and field lengths are **not** validated yet (admin-only input) |
 | Uploaded files | `middleware/upload.ts` | Memory storage, 5 MB cap, jpeg/png/webp/gif only, admin-only |
 | Google ID token | `lib/google-id-token.ts` | Signature, audience, issuer, expiry via `google-auth-library`; verified email must equal the admin email |
