@@ -13,6 +13,14 @@ describe('<SectionTitle />', () => {
     expect(screen.getByText('Shipped things.')).toBeInTheDocument();
   });
 
+  it('writes the title in script, keeping its case', () => {
+    render(<SectionTitle id="t" title="Highlight projects" size="chapter" />);
+    const heading = screen.getByRole('heading', { level: 2, name: 'Highlight projects' });
+    expect(heading).toHaveClass('font-display');
+    expect(heading).not.toHaveClass('uppercase');
+    expect(heading.className).toContain('text-[clamp(4.2rem,11vw,8.4rem)]');
+  });
+
   it('is drawn straight away without IntersectionObserver', () => {
     const { container } = render(<SectionTitle id="t" title="stack" size="chapter" />);
     expect(screen.getByRole('heading', { level: 2, name: 'stack' })).toBeInTheDocument();

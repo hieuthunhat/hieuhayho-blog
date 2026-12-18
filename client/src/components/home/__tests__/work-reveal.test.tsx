@@ -76,6 +76,16 @@ it('keeps the notebook art behind the experience rows in the static layout', asy
   await waitFor(() => expect(api.intro.get).toHaveBeenCalled());
 });
 
+it('keeps the drawing clear of the rows: hidden below xl, the rows stopping short of it above', async () => {
+  const { container } = render(<WorkReveal />);
+  const art = container.querySelector<SVGElement>('svg.notebook-art')!;
+  // A standalone token: Tailwind does not see a class glued to a template expression.
+  expect(art.getAttribute('class')!.split(/\s+/)).toContain('max-xl:hidden');
+  const rows = container.querySelector('[data-experience-row]')!.parentElement!;
+  expect(rows.className.split(/\s+/).some((c) => c.startsWith('xl:pr-['))).toBe(true);
+  await waitFor(() => expect(api.intro.get).toHaveBeenCalled());
+});
+
 it('keeps the HANU row in step with the study slide', () => {
   const hanu = experience.find(row => row.org === 'HANU')!;
   const study = defaultIntro.slides[1].body;

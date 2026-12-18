@@ -23,6 +23,13 @@ export function letterImages(carried: string | null, projects: Project[], slides
 
 type Rect = { x: number; y: number; w: number; h: number };
 
+/**
+ * A drawing never sits under text: the rows keep their left edge (the shrunk word lines up with it)
+ * and end short of the exp drawing. Rows end at (W + 1050) / 2, the drawing starts near W - 445, so
+ * the rows give up (W + 1050) / 2 - (W - 460) = 985 - W / 2 on the right (1000px - 50vw with the scrollbar).
+ */
+const EXP_ART_ROOM = 'xl:pr-[max(0px,calc(1000px-50vw))]';
+
 function cover(ctx: CanvasRenderingContext2D, image: HTMLImageElement | undefined, rect: Rect) {
   if (!image?.naturalWidth || !image.naturalHeight) return;
   const scale = Math.max(rect.w / image.naturalWidth, rect.h / image.naturalHeight);
@@ -99,11 +106,12 @@ export default function WorkReveal(): JSX.Element {
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const fontFamily = getComputedStyle(stage).fontFamily;
-      let size = Math.min(width * 0.3, height * 0.46);
-      ctx.font = `900 ${size}px ${fontFamily}`;
+      // Tangerine runs small for its em size: ~1.4x what a block face needed.
+      const fontFamily = getComputedStyle(stage).getPropertyValue('--font-display').trim() || "'Tangerine', cursive";
+      let size = Math.min(width * 0.42, height * 0.64);
+      ctx.font = `700 ${size}px ${fontFamily}`;
       size *= Math.min(1, (width - 32) / ctx.measureText('work.').width);
-      const font = `900 ${size}px ${fontFamily}`;
+      const font = `700 ${size}px ${fontFamily}`;
       ctx.font = font;
       const letters = [...'work'];
       const widths = letters.map((letter) => ctx.measureText(letter).width);
@@ -132,7 +140,7 @@ export default function WorkReveal(): JSX.Element {
       const carried = source?.dataset.carrySrc || null;
       const urls = letterImages(carried, projects, slides);
       const carriedImage = getImage(carried);
-      const blue = getComputedStyle(stage).getPropertyValue('--primary').trim() || '#1d4ed8';
+      const sepia = getComputedStyle(stage).getPropertyValue('--primary').trim() || '#3f220c';
       const dissolve = range(p, 0, 0.06);
       if (hiddenSource !== source || arrival === 0 || !carried) restoreSource();
       if (source && carried && arrival > 0 && !hiddenSource) {
@@ -161,7 +169,7 @@ export default function WorkReveal(): JSX.Element {
         ink.clearRect(0, 0, width, height);
         ink.save();
         ink.font = font;
-        ink.fillStyle = blue;
+        ink.fillStyle = sepia;
         ink.fillText(letter, x, base);
         ink.globalCompositeOperation = 'source-atop';
         cover(ink, carriedImage, box);
@@ -170,7 +178,7 @@ export default function WorkReveal(): JSX.Element {
         ink.beginPath();
         ink.rect(box.x, box.y + box.h * (1 - wipe), box.w, box.h * wipe + 1);
         ink.clip();
-        ink.fillStyle = blue;
+        ink.fillStyle = sepia;
         ink.fillRect(box.x, box.y, box.w, box.h);
         cover(ink, image, box);
         ink.restore();
@@ -181,9 +189,9 @@ export default function WorkReveal(): JSX.Element {
           const slide = slides.find((item) => item.image === urls[index]);
           ctx.save();
           ctx.globalAlpha *= labelOpacity;
-          ctx.font = `11px monospace`;
+          ctx.font = `13px Kalam, cursive`;
           ctx.textAlign = 'center';
-          ctx.fillStyle = blue;
+          ctx.fillStyle = sepia;
           ctx.fillRect(x + widths[index] / 2, base + 10, 1, 12);
           const number = project ? String(projects.filter((item) => item.kind === 'work').indexOf(project) + 1).padStart(2, '0') : '—';
           ctx.fillText(number, x + widths[index] / 2, base + 38);
@@ -192,8 +200,11 @@ export default function WorkReveal(): JSX.Element {
         }
         x += widths[index];
       });
-      ctx.fillStyle = blue;
-      ctx.fillRect(x + size * 0.05, base - dot, dot, dot);
+      ctx.fillStyle = sepia;
+      // A round full stop: a square block reads wrong beside script.
+      ctx.beginPath();
+      ctx.arc(x + size * 0.05 + dot / 2, base - dot / 2, dot / 2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
       rows.style.top = `${rowsTop - shift}px`;
       rows.querySelectorAll<HTMLElement>('[data-experience-row]').forEach((row, index) => {
@@ -209,6 +220,8 @@ export default function WorkReveal(): JSX.Element {
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     void document.fonts?.ready.then(schedule);
+    // Canvas text does not ask for a font by itself: load Tangerine, then redraw.
+    void document.fonts?.load("700 64px 'Tangerine'").then(schedule, () => {});
     schedule();
     return () => {
       disposed = true;
@@ -230,18 +243,19 @@ export default function WorkReveal(): JSX.Element {
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="relative bg-background text-foreground" style={staticView ? undefined : { height: '300svh' }}>
       <div ref={stageRef} className={staticView ? 'relative isolate px-4 py-16 sm:px-6' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
-        <h2 id="work-heading" className={staticView ? 'mx-auto mb-8 max-w-[1050px] text-[clamp(4rem,18vw,8rem)] font-black leading-none tracking-tighter text-primary' : 'sr-only'}>work.</h2>
+        <h2 id="work-heading" className={staticView ? 'mx-auto mb-8 max-w-[1050px] font-display text-[clamp(5.6rem,25vw,11.2rem)] font-bold leading-none text-primary' : 'sr-only'}>work.</h2>
         {/* First construction lines of gear a: the notebook journey begins here. */}
         {/* Static stage: its own stacking context, the drawing below the rows. Animated stage: the rows are positioned and come later, so they already paint on top. */}
-        <NotebookArt stage="exp" className={`absolute top-1/2 right-0 w-[min(100%,1200px)] -translate-y-1/2 opacity-80 max-md:hidden${staticView ? ' -z-10' : ''}`} />
+        {/* The drawing fills the stage's right ~445px; at xl the rows stop short of it (EXP_ART_ROOM), below xl it hides. */}
+        <NotebookArt stage="exp" className={`absolute top-1/2 right-0 w-[min(100%,1200px)] -translate-y-1/2 opacity-80 max-xl:hidden ${staticView ? '-z-10' : ''}`} />
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed z-50 bg-primary bg-cover bg-center opacity-0" />}
-        <div ref={rowsRef} className={staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 sm:inset-x-6 mx-auto max-w-[1050px]'}>
-          <h3 data-experience-row className="mb-6 flex items-center gap-2 font-mono text-xs text-muted-foreground"><span className="size-2 bg-primary" aria-hidden="true" />03 — experience</h3>
+        <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 sm:inset-x-6 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
+          <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — experience</h3>
           <ol>
             {experience.map((row) => (
               <li key={row.org} data-experience-row className="grid gap-2 border-t border-border py-5 md:grid-cols-[130px_1fr_180px] md:gap-5">
-                <span className="font-mono text-xs text-primary">{row.years}</span>
+                <span className="text-sm text-sanguine">{row.years}</span>
                 <div>
                   <p><strong className="text-lg font-semibold sm:text-[22px]">{row.role}</strong>{' '}<span className="text-muted-foreground md:ml-2">{row.org}</span></p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{row.line}</p>
@@ -251,7 +265,7 @@ export default function WorkReveal(): JSX.Element {
                     </ul>
                   )}
                 </div>
-                <p className="font-mono text-[11px] leading-relaxed text-muted-foreground md:text-right">{row.tags.join(' · ')}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground md:text-right">{row.tags.join(' · ')}</p>
               </li>
             ))}
           </ol>

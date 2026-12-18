@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import Chapters, { type Chapter } from '@/components/home/chapters';
 
 const chapters: Chapter[] = [
@@ -71,10 +71,35 @@ describe('<Chapters />', () => {
 
   it('puts notebook art behind a chapter and a custom title node in place of the display title', () => {
     render(<Chapters chapters={[
-      { id: 'chapter-contact', label: 'contact', number: '06', title: 'Stay Connected', titleNode: <h2 id="chapter-contact-title">custom</h2>, art: 'contact', tone: 'parchment', content: <p>cta</p> },
+      { id: 'chapter-contact', label: 'contact', number: '06', title: 'Stay Connected', titleNode: <h2 id="chapter-contact-title">custom</h2>, art: 'stack', tone: 'parchment', content: <p>cta</p> },
     ]} />);
     expect(screen.getByRole('region', { name: 'custom' })).toBeInTheDocument();
-    expect(document.querySelector('[data-notebook-stage="contact"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('[data-notebook-stage="stack"]')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('06 / contact')).toBeInTheDocument();
+  });
+
+  it('tints the page with paper shades only, no dot grid', () => {
+    let fire: IntersectionObserverCallback = () => {};
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(cb: IntersectionObserverCallback) { fire = cb; }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      const all: Chapter[] = (['paper', 'vellum', 'ivory', 'parchment'] as const).map((tone) => (
+        { id: `c-${tone}`, label: tone, tone, content: <p>{tone}</p> }
+      ));
+      const { container } = render(<Chapters chapters={all} />);
+      const backdrop = container.querySelector<HTMLElement>('div[aria-hidden]')!;
+      const seen: string[] = [];
+      for (const c of all) {
+        act(() => fire([{ isIntersecting: true, target: document.getElementById(c.id)! } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+        seen.push(backdrop.style.backgroundColor);
+        expect(backdrop.style.backgroundImage).not.toMatch(/circle/);
+      }
+      expect(seen).toEqual(['rgb(244, 234, 210)', 'rgb(241, 230, 204)', 'rgb(238, 223, 191)', 'rgb(232, 212, 168)']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

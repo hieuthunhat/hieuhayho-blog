@@ -54,4 +54,12 @@ describe('AboutCard', () => {
     expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(expect.arrayContaining(['one', 'two']));
     expect(screen.getByText('one').closest('ul')).toHaveClass('list-disc');
   });
+  it('is a sheet of paper clipped to the page, its stats in script numerals', () => {
+    const { container } = render(<AboutCard {...props} />);
+    const card = container.querySelector('[data-about-card]')!;
+    expect(card.querySelector('[data-paper-clip]')).toHaveAttribute('aria-hidden', 'true');
+    for (const stat of defaultIntro.stats) {
+      expect(screen.getAllByLabelText(stat.value)[0]).toHaveClass('font-display');
+    }
+  });
 });

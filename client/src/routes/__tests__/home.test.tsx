@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { resetProjectsCache } from '@/lib/use-projects';
+import { getSound } from '@/lib/sound';
 import Home from '../home';
 
 vi.mock('@/lib/api', () => ({
@@ -23,7 +24,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('home renders the sequence in order', async () => {
   const { container } = render(<MemoryRouter><Home /></MemoryRouter>);
   await screen.findByRole('tab', { name: /about me/ });
-  const ids = ['xin-chao', 'about', 'work', 'chapter-work', 'chapter-stack', 'chapter-contact'];
+  const ids = ['xin-chao', 'about', 'work', 'chapter-work', 'chapter-stack'];
   const sections = ids.map(id => container.querySelector(`#${id}`));
   sections.forEach(section => expect(section).toBeInTheDocument());
   sections.slice(1).forEach((section, index) => {
@@ -34,7 +35,36 @@ it('home renders the sequence in order', async () => {
   const index = screen.getByRole('navigation', { name: 'sections' });
   expect([...index.querySelectorAll('a')].map((a) => a.textContent))
     .toEqual(['02about', '03experience', '04work', '05stack', '06contact']);
-  for (const link of index.querySelectorAll('a')) {
+  const links = [...index.querySelectorAll('a')];
+  for (const link of links.slice(0, -1)) {
     expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
   }
+  // Contact is the site footer's sheet, not a home chapter.
+  expect(links.at(-1)).toHaveAttribute('href', '#site-contact');
+  expect(container.querySelector('#chapter-contact')).toBeNull();
+});
+
+it('plays the page-shift sound when the reader moves to another section', async () => {
+  const observers: { cb: IntersectionObserverCallback; els: Element[] }[] = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    els: Element[] = [];
+    constructor(cb: IntersectionObserverCallback) { observers.push({ cb, els: this.els }); }
+    observe(el: Element) { this.els.push(el); }
+    unobserve() {}
+    disconnect() {}
+  });
+  const play = vi.spyOn(getSound(), 'play');
+  render(<MemoryRouter><Home /></MemoryRouter>);
+  await screen.findByRole('tab', { name: /about me/ });
+  const into = (id: string) => act(() => {
+    const el = document.getElementById(id)!;
+    for (const o of observers) {
+      if (o.els.includes(el)) o.cb([{ isIntersecting: true, target: el } as unknown as IntersectionObserverEntry], {} as IntersectionObserver);
+    }
+  });
+
+  into('about');
+  expect(play).not.toHaveBeenCalledWith('shift');
+  into('work');
+  expect(play).toHaveBeenCalledWith('shift');
 });

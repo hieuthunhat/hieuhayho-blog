@@ -44,3 +44,35 @@ it('scrolls away with the last section instead of riding onto the footer', () =>
   });
   expect(nav.style.translate).toBe('0 -40px');
 });
+
+it('reports a change of section, not the first one in view and not the same one twice', () => {
+  let fire: IntersectionObserverCallback = () => {};
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(cb: IntersectionObserverCallback) { fire = cb; }
+    observe() {}
+    disconnect() {}
+  });
+  for (const { id } of items) {
+    const el = document.createElement('section');
+    el.id = id;
+    document.body.append(el);
+  }
+  const into = (id: string) => act(() => fire(
+    [{ isIntersecting: true, target: document.getElementById(id)! } as unknown as IntersectionObserverEntry],
+    {} as IntersectionObserver,
+  ));
+  const onActiveChange = vi.fn();
+  render(<SectionIndex items={items} onActiveChange={onActiveChange} />);
+
+  into('about');
+  expect(onActiveChange).not.toHaveBeenCalled();
+  into('work');
+  expect(onActiveChange).toHaveBeenCalledTimes(1);
+  expect(onActiveChange).toHaveBeenLastCalledWith('work');
+  into('work');
+  expect(onActiveChange).toHaveBeenCalledTimes(1);
+  into('chapter-contact');
+  expect(onActiveChange).toHaveBeenCalledTimes(2);
+  expect(onActiveChange).toHaveBeenLastCalledWith('chapter-contact');
+  expect(screen.getByRole('link', { name: '06contact' })).toHaveAttribute('aria-current', 'true');
+});

@@ -39,7 +39,7 @@ function train(a: { x: number; y: number }, module: number) {
 }
 
 const COMPOSE: Record<Stage, (pen: Pen) => void> = {
-  // White page, blue graphite: only the construction of gear a.
+  // Fresh paper, light ink: only the construction of gear a.
   exp(pen) {
     const ink = pen.ink;
     pen.construction(960, 205, 150);
