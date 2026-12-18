@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp, ease, lerp, range, usePrefersReducedMotion, useScrollProgress } from '@/lib/scroll-stage';
 import { useIntro } from '@/lib/use-intro';
+import { GREETING_PORTRAIT } from '@/content/default-intro';
 import { bootSession, createBootSound } from '@/lib/boot-sound';
 import AboutCard from './about-card';
 import { createGreetingCanvas } from './greeting-canvas';
@@ -283,6 +284,15 @@ export default function Greeting(): JSX.Element {
               <span className="block" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hiếu</span>
               <span className="-mt-[.06em] ml-[1.2em] block text-[#0b1240]" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>
             </div>
+            <figure data-greeting-portrait className="absolute right-[7vw] top-[12%] w-[clamp(120px,20vw,340px)]" style={{ transform: `translateX(${(1 - in1) * 40 + out1 * 4}vw)` }}>
+              <div className="relative border border-white/45 p-2">
+                {['-left-1.5 -top-1.5 border-l border-t', '-right-1.5 -top-1.5 border-r border-t', '-bottom-1.5 -left-1.5 border-b border-l', '-bottom-1.5 -right-1.5 border-b border-r'].map((corner) => <span key={corner} className={`absolute size-3 border-white ${corner}`} />)}
+                <div className="aspect-[4/5] overflow-hidden rounded-[18px] bg-white/10" style={GREETING_PORTRAIT ? undefined : { backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,.16) 0 1px, transparent 1px 9px)' }}>
+                  {GREETING_PORTRAIT && <img src={GREETING_PORTRAIT} alt="" decoding="async" className="h-full w-full object-cover" />}
+                </div>
+              </div>
+              <figcaption className="mt-2 font-mono text-[11px] tracking-widest text-white/80">fig. 00 — portrait</figcaption>
+            </figure>
           </div>
         </>}
       </div>

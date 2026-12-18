@@ -1,5 +1,8 @@
 import type { IntroInput } from '@/lib/types';
 
+// Portrait in the greeting panel's frame. null shows a hatched placeholder until the owner sends the photo.
+export const GREETING_PORTRAIT: string | null = null;
+
 // Shown until an intro is saved in /admin/intro, or when /api/intro is unreachable.
 export const defaultIntro: IntroInput = {
   slides: [

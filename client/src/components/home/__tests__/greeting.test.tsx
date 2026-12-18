@@ -211,6 +211,15 @@ describe('animated greeting timeline', () => {
     expect(screen.queryByText('booting hieu.dev')).toBeNull();
   });
 
+  it('shows a portrait frame with a placeholder until a photo is set', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
+    const { container } = render(<Greeting />);
+    const frame = container.querySelector<HTMLElement>('[data-greeting-portrait]');
+    expect(frame).not.toBeNull();
+    expect(frame).toHaveTextContent('fig. 00 — portrait');
+    expect(frame!.querySelector('img')).toBeNull();
+  });
+
   it('labels the panel in English', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
     render(<Greeting />);
