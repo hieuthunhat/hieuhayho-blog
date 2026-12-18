@@ -12,7 +12,7 @@ export const defaultIntro: IntroInput = {
     {
       label: 'study',
       body: 'I’m studying Software Engineering at Hanoi University (HANU). I started in 2022, just as AI was beginning to show up in everyday tools and people were asking whether learning to code still made sense. It didn’t shake my decision — I wanted to build software, and I still do.\n\nThere I learned what I lean on every day: data structures and algorithms, building apps end to end, designing databases, and the foundations of AI.',
-      // Hanoi University gate — Amenoc, Wikimedia Commons, CC0.
+      // Hanoi University main gate — photo supplied by the owner (2026-12-18).
       image: '/intro/hanoi-university-gate.jpg',
     },
     {
