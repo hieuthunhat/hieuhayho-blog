@@ -22,12 +22,31 @@ describe('Footer', () => {
     expect(container.querySelector('footer')).toBeInTheDocument();
   });
 
-  it('shows the logo mark instead of the "H" placeholder', () => {
+  it('shows the owner name and back to top', () => {
+    renderFooter();
+    expect(screen.getByText('Nguyễn Trọng Hiếu')).toBeInTheDocument();
+    expect(screen.getByText(/software engineer in Hà Nội — building web products end to end\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /back to top/ })).toHaveAttribute('href', '#');
+    expect(screen.getByText(/© 2026 Nguyễn Trọng Hiếu · made with care · Hà Nội/)).toBeInTheDocument();
+    const timeline = within(screen.getByRole('list', { name: 'timeline' }));
+    expect(timeline.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2022HANU', '2025Avada', '2026now']);
+  });
+
+  it('draws the notebook sheet behind the info', () => {
     const { container } = renderFooter();
-    const mark = container.querySelector('img[src="/brand/logo-mark.svg"]');
-    expect(mark).toBeInTheDocument();
-    expect(mark).toHaveAttribute('alt', '');
-    expect(screen.queryByText('H')).not.toBeInTheDocument();
+    const sheet = container.querySelector('[data-notebook-stage="footer"]');
+    expect(sheet).toHaveAttribute('aria-hidden', 'true');
+    expect(sheet?.textContent).toContain('pondo che move ogni cosa');
+    expect(container.querySelector('img[src="/brand/logo-mark.svg"]')).toBeNull();
+  });
+
+  it('numbers the margin notes i to viii across pages and elsewhere', () => {
+    renderFooter();
+    const pages = screen.getByRole('navigation', { name: 'pages' });
+    const elsewhere = screen.getByRole('navigation', { name: 'elsewhere' });
+    expect(pages).toHaveTextContent(/^pagesi\.homeii\.blogiii\.contactiv\.projects/);
+    expect(elsewhere).toHaveTextContent(/^elsewherev\./);
+    expect(within(elsewhere).getByRole('link', { name: /Email/ })).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
   });
 
   it('has no on-this-page column (the section index covers it)', () => {
