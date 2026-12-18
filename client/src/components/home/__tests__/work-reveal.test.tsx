@@ -65,6 +65,17 @@ it('reduced motion renders the final state', async () => {
   await waitFor(() => expect(api.intro.get).toHaveBeenCalled());
 });
 
+it('keeps the notebook art behind the experience rows in the static layout', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  const { container } = render(<WorkReveal />);
+  const art = container.querySelector<SVGElement>('svg.notebook-art')!;
+  // The static stage is its own stacking context and the drawing sits below its in-flow rows.
+  expect(art.getAttribute('class')).toMatch(/(^|\s)-z-10(\s|$)/);
+  expect(art.parentElement!.className).toMatch(/(^|\s)isolate(\s|$)/);
+  expect(art.parentElement!.className).toMatch(/(^|\s)relative(\s|$)/);
+  await waitFor(() => expect(api.intro.get).toHaveBeenCalled());
+});
+
 it('keeps the HANU row in step with the study slide', () => {
   const hanu = experience.find(row => row.org === 'HANU')!;
   const study = defaultIntro.slides[1].body;

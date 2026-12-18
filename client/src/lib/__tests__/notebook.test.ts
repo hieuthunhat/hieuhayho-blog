@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawStage, STAGE_SIZE, type Stage } from '@/lib/notebook/stages';
+import css from '@/globals.css?raw';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
@@ -31,10 +32,29 @@ describe('drawStage', () => {
     expect(s.textContent).toContain('f. 7 r.');
   });
 
+  // The footer is on every public page and is built before first paint: hatching must only
+  // cover the shapes it shades, not the whole rotated bounding circle of their gear.
+  it.each<[Stage, number]>([['stack', 450_000], ['contact', 700_000], ['footer', 1_000_000]])('keeps the %s drawing under %i characters of markup', (stage, budget) => {
+    const s = svg();
+    drawStage(s, stage);
+    expect(s.innerHTML.length).toBeLessThan(budget);
+  });
+
   it('marks strokes for the draw-in', () => {
     const s = svg();
     drawStage(s, 'stack');
     expect(s.querySelectorAll('.ln').length).toBeGreaterThan(10);
     expect(s.querySelector('.ln')).toHaveAttribute('pathLength', '1');
+  });
+});
+
+describe('notebook drawing styles', () => {
+  // Strokes carry their own opacity attribute (the sanguine wash is ~0.25); a CSS `opacity`
+  // on `.ln` would override it and paint the wash at full strength.
+  it('never sets a CSS opacity on stroke paths, in any motion mode', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const offending = rules.filter(([, selector, body]) =>
+      selector.split(',').some((s) => /\.notebook-art\b[^,]*\.ln\b/.test(s)) && /(^|;|\s)opacity\s*:/.test(body));
+    expect(offending.map(([, selector]) => selector.trim())).toEqual([]);
   });
 });

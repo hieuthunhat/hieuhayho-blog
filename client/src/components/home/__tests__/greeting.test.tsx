@@ -161,6 +161,41 @@ describe('animated greeting timeline', () => {
     expect(screen.getByRole('button', { name: 'Eng' })).toBeInTheDocument();
   });
 
+  it('puts keyboard focus on the choice once the bar is full; arrows move it, Enter picks', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const play = vi.fn();
+    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(0); frame(2000);
+    const vie = screen.getByRole('button', { name: 'Vie' });
+    const eng = screen.getByRole('button', { name: 'Eng' });
+    expect(vie).toHaveFocus();
+    fireEvent.keyDown(vie, { key: 'ArrowRight' });
+    expect(eng).toHaveFocus();
+    fireEvent.keyDown(eng, { key: 'ArrowLeft' });
+    expect(vie).toHaveFocus();
+    fireEvent.keyDown(vie, { key: 'ArrowRight' });
+    // A native button turns Enter into a click.
+    fireEvent.click(eng);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(bootSound.bootSession.lang).toBe('en');
+  });
+
+  it('leaves focus alone when the visitor is already on something', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play: vi.fn() });
+    const frame = manualFrames();
+    const outside = document.createElement('a');
+    outside.href = '#x';
+    document.body.append(outside);
+    render(<Greeting />);
+    outside.focus();
+    frame(0); frame(2000);
+    expect(outside).toHaveFocus();
+    outside.remove();
+  });
+
   it('picks a language with the V and E keys once the bar is full', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const play = vi.fn();

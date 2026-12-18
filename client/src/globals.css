@@ -344,10 +344,13 @@ html[data-area='admin'] body {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .notebook-art .ln,
+  /* No opacity on .ln: strokes keep their own opacity attribute (the sanguine wash is faint). */
+  .notebook-art .ln {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
   .notebook-art .fade,
   .notebook-art text {
-    stroke-dashoffset: 0;
     opacity: 1;
     transition: none;
   }

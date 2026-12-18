@@ -135,7 +135,10 @@ export class Pen {
         const o2 = this.jr(0.45);
         const [x1, y1] = at(u, v + o1);
         const [x2, y2] = at(u + L, v + o2);
-        d += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        // The row spans the box's whole rotated circle: drop strokes wholly beside the box
+        // (the clip would hide them anyway) so the markup stays proportional to the shape.
+        const beside = (x1 < x && x2 < x) || (x1 > x + w && x2 > x + w) || (y1 < y && y2 < y) || (y1 > y + h && y2 > y + h);
+        if (!beside) d += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
         u += L + 1 + this.rnd() * 3.5;
       }
     }
@@ -173,8 +176,18 @@ export class Pen {
         this.line(g, cx + Math.cos(a) * r1 + sg * ox, cy + Math.sin(a) * r1 + sg * oy, cx + Math.cos(a) * r2 + sg * ox * 1.6, cy + Math.sin(a) * r2 + sg * oy * 1.6, 0.9);
       }
       if (shade) {
-        const clip = this.clip((c) => this.el('path', { d: `M${cx + Math.cos(a) * r1} ${cy + Math.sin(a) * r1}L${cx + Math.cos(a) * r2 + ox * 1.6} ${cy + Math.sin(a) * r2 + oy * 1.6}L${cx + Math.cos(a) * r2 - ox * 1.6} ${cy + Math.sin(a) * r2 - oy * 1.6}Z` }, c));
-        this.hatch(g, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, gap: 2.2, angle: 60, len: [4, 8], width: 0.45, clip, opacity: 0.8 });
+        const pts = [
+          [cx + Math.cos(a) * r1, cy + Math.sin(a) * r1],
+          [cx + Math.cos(a) * r2 + ox * 1.6, cy + Math.sin(a) * r2 + oy * 1.6],
+          [cx + Math.cos(a) * r2 - ox * 1.6, cy + Math.sin(a) * r2 - oy * 1.6],
+        ];
+        const clip = this.clip((c) => this.el('path', { d: `M${pts.map(([px, py]) => `${px} ${py}`).join('L')}Z` }, c));
+        const xs = pts.map((p) => p[0]);
+        const ys = pts.map((p) => p[1]);
+        const bx = Math.min(...xs);
+        const by = Math.min(...ys);
+        // Hatch the spoke's own box, not the whole gear: a thin spoke inside the gear's box drew ~7k clipped strokes.
+        this.hatch(g, { x: bx, y: by, w: Math.max(...xs) - bx, h: Math.max(...ys) - by, gap: 2.2, angle: 60, len: [4, 8], width: 0.45, clip, opacity: 0.8 });
       }
     }
     return g;

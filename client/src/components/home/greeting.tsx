@@ -120,6 +120,15 @@ export default function Greeting(): JSX.Element {
   const chooseRef = useRef(choose);
   chooseRef.current = choose;
 
+  // Keyboard visitors land on the choice (Space/Enter pick, ←/→ move, ↓ scrolls past the boot),
+  // unless they are already focused on something else.
+  useEffect(() => {
+    if (!waiting) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    bootRef.current?.querySelector<HTMLButtonElement>('[data-boot-choice]')?.focus({ preventScroll: true });
+  }, [waiting]);
+
   useEffect(() => {
     if (staticMode || !booting) return;
     soundRef.current = createBootSound();
