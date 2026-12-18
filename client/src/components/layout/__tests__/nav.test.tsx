@@ -12,6 +12,7 @@ vi.mock('@/lib/api', () => ({
 }));
 
 import { api } from '@/lib/api';
+import { getSound, resetSoundForTests } from '@/lib/sound';
 
 function renderNav(initialEntries = ['/']) {
   return render(
@@ -48,6 +49,22 @@ describe('<Nav />', () => {
     renderNav(['/blogs']);
     const writing = screen.getByRole('link', { name: 'writing' });
     expect(writing).toHaveAttribute('aria-current', 'page');
+    expect(writing.className).toMatch(/text-sanguine/);
+  });
+
+  it('has a sound toggle', () => {
+    renderNav();
+    expect(screen.getByRole('button', { name: 'sound on' })).toBeInTheDocument();
+  });
+
+  it('unlocks sound on the first click anywhere', () => {
+    resetSoundForTests();
+    vi.stubGlobal('AudioContext', class { resume = () => Promise.resolve(); createGain = () => ({ gain: {}, connect: (n: unknown) => n }); createDynamicsCompressor = () => ({ connect: (n: unknown) => n }); destination = {}; });
+    renderNav();
+    expect(getSound().unlocked).toBe(false);
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(getSound().unlocked).toBe(true);
+    vi.unstubAllGlobals();
   });
 
   it('shows an unread-messages pill linking to the inbox for the admin', async () => {

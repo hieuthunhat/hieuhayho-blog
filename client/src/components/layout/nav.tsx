@@ -2,6 +2,8 @@ import { Link, NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-provider';
 import { useUnreadMessages } from '@/lib/use-unread-messages';
+import { useGestureUnlock } from '@/lib/sound';
+import SoundToggle from './sound-toggle';
 
 const baseLinks = [
   { to: '/#work', label: 'work' },
@@ -9,9 +11,14 @@ const baseLinks = [
   { to: '/contact', label: 'contact' },
 ];
 
+// Ink links; the current page and hover in sanguine with a pen underline.
+const LINK = 'text-ink/85 transition-colors hover:text-sanguine';
+
 export default function Nav() {
   const { isAdmin } = useAuth();
   const unread = useUnreadMessages(isAdmin);
+  // Visitors who skip the home intro unlock sound with their first click or key, on any page.
+  useGestureUnlock();
   const links = isAdmin
     ? [...baseLinks, { to: '/admin', label: 'admin' }]
     : baseLinks;
@@ -21,20 +28,20 @@ export default function Nav() {
     // greeting plays (`data-home-intro`, set by greeting.tsx). Keyboard focus
     // (:focus-visible) brings it back; plain focus must not, because a clicked
     // nav link keeps focus after navigating home.
-    <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-blue-100 bg-white/85 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-white/70 in-data-[page-tone=dark]:bg-white! in-data-[home-intro]:-translate-y-full has-focus-visible:translate-y-0!">
+    <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-sepia/20 bg-paper/90 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-paper/75 in-data-[page-tone=dark]:bg-paper! in-data-[home-intro]:-translate-y-full has-focus-visible:translate-y-0!">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-4">
         <Link to="/" className="flex items-center gap-2.5">
           <img src="/brand/logo-mark.svg" alt="" className="size-8 rounded-md" />
-          <span className="sr-only text-sm font-semibold text-blue-950 sm:not-sr-only">hieu.dev</span>
+          <span className="sr-only text-base font-bold text-ink sm:not-sr-only">hieu.dev</span>
         </Link>
 
-        <ul className="flex gap-4 text-sm font-medium text-blue-950 sm:gap-6">
+        <ul className="flex items-center gap-4 text-[17px] text-ink sm:gap-6">
           {links.map((l) => {
             const isAnchor = l.to.includes('#');
             if (isAnchor) {
               return (
                 <li key={l.label}>
-                  <a href={l.to} className="text-blue-900/80 transition-colors hover:text-blue-700">
+                  <a href={l.to} className={LINK}>
                     {l.label}
                   </a>
                 </li>
@@ -45,10 +52,7 @@ export default function Nav() {
                 <NavLink
                   to={l.to}
                   className={({ isActive }) =>
-                    cn(
-                      'text-blue-900/80 transition-colors hover:text-blue-700',
-                      isActive && 'text-blue-700'
-                    )
+                    cn(LINK, isActive && 'text-sanguine underline decoration-sanguine decoration-2 underline-offset-[6px]')
                   }
                 >
                   {l.label}
@@ -67,6 +71,9 @@ export default function Nav() {
               </Link>
             </li>
           )}
+          <li>
+            <SoundToggle />
+          </li>
         </ul>
       </div>
     </nav>

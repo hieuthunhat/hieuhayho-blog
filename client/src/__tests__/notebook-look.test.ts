@@ -45,7 +45,6 @@ const PENDING = new Set([
   '/src/components/home/work-grid.tsx',
   '/src/components/home/work-reveal.tsx',
   '/src/components/layout/footer.tsx',
-  '/src/components/layout/nav.tsx',
   '/src/components/layout/page-header.tsx',
   '/src/components/layout/route-area.tsx',
   '/src/lib/notebook/draw.ts',
