@@ -76,7 +76,7 @@ function SiteFooter() {
             Nguyễn Trọng Hiếu
           </p>
           <p
-            style={at(648, 128, { '--s': cqw(21) })}
+            style={at(648, 120, { '--s': cqw(21) })}
             className={cn('mt-2 mb-8 max-w-md text-lg font-medium leading-snug min-[860px]:m-0 min-[860px]:max-w-none min-[860px]:whitespace-nowrap min-[860px]:text-[length:var(--s)]', placed)}
           >
             software engineer in Hà Nội — building web products end to end.

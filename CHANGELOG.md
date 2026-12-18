@@ -6,6 +6,13 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 ### Added
 
+- Home boot: clicks and keys before the bar reaches 100% do nothing; at 100% two buttons, `Vie` / `Eng` (also `V`/`E`, arrows + Enter), start the boot sound and draw `xin chào` or `hello`.
+- Home greeting panel: a portrait frame (placeholder hatch until `GREETING_PORTRAIT` in `content/default-intro.ts` is set).
+- Home notebook journey: from experience on, each chapter's paper ages (white → vellum → ivory → parchment) and gains a procedural Leonardo-style drawing (construction lines, gears, sanguine wash, tempietto, mirror-written Italian notes) that draws in on first view; hidden below 768px, static under reduced motion.
+- Home section titles (highlight projects, personal projects, stack, chapters): uppercase Cormorant display titles with an ink reveal and a sanguine underline; more space and a divider between the two project groups.
+- Home stack chips link to each technology's site.
+- Home contact: "say hello" becomes "Stay Connected", handwritten and cycling through Italiano, Tiếng Việt, Français, Español and Deutsch.
+- Footer: a notebook page — the full drawing with the name, tagline, page and social links, a 2022 → 2026 timeline and the colophon handwritten over it; one column below 860px.
 - Admin post editor rebuilt on Tiptap v3 with Markdown in/out and a Write/Preview toggle; ⌘S saves. Preview uses the same article component as the public page.
 - Shared `PageHeader` / `SectionHeader`, `PostArticle`, and `MarkdownContent` components.
 - Editor text color and highlight: separate "Text color" and "Highlight" buttons (fixed 6-color palettes) in the toolbar and selection menu, ⌘⇧H toggles a yellow highlight. Stored in the Markdown as `<span data-color>` / `<mark data-color>`; the public page renders only those palette tags plus bare `<strong>`/`<em>`, and any other HTML stays dropped.
@@ -28,6 +35,8 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 ### Changed
 
+- Home about card: a longer "about me", study and hobby as tight bullet lists (`- ` lines in an intro body render as a list), the HANU experience row uses the study wording, and tabs jump instantly with a shorter scroll stretch and a faster slide transition.
+- Home contact chapter is parchment with sepia ink instead of night blue.
 - Home content refresh: a shorter "about me" slide; the "study" slide adds what HANU taught (DSA, app development, database design, AI) over a brighter campus-gate photo; the third slide is now "hobby" (psychology books, coding for fun, history). The NodeJS Developer role at Avada runs 2025 — 2026 and lists what it covered (features end to end, feature and database design, Shopify integrations, support tickets); the three Avada projects end Dec 2026. Project names link to the app or live site, replacing the separate "app store"/"live" links. The stack card keeps Koa, GraphQL, Spring Boot (new), Firebase, PostgreSQL, React and an AI row without Codex, OpenAI or Gemini. `/contact` and the home contact section list a phone number.
 - Logo: the "H" placeholder in the header and footer and Vite's default favicon are replaced by the hieu.dev mark (a figure writing at a desk, flat blue screen-print). The full-size mark is at `/brand/logo.svg`.
 - Home: stack chips no longer show project counts, the contact section lists the email once, and the footer drops its "on this page" column.

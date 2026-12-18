@@ -220,6 +220,18 @@ describe('animated greeting timeline', () => {
     expect(frame!.querySelector('img')).toBeNull();
   });
 
+  it('keeps the portrait frame above the second line on short screens', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
+    const { container } = render(<Greeting />);
+    const frame = container.querySelector<HTMLElement>('[data-greeting-portrait]')!;
+    // Line 2 starts at the panel's vertical centre: the frame (caption included) ends above it,
+    // and its width is capped by the height left above, measured on the panel (a size container).
+    expect(frame.className).toMatch(/bottom-\[calc\(50%\+/);
+    expect(frame.className).not.toMatch(/top-\[/);
+    expect(frame.className).toMatch(/cqh/);
+    expect(frame.parentElement!.className).toMatch(/@container\/panel|\[container-type:size\]/);
+  });
+
   it('labels the panel in English', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
     render(<Greeting />);
