@@ -338,17 +338,26 @@ const RIGHT_EDGE = deckle(113, 24);
 function drawRoller(c: CanvasRenderingContext2D, L: Layout, cy: number, tied: boolean): void {
   const { x, w, d } = L.scroll;
   const x0 = x - d * 0.12, x1 = x + w + d * 0.12;
+  // The roll is the same old paper as the sheet: the scan first, then the cylinder's light and shade.
+  const scan = ready('paper');
+  if (scan) {
+    drawCover(c, scan, x0, cy - d / 2, x1 - x0, d);
+  } else {
+    c.fillStyle = PAPER;
+    c.fillRect(x0, cy - d / 2, x1 - x0, d);
+  }
   const body = c.createLinearGradient(0, cy - d / 2, 0, cy + d / 2);
-  body.addColorStop(0, '#7a5e36');
-  body.addColorStop(0.22, '#d9c08c');
-  body.addColorStop(0.4, '#f0e0b6');
-  body.addColorStop(0.7, '#b09060');
-  body.addColorStop(1, '#3e2c16');
+  body.addColorStop(0, 'rgba(48,30,12,.78)');
+  body.addColorStop(0.2, 'rgba(70,44,18,.18)');
+  body.addColorStop(0.36, 'rgba(255,240,205,.16)');
+  body.addColorStop(0.5, 'rgba(70,44,18,0)');
+  body.addColorStop(0.72, 'rgba(60,36,14,.32)');
+  body.addColorStop(1, 'rgba(24,14,5,.85)');
   c.fillStyle = body;
-  c.beginPath(); c.rect(x0, cy - d / 2, x1 - x0, d); c.fill();
+  c.fillRect(x0, cy - d / 2, x1 - x0, d);
   // Ends: the rolled layers, a dark core.
   for (const ex of [x0, x1]) {
-    c.fillStyle = '#9c7f50';
+    c.fillStyle = '#b8955e';
     c.beginPath(); c.ellipse(ex, cy, d * 0.2, d / 2, 0, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(70,45,20,.55)';
     c.lineWidth = Math.max(0.5, d * 0.03);
