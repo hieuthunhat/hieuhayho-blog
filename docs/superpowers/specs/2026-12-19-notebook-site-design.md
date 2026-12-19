@@ -130,6 +130,14 @@ The live intro (`site/intro`), projects (`/api/projects`) and posts come from Fi
 
 Approved by the owner on 2026-12-19.
 
+## Owner revisions (2026-12-19, after the first build)
+
+- **Realism, hybrid.** The intro looked like a cartoon; it is now drawn on canvas in chiaroscuro over real photo textures: a walnut desk (ambientCG Wood060, CC0) and one scan of old paper (Wikimedia Commons "Old paper6.jpg", public domain). Credits in `client/public/textures/README.md`.
+- **One paper everywhere.** The intro's sheet, the scroll's rollers, the page, every card and the intro stage after the zoom are the same scan, aligned to the viewport; no second shade of paper.
+- **Period details only.** Nothing modern on the public site: the about card is sealed with red wax (no paper clip); tabs are ink rules, not pills; arrows are plain, not round buttons; photos sit in ink frames, square; ratings read `4.9/5` (no star glyph); tags and tools are ink words, not chips; the nav mark is toned as a print.
+- **One filter on every picture.** All public `<img>` are toned like an old print by candlelight (`sepia .45, saturate .68, contrast 1.06, brightness .95`, base layer in `globals.css`); admin is untouched.
+- **Capitals.** Every sentence, paragraph and label opens with a capital letter (supersedes the lowercase labels above, e.g. `Light the candle`, `Write a letter`). Database labels are capitalised at display (`lib/cap-first.ts`); mid-sentence words and diagram point letters (a, b, c) stay lowercase.
+
 ## Left to the builder
 
 Exact drawing of desk, candle, scroll and quill; light technique (canvas vs SVG) and flicker maths; zoom/unroll/writing timings (whole intro after the second click ≈ 4–6 s); the Hello letterforms (a quill path, in the Tangerine spirit); sound files or synthesis recipes and volumes; paper texture; exact sizes and breakpoints of each layout; how the panel morph adapts to paper; how the chapter tones vary.
