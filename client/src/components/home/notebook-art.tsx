@@ -6,11 +6,12 @@ import { cn } from '@/lib/utils';
 /**
  * A decorative notebook drawing for one journey stage. Built once on mount; it draws
  * itself in (construction → outlines → hatching → sanguine → notes, globals.css
- * `.notebook-art`) the first time it scrolls into view.
+ * `.notebook-art`) the first time it scrolls into view, or when `drawn` says so if given.
  */
-export default function NotebookArt({ stage, className }: { stage: Stage; className?: string }): JSX.Element {
+export default function NotebookArt({ stage, className, drawn: forced }: { stage: Stage; className?: string; drawn?: boolean }): JSX.Element {
   const ref = useRef<SVGSVGElement>(null);
-  const drawn = useInView(ref);
+  const inView = useInView(ref);
+  const drawn = forced ?? inView;
   useLayoutEffect(() => {
     if (ref.current) drawStage(ref.current, stage);
   }, [stage]);

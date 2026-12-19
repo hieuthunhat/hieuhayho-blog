@@ -7,25 +7,36 @@ export const IRON_GALL = '#33210f';
 
 export type InkBox = { x: number; y: number; w: number; h: number };
 
+export type InkSegment = { x1: number; y1: number; x2: number; y2: number; width: number };
+
+/** The strokes as short ink segments in the box: thick on downstrokes, hairline on upstrokes. */
+export function inkSegments(strokes: ReadonlyArray<ReadonlyArray<Pt>>, box: InkBox): InkSegment[] {
+  const at = ([px, py]: Pt): Pt => [box.x + px * box.w, box.y + py * box.h];
+  const thick = box.h * 0.042, thin = box.h * 0.008;
+  const out: InkSegment[] = [];
+  for (const stroke of strokes) {
+    for (let i = 1; i < stroke.length; i++) {
+      const [x1, y1] = at(stroke[i - 1]), [x2, y2] = at(stroke[i]);
+      const down = clamp((y2 - y1) / (Math.hypot(x2 - x1, y2 - y1) || 1));
+      out.push({ x1, y1, x2, y2, width: lerp(thin, thick, down) });
+    }
+  }
+  return out;
+}
+
 /**
  * Write strokes (unit-box points) into a box in iron-gall ink: thick on downstrokes, hairline
  * on upstrokes. Shared by the intro's Hello (candle-scene.ts) and the Work section's "work.".
  */
 export function drawInk(c: CanvasRenderingContext2D, strokes: Pt[][], box: InkBox, ink: string = IRON_GALL): void {
-  const at = ([px, py]: Pt): Pt => [box.x + px * box.w, box.y + py * box.h];
-  const thick = box.h * 0.042, thin = box.h * 0.008;
   c.save();
   c.lineCap = 'round';
   c.lineJoin = 'round';
   // Opaque ink: segments overlap at their round caps, and any transparency would bead.
   c.strokeStyle = ink;
-  for (const stroke of strokes) {
-    for (let i = 1; i < stroke.length; i++) {
-      const [ax, ay] = at(stroke[i - 1]), [bx, by] = at(stroke[i]);
-      const down = clamp((by - ay) / (Math.hypot(bx - ax, by - ay) || 1));
-      c.lineWidth = lerp(thin, thick, down);
-      c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
-    }
+  for (const { x1, y1, x2, y2, width } of inkSegments(strokes, box)) {
+    c.lineWidth = width;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
   }
   c.restore();
 }

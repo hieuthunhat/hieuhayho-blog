@@ -1,38 +1,100 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { api } from '@/lib/api';
 import { defaultIntro } from '@/content/default-intro';
 import { experience } from '@/content/experience';
 import { seedProjects } from '@/content/seed-projects';
 import { resetProjectsCache } from '@/lib/use-projects';
-import WorkReveal, { letterImages } from '../work-reveal';
+import WorkReveal, { printImages, stageLayout } from '../work-reveal';
 
 vi.mock('@/lib/api', () => ({ api: { projects: { list: vi.fn() }, intro: { get: vi.fn() } } }));
 
 beforeEach(() => {
   resetProjectsCache();
+  vi.mocked(api.projects.list).mockClear();
+  vi.mocked(api.intro.get).mockClear();
   vi.mocked(api.projects.list).mockResolvedValue(seedProjects);
   vi.mocked(api.intro.get).mockResolvedValue({ ...defaultIntro, updatedAt: '2026-12-17T00:00:00.000Z' });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-it('letterImages puts the carried photo on o', () => {
-  expect(letterImages('/projects/aov-post-purchase-upsell.jpg', seedProjects, defaultIntro.slides)).toEqual([
-    '/projects/aov-checkout-upsell.jpg', '/projects/aov-post-purchase-upsell.jpg',
+const reduce = () => vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+
+// A 2d context that accepts every call: enough for the animated stage to stay animated.
+const stubContext = () => new Proxy({}, {
+  get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : () => {}),
+  set: () => true,
+}) as unknown as CanvasRenderingContext2D;
+
+it('printImages puts the carried photo first and never repeats', () => {
+  const items = printImages('/projects/aov-post-purchase-upsell.jpg', seedProjects, defaultIntro.slides);
+  expect(items.map((item) => item.src)).toEqual([
+    '/projects/aov-post-purchase-upsell.jpg', '/projects/aov-checkout-upsell.jpg',
     '/projects/avada-shop-sim.jpg', '/intro/reading.jpg',
   ]);
+  expect(items[0].carried).toBe(true);
+  expect(items.slice(1).every((item) => !item.carried)).toBe(true);
 });
 
-it('letterImages never repeats and pads with null', () => {
-  expect(letterImages(null, [], [])).toEqual([null, null, null, null]);
-  expect(letterImages('carry', [
+it('printImages drops what is missing', () => {
+  expect(printImages(null, [], [])).toEqual([]);
+  expect(printImages('carry', [
     { ...seedProjects[0], image: 'carry' }, { ...seedProjects[0], image: 'unique' },
     { ...seedProjects[0], image: 'unique' }, { ...seedProjects[0], kind: 'personal', image: 'excluded' },
-  ], [{ label: 'study', body: '', image: 'unique' }])).toEqual(['unique', 'carry', null, null]);
+  ], [{ label: 'study', body: '', image: 'unique' }]).map((item) => item.src)).toEqual(['carry', 'unique']);
 });
 
-it('renders letters without a carry source', async () => {
+it('labels a print with the project number and name', () => {
+  const items = printImages(null, seedProjects, defaultIntro.slides);
+  expect(items[1].label).toMatch(/^\d\d · /);
+  expect(items[1].label).toContain(items[1].alt);
+  expect(items[1].label).toBe('02 · AOV.ai Checkout Upsell');
+  expect(items.at(-1)!.label).toMatch(/^— · /);
+});
+
+it('static view pins every print with a wax seal', async () => {
+  reduce();
+  const { container } = render(<WorkReveal />);
+  await waitFor(() => expect(container.querySelectorAll('[data-work-prints] li').length).toBeGreaterThan(0));
+  const prints = [...container.querySelectorAll('[data-work-prints] li')];
+  prints.forEach((print) => {
+    expect(print.querySelector('[data-testid="wax-seal"]')).not.toBeNull();
+    expect(print.querySelector('img')!.getAttribute('alt')).not.toBe('');
+  });
+});
+
+it('a broken print hides itself, seal and all', async () => {
+  reduce();
+  const { container } = render(<WorkReveal />);
+  await waitFor(() => expect(container.querySelector('[data-work-prints] li img')).not.toBeNull());
+  const first = container.querySelector('[data-work-prints] li')!;
+  fireEvent.error(first.querySelector('img')!);
+  expect(first).not.toBeVisible();
+});
+
+it('writes "work." in ink, never fills it with photos', () => {
+  reduce();
+  const { container } = render(<WorkReveal />);
+  const word = container.querySelector('svg[data-work-word]')!;
+  expect(word).toHaveAttribute('aria-hidden', 'true');
+  expect(word.querySelectorAll('line').length).toBeGreaterThan(50);
+  expect(word.querySelector('image, pattern')).toBeNull();
+});
+
+it('lets the page paper show through the section', () => {
+  const { container } = render(<WorkReveal />);
+  expect(container.querySelector('section#work')!.className.split(/\s+/)).not.toContain('bg-background');
+});
+
+it('keeps the experience drawing undrawn while the prints are on stage', () => {
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(stubContext());
+  const { container } = render(<WorkReveal />);
+  expect(container.querySelector('canvas')).not.toBeNull();
+  expect(container.querySelector('svg.notebook-art')).not.toHaveAttribute('data-drawn');
+});
+
+it('renders without a carry source', async () => {
   render(<WorkReveal />);
   expect(document.querySelector('[data-carry-source]')).toBeNull();
   expect(screen.getByRole('heading', { level: 2, name: 'Work.' })).toBeVisible();
@@ -92,4 +154,16 @@ it('keeps the HANU row in step with the study slide', () => {
   expect(study).toContain(hanu.line);
   expect(hanu.points?.length).toBe(2);
   hanu.points!.forEach(point => expect(study).toContain(point));
+});
+
+it.each([[360, 680], [390, 844], [768, 1024], [1024, 768], [1280, 680], [1440, 900], [1920, 1080]])('at %ix%i the prints stay clear of the word, of each other and of the section index', (width, height) => {
+  const { box, prints } = stageLayout(width, height, 4);
+  const overlaps = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  prints.forEach((print, i) => {
+    expect(overlaps(print, box)).toBe(false);
+    prints.slice(i + 1).forEach((other) => expect(overlaps(print, other)).toBe(false));
+    expect(print.x).toBeGreaterThanOrEqual(width >= 1280 ? 160 : 0);
+    expect(print.x + print.w).toBeLessThanOrEqual(width);
+  });
 });

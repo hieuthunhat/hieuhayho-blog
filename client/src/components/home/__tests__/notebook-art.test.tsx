@@ -27,4 +27,12 @@ describe('<NotebookArt />', () => {
     act(() => fire([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
     expect(svg).toHaveAttribute('data-drawn');
   });
+
+  it('lets its owner decide when to draw', () => {
+    const { container, rerender } = render(<NotebookArt stage="exp" drawn={false} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg).not.toHaveAttribute('data-drawn');
+    rerender(<NotebookArt stage="exp" drawn />);
+    expect(svg).toHaveAttribute('data-drawn');
+  });
 });
