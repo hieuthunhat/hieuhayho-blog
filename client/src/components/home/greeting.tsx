@@ -280,6 +280,8 @@ export default function Greeting(): JSX.Element {
       <h1 className="sr-only">Hello — I'm Hieu, a Software Engineer</h1>
       <div ref={stageRef} className={staticMode ? 'relative bg-paper pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
         style={staticMode ? undefined : { backgroundColor: background }}>
+        {/* Once the room has given way to the page, the stage is the site's one sheet of old paper. */}
+        {!staticMode && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper" style={{ opacity: toPaper }} />}
         {canvasMissing ? (
           <div aria-hidden="true" className="mx-auto mb-12 max-w-5xl px-6 text-center font-display text-[clamp(7rem,22vw,15rem)] font-bold leading-none text-ink">Hello</div>
         ) : (
@@ -330,7 +332,7 @@ export default function Greeting(): JSX.Element {
             <figure data-greeting-portrait className="absolute bottom-[calc(50%+16px)] right-[7vw] w-[min(clamp(120px,20vw,340px),calc((42cqh_-_58px)*0.8_+_18px))]" style={{ transform: `translateX(${(1 - in1) * 40 + out1 * 4}vw)` }}>
               <div className="relative border border-ink/45 p-2">
                 {['-left-1.5 -top-1.5 border-l border-t', '-right-1.5 -top-1.5 border-r border-t', '-bottom-1.5 -left-1.5 border-b border-l', '-bottom-1.5 -right-1.5 border-b border-r'].map((corner) => <span key={corner} className={`absolute size-3 border-ink ${corner}`} />)}
-                <div className="aspect-[4/5] overflow-hidden rounded-[18px] bg-ink/5" style={GREETING_PORTRAIT ? undefined : { backgroundImage: `repeating-linear-gradient(135deg, rgba(${INK_RGB},.16) 0 1px, transparent 1px 9px)` }}>
+                <div className="aspect-[4/5] overflow-hidden border border-ink/70 bg-ink/5 outline outline-1 outline-offset-[3px] outline-ink/30" style={GREETING_PORTRAIT ? undefined : { backgroundImage: `repeating-linear-gradient(135deg, rgba(${INK_RGB},.16) 0 1px, transparent 1px 9px)` }}>
                   {GREETING_PORTRAIT && <img src={GREETING_PORTRAIT} alt="" decoding="async" className="h-full w-full object-cover" />}
                 </div>
               </div>

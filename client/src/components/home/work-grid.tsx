@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Fragment } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProjects } from '@/lib/use-projects';
 import { formatPeriod } from '@/lib/project-format';
@@ -78,7 +78,7 @@ function ProjectCard({ project: p }: { project: Project }) {
           </div>
           <div className="shrink-0 text-right text-xs text-muted-foreground">
             <p>{formatPeriod(p.startDate, p.endDate)}</p>
-            {p.github && p.github.stars > 0 && <p>★ {p.github.stars}</p>}
+            {p.github && p.github.stars > 0 && <p>{p.github.stars} {p.github.stars === 1 ? 'star' : 'stars'}</p>}
           </div>
         </div>
         {summary && <p className="mt-2 text-sm text-ink/80">{summary}</p>}
@@ -90,10 +90,12 @@ function ProjectCard({ project: p }: { project: Project }) {
           </ul>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-          {p.tags.map((t) => (
-            <Badge key={t} variant="outline" className="rounded-[3px] border-ink/40 text-xs font-normal">
-              {t}
-            </Badge>
+          {/* Tags as a scribe would list them: words in ink, a red point between. */}
+          {p.tags.map((t, i) => (
+            <Fragment key={t}>
+              {i > 0 && <span aria-hidden className="text-sanguine">·</span>}
+              <span className="text-xs italic text-ink/75">{t}</span>
+            </Fragment>
           ))}
           {repo && (
             <span className="ml-auto">

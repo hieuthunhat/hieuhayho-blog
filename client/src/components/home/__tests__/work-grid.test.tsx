@@ -107,7 +107,7 @@ describe('<WorkGrid />', () => {
     // summary is empty, so the GitHub description is shown
     expect(within(personal).getByText('Pixel battles from GitHub.')).toBeInTheDocument();
     expect(within(personal).getByText('TypeScript')).toBeInTheDocument();
-    expect(within(personal).getByText('★ 12')).toBeInTheDocument();
+    expect(within(personal).getByText('12 stars')).toBeInTheDocument();
     expect(within(personal).getByRole('link', { name: /code/i })).toHaveAttribute(
       'href',
       'https://github.com/me/battle'

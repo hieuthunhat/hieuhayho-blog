@@ -2,7 +2,7 @@ import { newTools, stack } from '@/content/stack';
 
 export default function ToolsCard() {
   return (
-    // A sheet of paper over the chapter's drawing, so the chips never sit on its lines.
+    // A sheet of paper over the chapter's drawing, so the tools never sit on its lines.
     <div className="mb-6 rounded-[3px] bg-card text-sm text-card-foreground shadow-[0_1px_2px_rgb(58_36_16/0.12),0_12px_28px_-14px_rgb(58_36_16/0.4)]">
       <div className="p-6">
         <dl>
@@ -15,7 +15,7 @@ export default function ToolsCard() {
                 <span className="mr-2 text-sanguine">{String(index + 1).padStart(2, '0')}</span>
                 {area}
               </dt>
-              <dd className="flex min-w-0 flex-wrap gap-2">
+              <dd className="flex min-w-0 flex-wrap gap-x-5 gap-y-1">
                 {tools.map(({ name, href }) => (
                   <a
                     key={name}
@@ -23,11 +23,11 @@ export default function ToolsCard() {
                     target="_blank"
                     rel="noreferrer"
                     data-tool
-                    className="group inline-flex items-center gap-1.5 rounded-[3px] border border-ink/50 px-2.5 py-1 text-base text-ink transition-colors hover:border-sanguine hover:text-sanguine focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group inline-flex items-baseline gap-1 text-base text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-sanguine hover:decoration-sanguine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine"
                   >
                     <span>{name}</span>
                     {newTools.has(name) && (
-                      <span className="rounded-[2px] bg-sanguine px-1 text-[11px] leading-4 text-paper">
+                      <span className="-translate-y-1.5 text-[11px] italic text-sanguine">
                         new
                       </span>
                     )}

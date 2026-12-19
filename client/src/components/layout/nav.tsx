@@ -31,7 +31,7 @@ export default function Nav() {
     <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-sepia/20 bg-paper/90 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-paper/75 in-data-[page-tone=dark]:bg-paper! in-data-[home-intro]:-translate-y-full has-focus-visible:translate-y-0!">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-4">
         <Link to="/" className="flex items-center gap-2.5">
-          <img src="/brand/logo-mark.svg" alt="" className="size-8 rounded-md" />
+          <img src="/brand/logo-mark.svg" alt="" className="size-8 border border-ink/60 p-[2px] grayscale sepia contrast-125" />
           <span className="sr-only text-base font-bold text-ink sm:not-sr-only">hieu.dev</span>
         </Link>
 
@@ -65,7 +65,7 @@ export default function Nav() {
               <Link
                 to="/admin/messages"
                 aria-label={`${unread} unread message${unread === 1 ? '' : 's'}`}
-                className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+                className="whitespace-nowrap text-sm italic text-sanguine underline decoration-sanguine/60 underline-offset-4 transition-colors hover:text-ink"
               >
                 {unread > 99 ? '99+' : unread} new
               </Link>

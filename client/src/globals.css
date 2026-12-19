@@ -211,6 +211,11 @@ pre {
   html {
     @apply font-sans;
   }
+  /* Every picture on the public site is toned like an old print by candlelight: warmed toward
+     sepia, colour dulled, a touch of contrast. In the base layer, so a utility on one image wins. */
+  html:not([data-area='admin']) img {
+    filter: sepia(0.45) saturate(0.68) contrast(1.06) brightness(0.95);
+  }
 }
 /* Tiptap editor surface (admin). Typography comes from PROSE_CLASSES; these
    rules cover what only exists while editing. Unlayered on purpose so they win
