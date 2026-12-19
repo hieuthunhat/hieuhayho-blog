@@ -1,25 +1,60 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { defaultIntro } from '@/content/default-intro';
 import { api } from '@/lib/api';
 import type { Intro } from '@/lib/types';
-import Greeting from '../greeting';
+import * as scrollStage from '@/lib/scroll-stage';
+import { getSound, resetSoundForTests } from '@/lib/sound';
+import * as candleScene from '../candle-scene';
+import { HELLO_DONE, TIMING } from '../candle-scene';
+import Greeting, { introReducer, introSession, type IntroPhase } from '../greeting';
 
 vi.mock('@/lib/api', () => ({ api: { intro: { get: vi.fn().mockResolvedValue(null) } } }));
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  introSession.done = false;
+  resetSoundForTests();
 });
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
+describe('introReducer', () => {
+  const at = (phase: IntroPhase, litAt: number | null = null, openAt: number | null = null) => ({ phase, mounted: 0, litAt, openAt });
+
+  it('ignores a press before the scene has faded in', () => {
+    expect(introReducer(at('dark'), { type: 'press', at: TIMING.fadeIn - 0.1 }).phase).toBe('dark');
+  });
+  it('lights the candle on a press once faded in', () => {
+    expect(introReducer(at('dark'), { type: 'press', at: TIMING.fadeIn })).toEqual(at('lit', TIMING.fadeIn));
+  });
+  it('ignores a second press before "unroll the scroll" shows', () => {
+    expect(introReducer(at('lit', 2), { type: 'press', at: 2 + TIMING.litReady - 0.1 }).phase).toBe('lit');
+  });
+  it('opens the scroll on a press once the prompt shows', () => {
+    expect(introReducer(at('lit', 2), { type: 'press', at: 2 + TIMING.litReady })).toEqual(at('opening', 2, 2 + TIMING.litReady));
+  });
+  it('finishes when Hello is written', () => {
+    expect(introReducer(at('opening', 2, 3), { type: 'written' }).phase).toBe('done');
+  });
+  it('skips on a scroll before the first press', () => {
+    expect(introReducer(at('dark'), { type: 'scroll' }).phase).toBe('skipped');
+  });
+  it.each<IntroPhase>(['lit', 'opening'])('ignores scrolling while %s (the page is locked)', (phase) => {
+    expect(introReducer(at(phase, 2, 3), { type: 'scroll' }).phase).toBe(phase);
+  });
+  it.each<IntroPhase>(['done', 'skipped'])('ignores presses once %s', (phase) => {
+    expect(introReducer(at(phase, 2, 3), { type: 'press', at: 99 }).phase).toBe(phase);
+  });
+});
+
 describe('Greeting', () => {
-  it('has one h1 with the greeting name', () => {
+  it('has one h1 that reads Hello and the name', () => {
     render(<Greeting />);
-    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "Hello — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
@@ -28,26 +63,13 @@ describe('Greeting', () => {
     expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
   });
 
-  it('reduced motion renders the final state', async () => {
-    vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
-      matches: query === '(prefers-reduced-motion: reduce)',
-      addEventListener: vi.fn(), removeEventListener: vi.fn(),
-    })));
-    const { container } = render(<Greeting />);
-    expect(container.querySelector('canvas')).toBeNull();
-    expect(screen.queryByText('booting hieu.dev')).toBeNull();
-    expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe('');
-    expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
-    expect(document.documentElement.dataset.pageTone).toBeUndefined();
-    expect(document.documentElement.dataset.homeIntro).toBeUndefined();
-  });
-
-  it('works without canvas support', async () => {
+  it('without canvas shows a handwritten Hello on paper, and the about card', async () => {
     const { container } = render(<Greeting />);
     expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
     expect(container.querySelector('canvas')).toBeNull();
-    expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe('');
-    expect(screen.getByText('chào.')).toBeVisible();
+    expect(container.querySelector<HTMLElement>('#hello')?.style.height).toBe('');
+    expect(screen.getByText('Hello')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
   });
 
   it('greeting clears page tone on unmount', () => {
@@ -57,24 +79,185 @@ describe('Greeting', () => {
   });
 });
 
-// Keep the real AboutCard contract, but isolate scroll input and canvas drawing.
-import * as scrollStage from '@/lib/scroll-stage';
-import * as greetingCanvas from '../greeting-canvas';
-import * as bootSound from '@/lib/boot-sound';
-
-// Drive requestAnimationFrame by hand: frame(ms) runs the queued callbacks at that time.
+// Drive requestAnimationFrame and the clock by hand: frame(ms) sets performance.now() and runs the queue.
 function manualFrames() {
   let queue: FrameRequestCallback[] = [];
+  let now = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { queue.push(cb); return queue.length; });
   vi.stubGlobal('cancelAnimationFrame', () => { queue = []; });
-  return (ms: number) => act(() => { const run = queue; queue = []; run.forEach((cb) => cb(ms)); });
+  return (ms: number) => act(() => { now = ms; const run = queue; queue = []; run.forEach((cb) => cb(ms)); });
 }
 
-describe('animated greeting timeline', () => {
+describe('candle intro', () => {
+  let draw: Mock<(s: candleScene.SceneState) => void>;
+  let resize: Mock<() => void>;
+  let sound: ReturnType<typeof getSound>;
   beforeEach(() => {
-    bootSound.bootSession.done = false;
-    bootSound.bootSession.lang = 'vi';
-    vi.spyOn(greetingCanvas, 'createGreetingCanvas').mockReturnValue({ draw: vi.fn(), resize: vi.fn() });
+    draw = vi.fn(); resize = vi.fn();
+    vi.spyOn(candleScene, 'createCandleScene').mockReturnValue({ draw, resize });
+    sound = getSound();
+    vi.spyOn(sound, 'unlock').mockImplementation(() => {});
+    vi.spyOn(sound, 'fire').mockImplementation(() => {});
+    vi.spyOn(sound, 'play').mockImplementation(() => {});
+  });
+
+  const light = (frame: (ms: number) => void) => {
+    frame(1300);
+    fireEvent.click(screen.getByRole('button', { name: /light the candle/ }));
+  };
+  const unroll = (frame: (ms: number) => void) => {
+    light(frame);
+    frame(2400);
+    fireEvent.click(screen.getByRole('button', { name: /unroll the scroll/ }));
+  };
+
+  it('offers "light the candle" once the scene has faded in; the press lights it and starts the fire', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(0);
+    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    light(frame);
+    expect(sound.unlock).toHaveBeenCalledTimes(1);
+    expect(sound.fire).toHaveBeenCalledWith('full');
+    frame(1500);
+    expect(screen.queryByRole('button', { name: /unroll the scroll/ })).toBeNull();
+    frame(2400);
+    expect(screen.getByRole('button', { name: /unroll the scroll/ })).toBeInTheDocument();
+    expect(draw.mock.lastCall![0]).toMatchObject({ lit: expect.closeTo(1.1, 5), open: null });
+  });
+
+  it('a double press on the candle does not open the scroll', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(1300);
+    const button = screen.getByRole('button', { name: /light the candle/ });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    frame(1400);
+    expect(sound.play).not.toHaveBeenCalled();
+    expect(draw.mock.lastCall![0].open).toBeNull();
+  });
+
+  it('the second press unrolls with its sound, the quill scratches while writing, and the fire settles after Hello', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    unroll(frame);
+    expect(sound.play).toHaveBeenCalledWith('unroll');
+    frame(2400 + TIMING.write[0] * 1000 + 16);
+    expect(sound.play).toHaveBeenCalledWith('scratch', { seconds: TIMING.write[1] - TIMING.write[0] });
+    expect(sound.fire).not.toHaveBeenCalledWith('ambient');
+    frame(2400 + HELLO_DONE * 1000 + 16);
+    expect(sound.fire).toHaveBeenLastCalledWith('ambient');
+    expect(sound.play).toHaveBeenCalledTimes(2);
+  });
+
+  it('locks scrolling from the first press until Hello is written', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(1000);
+    expect(document.documentElement.dataset.introLock).toBeUndefined();
+    light(frame);
+    expect(document.documentElement.dataset.introLock).toBe('');
+    const wheel = new WheelEvent('wheel', { cancelable: true });
+    window.dispatchEvent(wheel);
+    expect(wheel.defaultPrevented).toBe(true);
+    frame(2400);
+    fireEvent.click(screen.getByRole('button', { name: /unroll the scroll/ }));
+    expect(document.documentElement.dataset.introLock).toBe('');
+    frame(2400 + HELLO_DONE * 1000 + 16);
+    expect(document.documentElement.dataset.introLock).toBeUndefined();
+    const later = new WheelEvent('wheel', { cancelable: true });
+    window.dispatchEvent(later);
+    expect(later.defaultPrevented).toBe(false);
+  });
+
+  it('scrolling before the first press skips to the end state, silently', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    const { rerender } = render(<Greeting />);
+    frame(500);
+    progress.mockReturnValue(0.05);
+    rerender(<Greeting />);
+    frame(600);
+    expect(sound.unlock).not.toHaveBeenCalled();
+    expect(sound.fire).not.toHaveBeenCalled();
+    expect(draw.mock.lastCall![0].open).toBeGreaterThanOrEqual(HELLO_DONE);
+    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+  });
+
+  it('leaving home mid-intro puts the fire out and releases the page', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    const { unmount } = render(<Greeting />);
+    unroll(frame);
+    unmount();
+    expect(sound.fire).toHaveBeenLastCalledWith('off');
+    expect(document.documentElement.dataset.introLock).toBeUndefined();
+  });
+
+  it('a resize redraws the same moment instead of restarting', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    light(frame);
+    frame(2000);
+    const before = draw.mock.lastCall![0];
+    act(() => { window.dispatchEvent(new Event('resize')); });
+    expect(resize).toHaveBeenCalled();
+    expect(draw.mock.lastCall![0]).toMatchObject({ lit: before.lit, open: before.open });
+  });
+
+  it('coming back to home in the same page load shows the end state, with no prompt and no fire', () => {
+    introSession.done = true;
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(2000);
+    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(draw.mock.lastCall![0].open).toBeGreaterThanOrEqual(HELLO_DONE);
+    expect(sound.fire).not.toHaveBeenCalled();
+  });
+
+  it('puts keyboard focus on the prompt when nothing else has it', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    render(<Greeting />);
+    frame(1300);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /light the candle/ }));
+  });
+
+  it('has its own sound toggle while the nav is hidden', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const { container } = render(<Greeting />);
+    expect(container.querySelector('#hello button[aria-label="sound on"]')).not.toBeNull();
+  });
+
+  it('reduced motion draws the lit desk with Hello once: no prompt, no lock, no sound', () => {
+    vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+    const { container } = render(<Greeting />);
+    expect(draw).toHaveBeenCalledWith(expect.objectContaining({ still: true }));
+    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(container.querySelector<HTMLElement>('#hello')?.style.height).toBe('');
+    expect(document.documentElement.dataset.introLock).toBeUndefined();
+    expect(document.documentElement.dataset.pageTone).toBeUndefined();
+    expect(document.documentElement.dataset.homeIntro).toBeUndefined();
+    expect(sound.unlock).not.toHaveBeenCalled();
+  });
+
+  it('writes the panel in ink on paper, not white on blue', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.3);
+    const { container } = render(<Greeting />);
+    expect(screen.getByText("I'm Hieu")).toBeInTheDocument();
+    expect(screen.getByText('a Software Engineer')).toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(/2563eb|text-white|blue/);
   });
 
   it('sets the dark tone before sp .6 and clears it on paper and unmount', () => {
@@ -104,146 +287,6 @@ describe('animated greeting timeline', () => {
     expect(document.documentElement.dataset.homeIntro).toBe('');
     unmount();
     expect(document.documentElement.dataset.homeIntro).toBeUndefined();
-  });
-
-  it('fills the boot bar, then offers Vie and Eng; Eng plays the sound and draws hello', () => {
-    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    const play = vi.fn();
-    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
-    const frame = manualFrames();
-    render(<Greeting />);
-    const create = vi.mocked(greetingCanvas.createGreetingCanvas);
-    const draw = create.mock.results[0].value.draw;
-    frame(0); frame(1000);
-    expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Eng' })).toBeNull();
-    frame(2000);
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Vie' })).toBeInTheDocument();
-    expect(screen.queryByText('press any key')).toBeNull();
-    // Shortcuts, Tab and other letters are not a choice; the word waits.
-    fireEvent.keyDown(window, { key: 'r', metaKey: true });
-    fireEvent.keyDown(window, { key: 'Tab' });
-    fireEvent.keyDown(window, { key: 'x' });
-    fireEvent.pointerDown(window);
-    frame(2500);
-    expect(play).not.toHaveBeenCalled();
-    expect(draw).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Eng' }));
-    expect(play).toHaveBeenCalledTimes(1);
-    expect(bootSound.bootSession.lang).toBe('en');
-    expect(create.mock.lastCall![1]).toEqual({ word: 'hello' });
-    expect(screen.getByRole('heading', { level: 1, name: "hello — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Eng' })).toBeNull();
-    frame(2600); frame(3000); frame(3100);
-    expect(screen.queryByText('booting hieu.dev')).toBeNull();
-    // The word starts from the top of its timeline once the bar has faded.
-    expect(draw).toHaveBeenCalled();
-    expect(draw.mock.calls[0][0]).toBeLessThan(0.5);
-    expect(draw.mock.calls[0][1]).toBe(0);
-    expect(bootSound.bootSession.done).toBe(true);
-  });
-
-  it('ignores presses before the bar is full', () => {
-    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    const play = vi.fn();
-    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
-    const frame = manualFrames();
-    render(<Greeting />);
-    frame(0); frame(500);
-    fireEvent.pointerDown(window);
-    fireEvent.keyDown(window, { key: 'v' });
-    fireEvent.keyDown(window, { key: 'Enter' });
-    expect(play).not.toHaveBeenCalled();
-    frame(1900); frame(2300);
-    expect(play).not.toHaveBeenCalled();
-    expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Eng' })).toBeInTheDocument();
-  });
-
-  it('puts keyboard focus on the choice once the bar is full; arrows move it, Enter picks', () => {
-    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    const play = vi.fn();
-    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
-    const frame = manualFrames();
-    render(<Greeting />);
-    frame(0); frame(2000);
-    const vie = screen.getByRole('button', { name: 'Vie' });
-    const eng = screen.getByRole('button', { name: 'Eng' });
-    expect(vie).toHaveFocus();
-    fireEvent.keyDown(vie, { key: 'ArrowRight' });
-    expect(eng).toHaveFocus();
-    fireEvent.keyDown(eng, { key: 'ArrowLeft' });
-    expect(vie).toHaveFocus();
-    fireEvent.keyDown(vie, { key: 'ArrowRight' });
-    // A native button turns Enter into a click.
-    fireEvent.click(eng);
-    expect(play).toHaveBeenCalledTimes(1);
-    expect(bootSound.bootSession.lang).toBe('en');
-  });
-
-  it('leaves focus alone when the visitor is already on something', () => {
-    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play: vi.fn() });
-    const frame = manualFrames();
-    const outside = document.createElement('a');
-    outside.href = '#x';
-    document.body.append(outside);
-    render(<Greeting />);
-    outside.focus();
-    frame(0); frame(2000);
-    expect(outside).toHaveFocus();
-    outside.remove();
-  });
-
-  it('picks a language with the V and E keys once the bar is full', () => {
-    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    const play = vi.fn();
-    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
-    const frame = manualFrames();
-    render(<Greeting />);
-    frame(0); frame(2000);
-    fireEvent.keyDown(window, { key: 'E' });
-    expect(play).toHaveBeenCalledTimes(1);
-    expect(bootSound.bootSession.lang).toBe('en');
-    fireEvent.keyDown(window, { key: 'v' });
-    expect(play).toHaveBeenCalledTimes(1);
-    expect(bootSound.bootSession.lang).toBe('en');
-  });
-
-  it('scrolling before choosing skips the boot with xin chào and no sound', () => {
-    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    const play = vi.fn();
-    vi.spyOn(bootSound, 'createBootSound').mockReturnValue({ play });
-    const frame = manualFrames();
-    const { rerender } = render(<Greeting />);
-    frame(0); frame(2000);
-    progress.mockReturnValue(0.05);
-    rerender(<Greeting />);
-    expect(screen.queryByText('booting hieu.dev')).toBeNull();
-    expect(play).not.toHaveBeenCalled();
-    expect(bootSound.bootSession.lang).toBe('vi');
-    expect(screen.getByRole('heading', { level: 1, name: "xin chào — I'm Hieu, a Software Engineer" })).toBeInTheDocument();
-  });
-
-  it('boots once per page load', () => {
-    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    bootSound.bootSession.done = true;
-    render(<Greeting />);
-    expect(screen.queryByText('booting hieu.dev')).toBeNull();
-  });
-
-  it('shows a boot progress bar before the word, gone once the visitor scrolls', () => {
-    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
-    const { rerender } = render(<Greeting />);
-    expect(screen.getByText('booting hieu.dev')).toBeInTheDocument();
-    expect(screen.getByText('0%')).toBeInTheDocument();
-    progress.mockReturnValue(0.05);
-    rerender(<Greeting />);
-    expect(screen.queryByText('booting hieu.dev')).toBeNull();
-    progress.mockReturnValue(0);
-    rerender(<Greeting />);
-    expect(screen.queryByText('booting hieu.dev')).toBeNull();
   });
 
   it('shows a portrait frame with a placeholder until a photo is set', () => {
@@ -278,7 +321,7 @@ describe('animated greeting timeline', () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.42);
     const { rerender, container } = render(<Greeting />);
     expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
-    expect(container.querySelector<HTMLElement>('#xin-chao')?.style.height).toBe(`${defaultIntro.slides.length * 90 + 480}svh`);
+    expect(container.querySelector<HTMLElement>('#hello')?.style.height).toBe(`${defaultIntro.slides.length * 90 + 480}svh`);
     for (const index of [1, 2, 1, 0]) {
       progress.mockReturnValue(0.42 + (index + 0.5) * 0.58 / defaultIntro.slides.length);
       rerender(<Greeting />);
@@ -295,7 +338,7 @@ describe('animated greeting timeline', () => {
     vi.stubGlobal('scrollTo', scrollTo);
     const user = userEvent.setup();
     const { rerender, container } = render(<Greeting />);
-    const section = container.querySelector<HTMLElement>('#xin-chao')!;
+    const section = container.querySelector<HTMLElement>('#hello')!;
     // Section top at the page top, 7311px tall: a span whose slide starts fall between pixels.
     vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({ top: 0, height: 7311 + window.innerHeight } as DOMRect);
     for (const index of [1, 2, 0]) {

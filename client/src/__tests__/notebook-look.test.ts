@@ -22,13 +22,8 @@ const VIETNAMESE = /[ăđơưĂĐƠƯ\u1EA0-\u1EF9]/;
 const BLUEPRINT = /\bblue-\d|#2563eb|#60a5fa|#1d4ed8|#3552a8|#172554|\bbg-white\b/i;
 const OLD_FONTS = /Geist|Cormorant|Dancing Script|Italianno/;
 
-// Old intro, deleted when the candle intro replaces it (plan Task 5).
-const LEGACY = new Set(['/src/components/home/greeting-canvas.ts', '/src/components/home/greeting.tsx']);
-
 // Not restyled yet: each plan task removes the files it restyles.
 const PENDING = new Set([
-  '/src/components/home/greeting-canvas.ts',
-  '/src/components/home/greeting.tsx',
   '/src/components/home/notebook-art.tsx',
   '/src/components/home/stat-count.ts',
   '/src/components/layout/route-area.tsx',
@@ -42,11 +37,11 @@ describe('notebook look', () => {
     expect(files.length).toBeGreaterThan(30);
   });
 
-  it.each(files.filter((p) => !LEGACY.has(p)))('%s has no Vietnamese diacritics', (path) => {
+  it.each(files)('%s has no Vietnamese diacritics', (path) => {
     expect(sources[path]).not.toMatch(VIETNAMESE);
   });
 
-  it.each(files.filter((p) => !LEGACY.has(p)))('%s loads none of the removed fonts', (path) => {
+  it.each(files)('%s loads none of the removed fonts', (path) => {
     expect(sources[path]).not.toMatch(OLD_FONTS);
   });
 

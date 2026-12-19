@@ -24,7 +24,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('home renders the sequence in order', async () => {
   const { container } = render(<MemoryRouter><Home /></MemoryRouter>);
   await screen.findByRole('tab', { name: /about me/ });
-  const ids = ['xin-chao', 'about', 'work', 'chapter-work', 'chapter-stack'];
+  const ids = ['hello', 'about', 'work', 'chapter-work', 'chapter-stack'];
   const sections = ids.map(id => container.querySelector(`#${id}`));
   sections.forEach(section => expect(section).toBeInTheDocument());
   sections.slice(1).forEach((section, index) => {
