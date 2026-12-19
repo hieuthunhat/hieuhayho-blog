@@ -18,7 +18,7 @@ export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
 const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, sheet: 72 };
 
 // Drawings sit on the page tone (no paper of their own: a paper rect would show the
-// svg's edge); the sheet's parchment and vignette are CSS on the footer.
+// svg's edge); every page, footer included, is the same plain paper.
 const PAGE: Record<Stage, Omit<PageOptions, 'w' | 'h'>> = {
   exp: { ink: '#3a2410' },
   work: { ink: '#2f2a40' },

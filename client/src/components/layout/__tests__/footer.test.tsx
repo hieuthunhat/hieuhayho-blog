@@ -21,6 +21,14 @@ const sheet = (container: HTMLElement) => container.querySelector<HTMLElement>('
 const strip = (container: HTMLElement) => within(container.querySelector<HTMLElement>('[data-sheet-strip]')!);
 
 describe('Footer (the contact sheet)', () => {
+  it.each(['/blogs', '/contact'])('is the same plain sheet as home on %s', (path) => {
+    const { container } = renderFooter(path);
+    const classes = sheet(container).className.split(/\s+/);
+    expect(classes).not.toContain('bg-parchment');
+    expect(classes.some((c) => c.startsWith('shadow-[inset'))).toBe(false);
+    expect(classes).toContain('border-t');
+  });
+
   it.each(['/admin', '/admin/login', '/admin/posts/abc/edit'])('is hidden on admin route %s', (path) => {
     const { container } = renderFooter(path);
     expect(container.querySelector('footer')).toBeNull();
