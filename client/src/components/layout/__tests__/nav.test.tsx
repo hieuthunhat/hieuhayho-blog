@@ -62,7 +62,7 @@ describe('<Nav />', () => {
     vi.stubGlobal('AudioContext', class { resume = () => Promise.resolve(); createGain = () => ({ gain: {}, connect: (n: unknown) => n }); createDynamicsCompressor = () => ({ connect: (n: unknown) => n }); destination = {}; });
     renderNav();
     expect(getSound().unlocked).toBe(false);
-    window.dispatchEvent(new Event('pointerdown'));
+    window.dispatchEvent(new Event('pointerup'));
     expect(getSound().unlocked).toBe(true);
     vi.unstubAllGlobals();
   });

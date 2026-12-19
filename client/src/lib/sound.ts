@@ -4,20 +4,18 @@ import { useEffect, useSyncExternalStore } from 'react';
  * Every sound on the site (spec 2026-12-19-notebook-site-design.md, "Sound"): the candle's
  * fire, the scroll unrolling, the quill scratching, and a paper shift between home chapters.
  * Nothing plays before the visitor's first click or key: browsers block it, and it would be
- * rude. A recorded file in client/public/sounds wins when it is there; otherwise each cue is
- * synthesised with Web Audio. One page-wide instance; mute is remembered in localStorage.
+ * rude. Each cue is synthesised with Web Audio; a recorded file in client/public/sounds is
+ * used instead only when it is listed in SOUND_FILES (none ship, and an unlisted cue costs no
+ * request). One page-wide instance; mute is remembered in localStorage, and a visitor who
+ * asks for reduced motion starts muted until they turn sound on.
  */
 
 export type Cue = 'unroll' | 'scratch' | 'shift';
 export type FireLevel = 'off' | 'full' | 'ambient';
 type Name = Cue | 'fire';
 
-export const SOUND_FILES: Record<Name, string> = {
-  fire: '/sounds/fire.mp3',
-  unroll: '/sounds/unroll.mp3',
-  scratch: '/sounds/scratch.mp3',
-  shift: '/sounds/shift.mp3',
-};
+/** Recorded overrides, e.g. `unroll: '/sounds/unroll.mp3'`. Empty: every cue is synthesised. */
+export const SOUND_FILES: Partial<Record<Name, string>> = {};
 export const MUTE_KEY = 'hieu.sound.muted';
 export const SHIFT_GAP_MS = 600;
 
@@ -25,9 +23,11 @@ const FIRE_GAIN: Record<Exclude<FireLevel, 'off'>, number> = { full: 0.35, ambie
 const CUE_GAIN: Record<Cue, number> = { unroll: 0.25, scratch: 0.22, shift: 0.12 };
 
 export type Sound = {
-  /** Call inside a click/tap/key handler. Idempotent; creates the AudioContext. */
+  /** Call inside a click/tap/key handler. Creates the AudioContext once, resumes it if suspended. */
   unlock(): void;
   readonly unlocked: boolean;
+  /** Unlocked and the browser has let the context run. */
+  readonly running: boolean;
   /** One-shot cue; silent when locked or muted. `shift` plays at most once per SHIFT_GAP_MS. */
   play(cue: Cue, opts?: { seconds?: number }): void;
   /** The candle's fire. Its level is remembered: muting silences it, unmuting lights it again. */
@@ -37,8 +37,18 @@ export type Sound = {
   subscribe(listener: () => void): () => void;
 };
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** The stored choice wins; with none, reduced motion means no sound until the visitor enables it. */
 function readMuted(): boolean {
-  try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(MUTE_KEY); } catch { /* storage blocked */ }
+  if (stored === '1') return true;
+  if (stored === '0') return false;
+  return prefersReducedMotion();
 }
 
 function writeMuted(muted: boolean): void {
@@ -139,8 +149,9 @@ function createSound(): Sound {
   // SPA's index.html fallback) means "no file", and the cue is synthesised instead.
   const file = (name: Name): Promise<AudioBuffer | null> => {
     const context = ctx;
-    if (!context) return Promise.resolve(null);
-    return (files[name] ??= fetch(SOUND_FILES[name])
+    const url = SOUND_FILES[name];
+    if (!context || !url) return Promise.resolve(null);
+    return (files[name] ??= fetch(url)
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .then((bytes) => (bytes ? context.decodeAudioData(bytes) : null))
       .catch(() => null));
@@ -182,11 +193,18 @@ function createSound(): Sound {
 
   return {
     get unlocked() { return ctx !== null; },
+    get running() { return ctx?.state === 'running'; },
     get muted() { return muted; },
 
     unlock() {
       const AudioCtor = typeof window === 'undefined' ? undefined : window.AudioContext;
-      if (ctx || !AudioCtor) return;
+      // A context made outside a real activation (iOS counts pointerup, not pointerdown)
+      // stays suspended: every later gesture gets another chance to resume it.
+      if (ctx) {
+        if (ctx.state !== 'running') void ctx.resume().catch(() => {});
+        return;
+      }
+      if (!AudioCtor) return;
       try { ctx = new AudioCtor(); } catch { return; }
       void ctx.resume().catch(() => {});
       master = ctx.createGain();
@@ -263,22 +281,22 @@ export function useSoundMuted(): [boolean, (muted: boolean) => void] {
   return [muted, sound.setMuted];
 }
 
+const GESTURES = ['pointerup', 'keydown'] as const;
+
 /**
  * Visitors who skip the intro never press its candle: their first click or key anywhere
- * unlocks sound for the page shifts. Listens once, in the capture phase.
+ * unlocks sound for the page shifts. `pointerup`, not `pointerdown`: on touch only the
+ * former is a user activation. Listens in the capture phase until the context is running.
  */
 export function useGestureUnlock(): void {
   useEffect(() => {
-    const unlock = () => {
-      getSound().unlock();
-      window.removeEventListener('pointerdown', unlock, true);
-      window.removeEventListener('keydown', unlock, true);
-    };
-    window.addEventListener('pointerdown', unlock, true);
-    window.addEventListener('keydown', unlock, true);
-    return () => {
-      window.removeEventListener('pointerdown', unlock, true);
-      window.removeEventListener('keydown', unlock, true);
-    };
+    const stop = () => GESTURES.forEach((type) => window.removeEventListener(type, unlock, true));
+    function unlock() {
+      const sound = getSound();
+      sound.unlock();
+      if (sound.running) stop();
+    }
+    GESTURES.forEach((type) => window.addEventListener(type, unlock, true));
+    return stop;
   }, []);
 }

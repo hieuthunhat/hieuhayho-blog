@@ -1,13 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MUTE_KEY, resetSoundForTests } from '@/lib/sound';
+import { getSound, MUTE_KEY, resetSoundForTests } from '@/lib/sound';
 import SoundToggle from '../sound-toggle';
 
 beforeEach(() => {
   localStorage.clear();
   resetSoundForTests();
 });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('<SoundToggle />', () => {
   it('starts on and mutes on click, remembering it', async () => {
@@ -30,5 +31,16 @@ describe('<SoundToggle />', () => {
     resetSoundForTests();
     render(<SoundToggle />);
     expect(screen.getByRole('button', { name: 'sound off' })).toBeInTheDocument();
+  });
+
+  it('turning sound on unlocks audio, the reduced-motion visitor\'s way in', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
+    resetSoundForTests();
+    const unlock = vi.spyOn(getSound(), 'unlock');
+    render(<SoundToggle />);
+    await userEvent.click(screen.getByRole('button', { name: 'sound off' }));
+    expect(screen.getByRole('button', { name: 'sound on' })).toBeInTheDocument();
+    expect(unlock).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(MUTE_KEY)).toBe('0');
   });
 });

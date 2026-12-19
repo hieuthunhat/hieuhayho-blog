@@ -1,9 +1,11 @@
-import { useSoundMuted } from '@/lib/sound';
+import { getSound, useSoundMuted } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 
 /**
  * The site's mute switch: a quill, struck through when muted. Every toggle on the page
- * shares one state (lib/sound.ts), remembered for the next visit.
+ * shares one state (lib/sound.ts), remembered for the next visit. Turning sound on is itself
+ * a gesture, so it also unlocks audio (a reduced-motion visitor starts muted, never pressed
+ * the candle, and this is how they enable sound).
  */
 export default function SoundToggle({ className }: { className?: string }): JSX.Element {
   const [muted, setMuted] = useSoundMuted();
@@ -12,7 +14,10 @@ export default function SoundToggle({ className }: { className?: string }): JSX.
       type="button"
       aria-label={muted ? 'sound off' : 'sound on'}
       title={muted ? 'sound off — click to turn on' : 'sound on — click to mute'}
-      onClick={() => setMuted(!muted)}
+      onClick={() => {
+        if (muted) getSound().unlock();
+        setMuted(!muted);
+      }}
       className={cn('inline-flex size-8 items-center justify-center rounded-full text-current opacity-80 transition-[opacity,color] hover:text-sanguine hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine', className)}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">

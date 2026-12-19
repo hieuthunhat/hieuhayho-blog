@@ -27,12 +27,15 @@
 }
 
 /* One sheet of real old paper (a public-domain scan, public/textures) behind every public page:
-   fixed to the viewport, so whatever shows it lines up with the page around it. */
+   fixed to the viewport, so whatever shows it lines up with the page around it. It is a fixed
+   layer, not a fixed background: iOS ignores background-attachment: fixed and would stretch
+   the scan over the whole length of the page. z-index -20 keeps it under the home chapters'
+   own fixed paper layer (-z-10, chapters.tsx). */
 :root {
   --paper-image: url('/textures/old-paper.jpg');
 }
 body {
-  background: var(--color-paper) var(--paper-image) center / cover fixed;
+  background-color: var(--color-paper);
   min-height: 100vh;
   font-family: var(--font-sans);
   font-size: 18px;
@@ -41,9 +44,13 @@ body {
   color: var(--color-ink);
 }
 
-html[data-area='admin'] body {
-  background-image: none;
-  background-color: var(--color-paper);
+html:not([data-area='admin']) body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background: var(--color-paper) var(--paper-image) center / cover no-repeat;
 }
 
 /* A paper surface is the page's own sheet, aligned with it: no second shade of paper. */
@@ -52,6 +59,13 @@ html[data-area='admin'] body {
   background-position: center;
   background-size: cover;
   background-attachment: fixed;
+}
+/* Touch browsers ignore (iOS) or stutter on (Android) fixed backgrounds: there each paper
+   surface (all of them at most a screen tall) is its own cut of the sheet. */
+@media (hover: none) {
+  .bg-paper {
+    background-attachment: scroll;
+  }
 }
 /* A card is another sheet of the same stock, laid on the page. */
 html:not([data-area='admin']) .bg-card {

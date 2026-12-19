@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { getSound, MUTE_KEY, resetSoundForTests, SHIFT_GAP_MS, useGestureUnlock } from '../sound';
+import { getSound, MUTE_KEY, resetSoundForTests, SHIFT_GAP_MS, SOUND_FILES, useGestureUnlock } from '../sound';
 
 // Any audio node/param: every method chains and returns another stub.
 const stub = (): any => new Proxy(function () {}, {
@@ -11,14 +11,16 @@ const stub = (): any => new Proxy(function () {}, {
 
 let contexts = 0;
 let buffers = 0;
+let initialState: AudioContextState = 'running';
+let resumes = 0;
 let started: Array<{ stop: ReturnType<typeof vi.fn> }> = [];
 class FakeContext {
-  state: AudioContextState = 'running';
+  state: AudioContextState = initialState;
   currentTime = 0;
   sampleRate = 8;
   destination = stub();
   constructor() { contexts++; }
-  resume = () => Promise.resolve();
+  resume = () => { resumes++; return Promise.resolve(); };
   // Like a browser: HTML is not decodable audio.
   decodeAudioData = (bytes: ArrayBuffer) => (new Uint8Array(bytes)[0] === 0x3c ? Promise.reject(new Error('not audio')) : Promise.resolve(stub()));
   createBuffer = (_c: number, length: number) => { buffers++; return { getChannelData: () => new Float32Array(length) }; };
@@ -37,13 +39,16 @@ const playing = () => started.filter((s) => s.stop.mock.calls.length === 0).leng
 
 describe('sound', () => {
   beforeEach(() => {
-    contexts = 0; buffers = 0; started = [];
+    contexts = 0; buffers = 0; started = []; initialState = 'running'; resumes = 0;
     localStorage.clear();
     vi.stubGlobal('AudioContext', FakeContext);
     respond(null, 404);
     resetSoundForTests();
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.unstubAllGlobals(); vi.restoreAllMocks();
+    delete SOUND_FILES.unroll;
+  });
 
   it('creates no AudioContext before unlock, and play() and fire() before it are silent', async () => {
     const sound = getSound();
@@ -62,7 +67,36 @@ describe('sound', () => {
     expect(sound.unlocked).toBe(true);
   });
 
-  it('plays a recorded file when there is one', async () => {
+  it('a suspended context is resumed again by each later unlock', () => {
+    initialState = 'suspended';
+    const sound = getSound();
+    sound.unlock();
+    expect(resumes).toBe(1);
+    expect(sound.running).toBe(false);
+    sound.unlock();
+    expect(resumes).toBe(2);
+    expect(contexts).toBe(1);
+  });
+
+  it('a running context is not resumed again', () => {
+    const sound = getSound();
+    sound.unlock(); sound.unlock();
+    expect(resumes).toBe(1);
+  });
+
+  it('fetches nothing for a cue not listed in SOUND_FILES, and synthesises it', async () => {
+    const sound = getSound();
+    sound.unlock();
+    sound.play('unroll');
+    sound.fire('full');
+    await flush();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(buffers).toBeGreaterThan(0);
+    expect(started.length).toBeGreaterThan(0);
+  });
+
+  it('plays a recorded file when one is listed', async () => {
+    SOUND_FILES.unroll = '/sounds/unroll.mp3';
     respond(new ArrayBuffer(8));
     const sound = getSound();
     sound.unlock();
@@ -74,7 +108,8 @@ describe('sound', () => {
   });
 
   it.each([['a 404', null, 404], ["the SPA's index.html", '<!doctype html>', 200]] as const)(
-    'synthesises the cue when the file is %s', async (_name, body, status) => {
+    'synthesises the cue when the listed file is %s', async (_name, body, status) => {
+      SOUND_FILES.unroll = '/sounds/unroll.mp3';
       respond(body, status);
       const sound = getSound();
       sound.unlock();
@@ -157,13 +192,48 @@ describe('sound', () => {
     expect(sound.muted).toBe(true);
   });
 
-  it('useGestureUnlock unlocks on the first pointerdown and then stops listening', () => {
+  it('useGestureUnlock unlocks on the first pointerup and then stops listening', () => {
     const remove = vi.spyOn(window, 'removeEventListener');
     renderHook(() => useGestureUnlock());
-    expect(getSound().unlocked).toBe(false);
     window.dispatchEvent(new Event('pointerdown'));
+    expect(getSound().unlocked).toBe(false);
+    window.dispatchEvent(new Event('pointerup'));
     expect(getSound().unlocked).toBe(true);
-    expect(remove).toHaveBeenCalledWith('pointerdown', expect.any(Function), true);
+    expect(remove).toHaveBeenCalledWith('pointerup', expect.any(Function), true);
     expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function), true);
+  });
+
+  it('useGestureUnlock keeps listening while the browser holds the context suspended', () => {
+    initialState = 'suspended';
+    renderHook(() => useGestureUnlock());
+    window.dispatchEvent(new Event('pointerup'));
+    window.dispatchEvent(new Event('keydown'));
+    expect(contexts).toBe(1);
+    expect(resumes).toBe(2);
+  });
+
+  describe('reduced motion', () => {
+    const reduce = (matches: boolean) =>
+      vi.stubGlobal('matchMedia', vi.fn((query: string) => ({ matches: matches && query.includes('reduce'), media: query })));
+
+    it('starts muted with nothing stored, without storing it', () => {
+      reduce(true);
+      resetSoundForTests();
+      expect(getSound().muted).toBe(true);
+      expect(localStorage.getItem(MUTE_KEY)).toBeNull();
+    });
+
+    it('a stored choice to hear sound wins over it', () => {
+      reduce(true);
+      localStorage.setItem(MUTE_KEY, '0');
+      resetSoundForTests();
+      expect(getSound().muted).toBe(false);
+    });
+
+    it('without it, sound starts on', () => {
+      reduce(false);
+      resetSoundForTests();
+      expect(getSound().muted).toBe(false);
+    });
   });
 });
