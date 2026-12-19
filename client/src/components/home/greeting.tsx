@@ -39,7 +39,8 @@ const STILL: SceneState = { t: 0, lit: null, open: null, zoomIn: 0, still: true 
 // Keys that would scroll the page away while it is locked.
 const SCROLL_KEYS = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
 const DARK: [number, number, number] = [13, 8, 5];
-const PAPER: [number, number, number] = [243, 221, 179];
+// Home's plain paper (globals.css, --color-paper on home).
+const PAPER: [number, number, number] = [242, 229, 202];
 const INK_RGB = '58,36,16';
 
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };

@@ -1,28 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Stage } from '@/lib/notebook/stages';
 import { useInView } from '@/lib/use-in-view';
 import NotebookArt from './notebook-art';
 import SectionTitle from './section-title';
 
 /**
- * Home page "chapters": each section fills the viewport, opens with a display title,
- * and tints the whole page while it is in view. Down the page the paper deepens from
- * fresh paper to parchment, and each chapter's notebook drawing adds to the last
- * (spec 2026-12-19, "Notebook journey"). The home section index lives in section-index.tsx.
+ * Home page "chapters": each section fills the viewport and opens with a display title,
+ * each chapter's notebook drawing adding to the last (spec 2026-12-19, "Notebook journey").
+ * Every chapter sits on the same plain paper, the page's own (owner, 2026-12-19: no aging
+ * from chapter to chapter). The home section index lives in section-index.tsx.
  */
 
-type Tone = 'paper' | 'vellum' | 'ivory' | 'parchment';
-
-/**
- * Ink, and the tint laid over the page's paper (multiplied, so white leaves it as it is),
- * per tone: four ages of the same sheet, never a different paper.
- */
-const TONES: Record<Tone, { bg: string; ink: string; vignette?: boolean }> = {
-  paper: { bg: '#ffffff', ink: '#3a2410' },
-  vellum: { bg: '#fbf5ea', ink: '#3a2410' },
-  ivory: { bg: '#f6ecda', ink: '#3f220c' },
-  parchment: { bg: '#eedcbc', ink: '#3f220c', vignette: true },
-};
+const INK = '#3a2410';
 
 export type Chapter = {
   id: string;
@@ -34,49 +23,15 @@ export type Chapter = {
   /** Replaces the display title; give its heading the id `${id}-title`. */
   titleNode?: ReactNode;
   lede?: ReactNode;
-  tone: Tone;
   /** Notebook drawing behind the chapter (hidden on small screens). */
   art?: Stage;
   content: ReactNode;
 };
 
 export default function Chapters({ chapters }: { chapters: Chapter[] }) {
-  const [active, setActive] = useState<string | undefined>(undefined);
-  const tone = TONES[chapters.find((c) => c.id === active)?.tone ?? 'paper'];
-
-  // The chapter crossing the middle of the viewport is the active one.
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: '-50% 0px -50% 0px' }
-    );
-    for (const c of chapters) {
-      const el = document.getElementById(c.id);
-      if (el) io.observe(el);
-    }
-    return () => io.disconnect();
-  }, [chapters]);
-
   return (
     // Content sits right of a left gutter, clear of the fixed section index (section-index.tsx).
     <div className="mx-auto max-w-7xl px-8 lg:pl-[12.5rem]">
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-700 ease-out"
-        style={{ backgroundColor: tone.bg, backgroundImage: 'var(--paper-image)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundBlendMode: 'multiply' }}
-      >
-        <div
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{
-            opacity: tone.vignette ? 1 : 0,
-            backgroundImage: 'radial-gradient(ellipse at 50% 48%, transparent 55%, rgb(90 53 16 / 0.28))',
-          }}
-        />
-      </div>
-
       <div>
         {chapters.map((c, i) => (
           <ChapterSection key={c.id} chapter={c} index={i} />
@@ -91,7 +46,6 @@ function ChapterSection({ chapter, index }: { chapter: Chapter; index: number })
   const shown = useInView(ref);
   const number = `${chapter.number ?? String(index + 1).padStart(2, '0')} / ${chapter.label}`;
   const titled = Boolean(chapter.title || chapter.titleNode);
-  const ink = TONES[chapter.tone].ink;
 
   return (
     <section
@@ -99,7 +53,7 @@ function ChapterSection({ chapter, index }: { chapter: Chapter; index: number })
       ref={ref}
       data-shown={shown || undefined}
       aria-labelledby={titled ? `${chapter.id}-title` : undefined}
-      style={{ '--chapter-ink': ink, color: ink } as CSSProperties}
+      style={{ '--chapter-ink': INK, color: INK } as CSSProperties}
       className="chapter relative isolate flex scroll-mt-16 flex-col justify-center py-16 lg:min-h-[calc(100svh-4rem)] lg:py-24"
     >
       {/* Fades out toward the left, where the chapter's text sits; the drawing lives on the right. */}

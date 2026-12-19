@@ -32,7 +32,8 @@ function Note({ n, children }: { n: string; children: ReactNode }) {
  * The contact sheet: one parchment sheet closing every public page (spec 2026-12-19 §5,
  * layout A). From 860px the body sits left and the drawing has the right column to itself;
  * the strip runs full width below both. Narrower, it is one column: body, strip, then the
- * drawing, which hides below 480px. The drawing is never positioned over text.
+ * drawing, which hides below 480px. The drawing is never positioned over text. On home it
+ * is the page's own plain paper (owner, 2026-12-19: one paper for every home section).
  */
 function ContactSheet() {
   const [time, setTime] = useState(() => hanoiTime(new Date()));
@@ -46,7 +47,7 @@ function ContactSheet() {
     <footer
       id="site-contact"
       aria-labelledby="site-contact-title"
-      className="overflow-hidden bg-parchment bg-[image:radial-gradient(ellipse_at_45%_40%,rgba(255,248,230,.5),rgba(110,70,25,.28))] font-sans font-light text-sepia shadow-[inset_0_0_60px_rgba(80,45,15,.35)]"
+      className="overflow-hidden bg-parchment bg-[image:radial-gradient(ellipse_at_45%_40%,rgba(255,248,230,.5),rgba(110,70,25,.28))] font-sans font-light text-sepia shadow-[inset_0_0_60px_rgba(80,45,15,.35)] in-data-[page=home]:border-t in-data-[page=home]:border-sepia/20 in-data-[page=home]:bg-transparent in-data-[page=home]:bg-none in-data-[page=home]:shadow-none"
     >
       <div className="mx-auto grid max-w-[1200px] gap-x-12 gap-y-10 px-6 pt-12 pb-8 min-[860px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] min-[860px]:px-12 min-[860px]:pt-16">
         <div data-sheet-body className="min-w-0">

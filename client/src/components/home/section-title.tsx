@@ -16,7 +16,7 @@ export type SectionTitleProps = {
  * Display title for home sections: sentence-case Tangerine script that inks in left to
  * right on first view, then a hand-drawn sanguine underline (globals.css `.section-title`).
  * Tangerine runs small for its em size, hence the large clamps. Ink colour follows
- * `--chapter-ink`, set by the chapter tone.
+ * `--chapter-ink`, set by the chapter.
  */
 export default function SectionTitle({ id, number, title, lede, size, as: Heading = 'h2' }: SectionTitleProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
