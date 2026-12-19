@@ -45,7 +45,7 @@ const INK_RGB = '58,36,16';
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };
 const EMPTY_FRAME: Frame = { width: 0, height: 0, x: 0, y: 0, photoWidth: 0, photoHeight: 0 };
 type Prompt = 'light' | 'unroll' | null;
-const PROMPTS = { light: 'light the candle', unroll: 'unroll the scroll' } as const;
+const PROMPTS = { light: 'Light the candle', unroll: 'Unroll the scroll' } as const;
 
 const seconds = () => performance.now() / 1000;
 
@@ -297,7 +297,7 @@ export default function Greeting(): JSX.Element {
               <span className="font-display text-5xl font-bold leading-none sm:text-6xl">{PROMPTS[shownPrompt]}</span>
               {/* Keyboard focus: a hand-drawn underline instead of a box. */}
               <span aria-hidden="true" className="mt-1 h-px w-0 bg-current opacity-60 transition-[width] duration-500 group-hover:w-3/4 group-focus-visible:w-3/4" />
-              <span className="mt-2 text-sm opacity-55">click, or press Enter</span>
+              <span className="mt-2 text-sm opacity-55">Click, or press Enter</span>
             </button>
           </div>
         )}
@@ -324,7 +324,7 @@ export default function Greeting(): JSX.Element {
             opacity: range(sp, 0.19, 0.21) * (1 - range(sp, 0.6, 0.7)), transformOrigin: '0 0',
             transform: `translate(${centerX - frame.width / 2 * scale}px, ${centerY - frame.height / 2 * scale}px) scale(${scale})`,
           }}>
-            <span className="absolute left-7 top-6 text-sm tracking-wide" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — greeting</span>
+            <span className="absolute left-7 top-6 text-sm tracking-wide" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — Greeting</span>
             <div className="absolute left-[7vw] right-[4vw] top-1/2 -translate-y-1/2 leading-[.9]">
               <span className="block font-display text-[clamp(64px,15vw,260px)] font-bold" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hieu</span>
               <span className="ml-[1.2em] mt-[.15em] block text-[clamp(22px,4.6vw,84px)] text-sanguine" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>
@@ -336,7 +336,7 @@ export default function Greeting(): JSX.Element {
                   {GREETING_PORTRAIT && <img src={GREETING_PORTRAIT} alt="" decoding="async" className="h-full w-full object-cover" />}
                 </div>
               </div>
-              <figcaption className="mt-2 whitespace-nowrap text-sm text-ink/80">fig. 00 — portrait</figcaption>
+              <figcaption className="mt-2 whitespace-nowrap text-sm text-ink/80">Fig. 00 — Portrait</figcaption>
             </figure>
           </div>
         </>}

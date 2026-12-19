@@ -15,14 +15,14 @@ it('renders every area and chip, without usage counts', () => {
   expect(container.querySelector('sup')).toBeNull();
 });
 
-it('lists only the stack in focus, with Spring Boot marked new', () => {
+it('lists only the stack in focus, with Spring Boot marked New', () => {
   render(<ToolsCard />);
 
-  expect(stack.map(({ area }) => area)).toEqual(['backend', 'data', 'frontend', 'ai']);
+  expect(stack.map(({ area }) => area)).toEqual(['Backend', 'Data', 'Frontend', 'AI']);
   for (const gone of ['Codex', 'OpenAI', 'Gemini', 'Express', 'Weaviate', 'Shopify Functions']) {
     expect(screen.queryByText(gone)).toBeNull();
   }
-  expect(screen.getByText('Spring Boot').closest('[data-tool]')).toHaveTextContent('Spring Bootnew↗');
+  expect(screen.getByText('Spring Boot').closest('[data-tool]')).toHaveTextContent('Spring BootNew↗');
   expect(screen.getByText('Koa').closest('[data-tool]')).toHaveTextContent(/^Koa↗$/);
 });
 

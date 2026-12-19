@@ -35,7 +35,7 @@ it('letterImages never repeats and pads with null', () => {
 it('renders letters without a carry source', async () => {
   render(<WorkReveal />);
   expect(document.querySelector('[data-carry-source]')).toBeNull();
-  expect(screen.getByRole('heading', { level: 2, name: 'work.' })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: 'Work.' })).toBeVisible();
   await waitFor(() => expect(api.projects.list).toHaveBeenCalledTimes(1));
 });
 
@@ -56,7 +56,7 @@ it('lists experience rows', async () => {
 it('reduced motion renders the final state', async () => {
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
   const { container } = render(<WorkReveal />);
-  expect(screen.getByRole('heading', { level: 2, name: 'work.' })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: 'Work.' })).toBeVisible();
   expect(screen.getByText('Avada Group · AOV.ai')).toBeVisible();
   expect(screen.getByText('HANU')).toBeVisible();
   expect(container.querySelector('section')?.style.height).toBe('');

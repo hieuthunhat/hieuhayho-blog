@@ -47,7 +47,7 @@ describe('<ContactCTA />', () => {
 
   it('links the letter form on /contact', () => {
     renderContact();
-    expect(screen.getByRole('link', { name: 'write a letter →' })).toHaveAttribute('href', '/contact');
+    expect(screen.getByRole('link', { name: 'Write a letter →' })).toHaveAttribute('href', '/contact');
   });
 
   // The sheet's body only: the card aside is gone and the clock lives in the colophon.

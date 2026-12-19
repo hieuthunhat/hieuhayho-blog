@@ -13,6 +13,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Blogs from '@/routes/blogs';
 import { api } from '@/lib/api';
 import type { PostSummary } from '@/lib/types';
+import { capFirst } from '@/lib/cap-first';
 
 const samplePosts: PostSummary[] = [
   {
@@ -76,7 +77,7 @@ describe('<Blogs />', () => {
       expect(item.getByRole('link', { name: p.title })).toHaveAttribute('href', `/blogs/${p.slug}`);
       expect(item.getByRole('heading', { name: p.title })).toHaveClass('font-display');
       expect(item.getByText(p.excerpt)).toBeInTheDocument();
-      p.tags.forEach((t) => expect(item.getByText(t)).toBeInTheDocument());
+      p.tags.forEach((t) => expect(item.getByText(capFirst(t))).toBeInTheDocument());
       expect(item.getByText('2026')).toBeInTheDocument();
     });
     expect(container.querySelector('[data-slot="card"]')).toBeNull();

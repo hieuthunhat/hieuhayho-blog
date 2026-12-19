@@ -32,8 +32,8 @@ describe('drawStage', () => {
   it('writes the footer notes in Italian on the contact sheet', () => {
     const s = svg();
     drawStage(s, 'sheet');
-    expect(s.textContent).toContain('pondo che move ogni cosa');
-    expect(s.textContent).toContain('f. 7 r.');
+    expect(s.textContent).toContain('Pondo che move ogni cosa');
+    expect(s.textContent).toContain('F. 7 r.');
   });
 
   // The sheet is on every public page and is built before first paint: hatching must only

@@ -14,7 +14,7 @@ export default function Footer() {
 const TIMELINE = [
   { year: '2022', label: 'HANU' },
   { year: '2025', label: 'Avada' },
-  { year: '2026', label: 'now' },
+  { year: '2026', label: 'Now' },
 ];
 
 const link = 'decoration-sanguine/60 underline-offset-4 transition-colors hover:text-sanguine hover:underline';
@@ -50,7 +50,7 @@ function ContactSheet() {
     >
       <div className="mx-auto grid max-w-[1200px] gap-x-12 gap-y-10 px-6 pt-12 pb-8 min-[860px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] min-[860px]:px-12 min-[860px]:pt-16">
         <div data-sheet-body className="min-w-0">
-          <p className="m-0 text-sm tracking-[0.04em] opacity-60">contact</p>
+          <p className="m-0 text-sm tracking-[0.04em] opacity-60">Contact</p>
           <StayConnected id="site-contact-title" />
           <div aria-hidden="true" className="mt-1 mb-4 h-[3px] w-28 rounded-full bg-sanguine opacity-75" />
           <p className="mt-0 mb-5 max-w-sm">Questions, ideas, or just want to talk shop — I read every message.</p>
@@ -65,17 +65,17 @@ function ContactSheet() {
           <div className="flex flex-col gap-6 min-[860px]:flex-row min-[860px]:flex-wrap min-[860px]:items-end min-[860px]:justify-between">
             <div className="min-w-0">
               <p className="m-0 font-display text-[2.75rem] leading-[1.25] pb-3 min-[860px]:text-[3.5rem] font-bold">Nguyen Trong Hieu</p>
-              <p className="m-0 text-sm">software engineer in Ha Noi — building web products end to end.</p>
+              <p className="m-0 text-sm">Software engineer in Ha Noi — building web products end to end.</p>
             </div>
 
             <nav aria-label="pages">
               <ol className="m-0 list-none p-0 leading-snug">
-                <Note n="i"><Link to="/" className={link}>home</Link></Note>
-                <Note n="ii"><Link to="/blogs" className={link}>blog</Link></Note>
-                <Note n="iii"><Link to="/contact" className={link}>contact</Link></Note>
-                <Note n="iv">
-                  <span className="opacity-60" title="coming later">
-                    <span>projects</span> — <span>soon</span>
+                <Note n="I"><Link to="/" className={link}>Home</Link></Note>
+                <Note n="II"><Link to="/blogs" className={link}>Blog</Link></Note>
+                <Note n="III"><Link to="/contact" className={link}>Contact</Link></Note>
+                <Note n="IV">
+                  <span className="opacity-60" title="Coming later">
+                    <span>Projects</span> — <span>soon</span>
                   </span>
                 </Note>
               </ol>
@@ -93,9 +93,9 @@ function ContactSheet() {
 
           <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm">
             <p className="m-0 opacity-75">
-              © 2026 Nguyen Trong Hieu · made with care · Ha Noi <time>{time}</time>
+              © 2026 Nguyen Trong Hieu · Made with care · Ha Noi <time>{time}</time>
             </p>
-            <a href="#" className={link}>↑ back to top</a>
+            <a href="#" className={link}>↑ Back to top</a>
           </div>
         </div>
       </div>

@@ -6,9 +6,9 @@ import { useGestureUnlock } from '@/lib/sound';
 import SoundToggle from './sound-toggle';
 
 const baseLinks = [
-  { to: '/#work', label: 'work' },
-  { to: '/blogs', label: 'writing' },
-  { to: '/contact', label: 'contact' },
+  { to: '/#work', label: 'Work' },
+  { to: '/blogs', label: 'Writing' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 // Ink links; the current page and hover in sanguine with a pen underline.
@@ -20,7 +20,7 @@ export default function Nav() {
   // Visitors who skip the home intro unlock sound with their first click or key, on any page.
   useGestureUnlock();
   const links = isAdmin
-    ? [...baseLinks, { to: '/admin', label: 'admin' }]
+    ? [...baseLinks, { to: '/admin', label: 'Admin' }]
     : baseLinks;
 
   return (

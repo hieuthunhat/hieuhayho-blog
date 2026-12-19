@@ -23,7 +23,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it('home renders the sequence in order', async () => {
   const { container } = render(<MemoryRouter><Home /></MemoryRouter>);
-  await screen.findByRole('tab', { name: /about me/ });
+  await screen.findByRole('tab', { name: /About me/ });
   const ids = ['hello', 'about', 'work', 'chapter-work', 'chapter-stack'];
   const sections = ids.map(id => container.querySelector(`#${id}`));
   sections.forEach(section => expect(section).toBeInTheDocument());
@@ -34,7 +34,7 @@ it('home renders the sequence in order', async () => {
   expect(container.querySelectorAll('[id="work"]')).toHaveLength(1);
   const index = screen.getByRole('navigation', { name: 'sections' });
   expect([...index.querySelectorAll('a')].map((a) => a.textContent))
-    .toEqual(['02about', '03experience', '04work', '05stack', '06contact']);
+    .toEqual(['02About', '03Experience', '04Work', '05Stack', '06Contact']);
   const links = [...index.querySelectorAll('a')];
   for (const link of links.slice(0, -1)) {
     expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
@@ -55,7 +55,7 @@ it('plays the page-shift sound when the reader moves to another section', async 
   });
   const play = vi.spyOn(getSound(), 'play');
   render(<MemoryRouter><Home /></MemoryRouter>);
-  await screen.findByRole('tab', { name: /about me/ });
+  await screen.findByRole('tab', { name: /About me/ });
   const into = (id: string) => act(() => {
     const el = document.getElementById(id)!;
     for (const o of observers) {

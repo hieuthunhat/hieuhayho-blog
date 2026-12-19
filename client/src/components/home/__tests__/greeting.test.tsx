@@ -9,6 +9,7 @@ import { getSound, resetSoundForTests } from '@/lib/sound';
 import * as candleScene from '../candle-scene';
 import { HELLO_DONE, TIMING } from '../candle-scene';
 import Greeting, { introReducer, introSession, type IntroPhase } from '../greeting';
+import { capFirst } from '@/lib/cap-first';
 
 vi.mock('@/lib/api', () => ({ api: { intro: { get: vi.fn().mockResolvedValue(null) } } }));
 
@@ -60,16 +61,16 @@ describe('Greeting', () => {
 
   it('renders the about card', async () => {
     render(<Greeting />);
-    expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
+    expect(await screen.findByText(capFirst(defaultIntro.slides[0].label))).toBeVisible();
   });
 
   it('without canvas shows a handwritten Hello on paper, and the about card', async () => {
     const { container } = render(<Greeting />);
-    expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
+    expect(await screen.findByText(capFirst(defaultIntro.slides[0].label))).toBeVisible();
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelector<HTMLElement>('#hello')?.style.height).toBe('');
     expect(screen.getByText('Hello')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Light the candle/ })).toBeNull();
   });
 
   it('greeting clears page tone on unmount', () => {
@@ -104,12 +105,12 @@ describe('candle intro', () => {
 
   const light = (frame: (ms: number) => void) => {
     frame(1300);
-    fireEvent.click(screen.getByRole('button', { name: /light the candle/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Light the candle/ }));
   };
   const unroll = (frame: (ms: number) => void) => {
     light(frame);
     frame(2400);
-    fireEvent.click(screen.getByRole('button', { name: /unroll the scroll/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Unroll the scroll/ }));
   };
 
   it('offers "light the candle" once the scene has faded in; the press lights it and starts the fire', () => {
@@ -117,14 +118,14 @@ describe('candle intro', () => {
     const frame = manualFrames();
     render(<Greeting />);
     frame(0);
-    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Light the candle/ })).toBeNull();
     light(frame);
     expect(sound.unlock).toHaveBeenCalledTimes(1);
     expect(sound.fire).toHaveBeenCalledWith('full');
     frame(1500);
-    expect(screen.queryByRole('button', { name: /unroll the scroll/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Unroll the scroll/ })).toBeNull();
     frame(2400);
-    expect(screen.getByRole('button', { name: /unroll the scroll/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Unroll the scroll/ })).toBeInTheDocument();
     expect(draw.mock.lastCall![0]).toMatchObject({ lit: expect.closeTo(1.1, 5), open: null });
   });
 
@@ -133,7 +134,7 @@ describe('candle intro', () => {
     const frame = manualFrames();
     render(<Greeting />);
     frame(1300);
-    const button = screen.getByRole('button', { name: /light the candle/ });
+    const button = screen.getByRole('button', { name: /Light the candle/ });
     fireEvent.click(button);
     fireEvent.click(button);
     frame(1400);
@@ -167,7 +168,7 @@ describe('candle intro', () => {
     window.dispatchEvent(wheel);
     expect(wheel.defaultPrevented).toBe(true);
     frame(2400);
-    fireEvent.click(screen.getByRole('button', { name: /unroll the scroll/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Unroll the scroll/ }));
     expect(document.documentElement.dataset.introLock).toBe('');
     frame(2400 + HELLO_DONE * 1000 + 16);
     expect(document.documentElement.dataset.introLock).toBeUndefined();
@@ -187,7 +188,7 @@ describe('candle intro', () => {
     expect(sound.unlock).not.toHaveBeenCalled();
     expect(sound.fire).not.toHaveBeenCalled();
     expect(draw.mock.lastCall![0].open).toBeGreaterThanOrEqual(HELLO_DONE);
-    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Light the candle/ })).toBeNull();
   });
 
   it('leaving home mid-intro puts the fire out and releases the page', () => {
@@ -218,7 +219,7 @@ describe('candle intro', () => {
     const frame = manualFrames();
     render(<Greeting />);
     frame(2000);
-    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Light the candle/ })).toBeNull();
     expect(draw.mock.lastCall![0].open).toBeGreaterThanOrEqual(HELLO_DONE);
     expect(sound.fire).not.toHaveBeenCalled();
   });
@@ -228,7 +229,7 @@ describe('candle intro', () => {
     const frame = manualFrames();
     render(<Greeting />);
     frame(1300);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: /light the candle/ }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Light the candle/ }));
   });
 
   it('has its own sound toggle while the nav is hidden', () => {
@@ -244,7 +245,7 @@ describe('candle intro', () => {
     })));
     const { container } = render(<Greeting />);
     expect(draw).toHaveBeenCalledWith(expect.objectContaining({ still: true }));
-    expect(screen.queryByRole('button', { name: /light the candle/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Light the candle/ })).toBeNull();
     expect(container.querySelector<HTMLElement>('#hello')?.style.height).toBe('');
     expect(document.documentElement.dataset.introLock).toBeUndefined();
     expect(document.documentElement.dataset.pageTone).toBeUndefined();
@@ -294,7 +295,7 @@ describe('candle intro', () => {
     const { container } = render(<Greeting />);
     const frame = container.querySelector<HTMLElement>('[data-greeting-portrait]');
     expect(frame).not.toBeNull();
-    expect(frame).toHaveTextContent('fig. 00 — portrait');
+    expect(frame).toHaveTextContent('Fig. 00 — Portrait');
     expect(frame!.querySelector('img')).toBeNull();
   });
 
@@ -313,23 +314,23 @@ describe('candle intro', () => {
   it('labels the panel in English', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
     render(<Greeting />);
-    expect(screen.getByText('01 — greeting')).toBeInTheDocument();
+    expect(screen.getByText('01 — Greeting')).toBeInTheDocument();
     expect(screen.queryByText('01 — xin chào')).toBeNull();
   });
 
   it('splits the remaining scroll evenly into slides in both directions', async () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.42);
     const { rerender, container } = render(<Greeting />);
-    expect(await screen.findByText(defaultIntro.slides[0].label)).toBeVisible();
+    expect(await screen.findByText(capFirst(defaultIntro.slides[0].label))).toBeVisible();
     expect(container.querySelector<HTMLElement>('#hello')?.style.height).toBe(`${defaultIntro.slides.length * 90 + 480}svh`);
     for (const index of [1, 2, 1, 0]) {
       progress.mockReturnValue(0.42 + (index + 0.5) * 0.58 / defaultIntro.slides.length);
       rerender(<Greeting />);
-      expect(screen.getByText(defaultIntro.slides[index].label)).toBeVisible();
+      expect(screen.getByText(capFirst(defaultIntro.slides[index].label))).toBeVisible();
     }
     progress.mockReturnValue(1);
     rerender(<Greeting />);
-    expect(screen.getByText(defaultIntro.slides.at(-1)!.label)).toBeVisible();
+    expect(screen.getByText(capFirst(defaultIntro.slides.at(-1)!.label))).toBeVisible();
   });
 
   it('a clicked tab stays selected once the scroll lands on whole pixels', async () => {
@@ -342,12 +343,12 @@ describe('candle intro', () => {
     // Section top at the page top, 7311px tall: a span whose slide starts fall between pixels.
     vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({ top: 0, height: 7311 + window.innerHeight } as DOMRect);
     for (const index of [1, 2, 0]) {
-      await user.click(await screen.findByRole('tab', { name: new RegExp(defaultIntro.slides[index].label) }));
+      await user.click(await screen.findByRole('tab', { name: new RegExp(capFirst(defaultIntro.slides[index].label)) }));
       const { top } = scrollTo.mock.lastCall![0] as ScrollToOptions;
       // The browser settles on a whole pixel, rounding down.
       progress.mockReturnValue(Math.floor(top!) / 7311);
       rerender(<Greeting />);
-      expect(screen.getByRole('tab', { name: new RegExp(defaultIntro.slides[index].label) })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('tab', { name: new RegExp(capFirst(defaultIntro.slides[index].label)) })).toHaveAttribute('aria-selected', 'true');
     }
   });
 
@@ -357,7 +358,7 @@ describe('candle intro', () => {
     vi.stubGlobal('scrollTo', scrollTo);
     const user = userEvent.setup();
     render(<Greeting />);
-    await user.click(await screen.findByRole('tab', { name: new RegExp(defaultIntro.slides[1].label) }));
+    await user.click(await screen.findByRole('tab', { name: new RegExp(capFirst(defaultIntro.slides[1].label)) }));
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'instant' }));
   });
 
@@ -396,7 +397,7 @@ describe('Greeting intro content', () => {
     render(<Greeting />);
     expect((await screen.findByText('First paragraph.')).closest('p')).toHaveTextContent('First paragraph.');
     expect(screen.getByText('Second paragraph.').tagName).toBe('P');
-    expect(screen.getByText('production projects')).toBeInTheDocument();
+    expect(screen.getByText('Production projects')).toBeInTheDocument();
     expect(screen.getByText('6')).toBeInTheDocument();
   });
 
@@ -404,9 +405,9 @@ describe('Greeting intro content', () => {
     vi.mocked(api.intro.get).mockResolvedValueOnce(stored);
     const user = userEvent.setup();
     render(<Greeting />);
-    const about = await screen.findByRole('tab', { name: /about/ });
-    const study = screen.getByRole('tab', { name: /study/ });
-    const work = screen.getByRole('tab', { name: /work/ });
+    const about = await screen.findByRole('tab', { name: /About/ });
+    const study = screen.getByRole('tab', { name: /Study/ });
+    const work = screen.getByRole('tab', { name: /Work/ });
     expect(about).toHaveAttribute('aria-selected', 'true');
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'previous slide' })).toBeDisabled();
@@ -429,12 +430,12 @@ describe('Greeting intro content', () => {
     vi.mocked(api.intro.get).mockResolvedValueOnce(stored);
     const user = userEvent.setup();
     const { container } = render(<Greeting />);
-    await screen.findByRole('tab', { name: /about/ });
+    await screen.findByRole('tab', { name: /About/ });
     const shown = () => Array.from(container.querySelectorAll('img')).filter(img => img.style.opacity === '1').map(img => img.getAttribute('src'));
     expect(shown()).toEqual(['/intro/hanoi.jpg']);
-    await user.click(screen.getByRole('tab', { name: /study/ }));
+    await user.click(screen.getByRole('tab', { name: /Study/ }));
     expect(shown()).toEqual([]);
-    await user.click(screen.getByRole('tab', { name: /work/ }));
+    await user.click(screen.getByRole('tab', { name: /Work/ }));
     expect(shown()).toEqual(['https://example.com/work.jpg']);
   });
 

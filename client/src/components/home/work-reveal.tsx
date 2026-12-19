@@ -7,6 +7,7 @@ import type { IntroSlide, Project } from '@/lib/types';
 import { useIntro } from '@/lib/use-intro';
 import { useProjects } from '@/lib/use-projects';
 import NotebookArt from './notebook-art';
+import { capFirst } from '@/lib/cap-first';
 
 export function letterImages(carried: string | null, projects: Project[], slides: IntroSlide[]): (string | null)[] {
   const seen = new Set(carried ? [carried] : []);
@@ -243,7 +244,7 @@ export default function WorkReveal(): JSX.Element {
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="relative bg-background text-foreground" style={staticView ? undefined : { height: '300svh' }}>
       <div ref={stageRef} className={staticView ? 'relative isolate px-4 py-16 sm:px-6' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
-        <h2 id="work-heading" className={staticView ? 'mx-auto mb-8 max-w-[1050px] font-display text-[clamp(5.6rem,25vw,11.2rem)] font-bold leading-none text-primary' : 'sr-only'}>work.</h2>
+        <h2 id="work-heading" className={staticView ? 'mx-auto mb-8 max-w-[1050px] font-display text-[clamp(5.6rem,25vw,11.2rem)] font-bold leading-none text-primary' : 'sr-only'}>Work.</h2>
         {/* First construction lines of gear a: the notebook journey begins here. */}
         {/* Static stage: its own stacking context, the drawing below the rows. Animated stage: the rows are positioned and come later, so they already paint on top. */}
         {/* The drawing fills the stage's right ~445px; at xl the rows stop short of it (EXP_ART_ROOM), below xl it hides. */}
@@ -251,7 +252,7 @@ export default function WorkReveal(): JSX.Element {
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed z-50 bg-primary bg-cover bg-center opacity-0" />}
         <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 sm:inset-x-6 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
-          <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — experience</h3>
+          <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — Experience</h3>
           <ol>
             {experience.map((row) => (
               <li key={row.org} data-experience-row className="grid gap-2 border-t border-border py-5 md:grid-cols-[130px_1fr_180px] md:gap-5">
@@ -265,7 +266,7 @@ export default function WorkReveal(): JSX.Element {
                     </ul>
                   )}
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground md:text-right">{row.tags.join(' · ')}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground md:text-right">{row.tags.map(capFirst).join(' · ')}</p>
               </li>
             ))}
           </ol>

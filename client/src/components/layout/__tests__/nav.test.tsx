@@ -40,14 +40,14 @@ describe('<Nav />', () => {
 
   it('renders three nav links: work, writing, contact', () => {
     renderNav();
-    expect(screen.getByRole('link', { name: 'work' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'writing' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'contact' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Work' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Writing' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Contact' })).toBeInTheDocument();
   });
 
   it('marks the writing link as current when on /blogs', () => {
     renderNav(['/blogs']);
-    const writing = screen.getByRole('link', { name: 'writing' });
+    const writing = screen.getByRole('link', { name: 'Writing' });
     expect(writing).toHaveAttribute('aria-current', 'page');
     expect(writing.className).toMatch(/text-sanguine/);
   });

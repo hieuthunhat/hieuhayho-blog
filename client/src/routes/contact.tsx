@@ -66,13 +66,13 @@ export default function Contact() {
       <form onSubmit={onSubmit} className="mt-10 flex flex-col gap-7">
         <div className="flex flex-col gap-1">
           <label htmlFor="name" className={LABEL}>
-            name
+            Name
           </label>
           <input id="name" value={form.name} onChange={update('name')} autoComplete="name" className={INPUT} />
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className={LABEL}>
-            email
+            Email
           </label>
           <input
             id="email"
@@ -85,7 +85,7 @@ export default function Contact() {
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="message" className={LABEL}>
-            message
+            Message
           </label>
           <textarea
             id="message"
@@ -97,7 +97,7 @@ export default function Contact() {
         </div>
 
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-          <label htmlFor="website">website</label>
+          <label htmlFor="website">Website</label>
           <input
             id="website"
             name="website"
@@ -117,7 +117,7 @@ export default function Contact() {
             disabled={submitting}
             className="inline-flex items-center gap-1.5 rounded-sm border border-ink/70 px-5 py-2 text-lg text-ink transition-colors hover:border-sanguine hover:text-sanguine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine disabled:opacity-60"
           >
-            {submitting ? 'sending…' : 'send message'}
+            {submitting ? 'Sending…' : 'Send message'}
             {!submitting && <ArrowRight className="h-4 w-4" />}
           </button>
         </div>

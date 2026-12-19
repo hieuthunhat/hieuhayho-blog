@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import type { IntroInput } from '@/lib/types';
 import { formatStat, parseStat } from './stat-count';
 import WaxSeal from '@/components/blog/wax-seal';
+import { capFirst } from '@/lib/cap-first';
 
 export type AboutCardProps = {
   intro: IntroInput;
@@ -105,7 +106,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
   const textProgress = outgoing ? clamp(transition.elapsed / TEXT_OUT_MS) : 1 - (1 - clamp((transition.elapsed - TEXT_OUT_MS) / TEXT_IN_MS)) ** 3;
   const textOffset = moving ? outgoing ? -direction * 28 * textProgress : direction * 28 * (1 - textProgress) : 0;
   const textOpacity = moving ? outgoing ? 1 - textProgress : textProgress : 1;
-  const caption = `fig. ${pad(active + 1)} — ${slide?.label ?? ''}`;
+  const caption = `Fig. ${pad(active + 1)} — ${capFirst(slide?.label ?? '')}`;
   const captionProgress = moving ? clamp(transition.elapsed / CAPTION_MS) : 1;
   const scrambledCaption = captionProgress >= 1 ? caption : Array.from(caption, (char, index) => index / caption.length < captionProgress || char === ' ' ? char : scrambleChars[Math.floor(Math.random() * scrambleChars.length)]).join('');
   const reveal = reduced ? 1 : clamp(revealProgress);
@@ -121,7 +122,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
       <WaxSeal className="pointer-events-none absolute -top-7 left-1/2 size-14 -translate-x-1/2 -rotate-6 drop-shadow-[0_2px_2px_rgb(40_14_6/0.45)]" />
       <div className="p-6">
         <header className="flex items-center justify-between gap-2 border-b pb-4">
-          <span className="flex items-center gap-2 text-sm text-muted-foreground"><span className="text-sanguine">■</span>02 — about</span>
+          <span className="flex items-center gap-2 text-sm text-muted-foreground"><span className="text-sanguine">■</span>02 — About</span>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>{pad(slide ? active + 1 : 0)} / {pad(intro.slides.length)}</span>
             <button type="button" aria-label="previous slide" disabled={active <= 0} onClick={() => select(active - 1)} className="px-1 text-lg text-ink hover:text-sanguine disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine">←</button>
@@ -137,7 +138,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
               select(focused + (event.key === 'ArrowRight' ? 1 : -1), true);
             }}>
               <span aria-hidden className="absolute bottom-0 h-[2px] bg-sanguine transition-[left,width] duration-400 motion-reduce:transition-none" style={{ left: pill.left, width: pill.width, transitionTimingFunction: 'cubic-bezier(.6,0,.2,1)' }} />
-              {intro.slides.map((item, index) => <button key={index} id={`${id}-tab-${index}`} data-slide-index={index} type="button" role="tab" aria-selected={index === active} aria-controls={`${id}-panel`} tabIndex={index === active ? 0 : -1} onClick={() => select(index)} className={cn('relative shrink-0 px-2.5 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-sanguine md:px-3.5 md:text-sm', index === active ? 'text-foreground' : 'text-muted-foreground')}><span className="mr-1.5 text-[11px] text-sanguine">{pad(index + 1)}</span>{item.label}</button>)}
+              {intro.slides.map((item, index) => <button key={index} id={`${id}-tab-${index}`} data-slide-index={index} type="button" role="tab" aria-selected={index === active} aria-controls={`${id}-panel`} tabIndex={index === active ? 0 : -1} onClick={() => select(index)} className={cn('relative shrink-0 px-2.5 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-sanguine md:px-3.5 md:text-sm', index === active ? 'text-foreground' : 'text-muted-foreground')}><span className="mr-1.5 text-[11px] text-sanguine">{pad(index + 1)}</span>{capFirst(item.label)}</button>)}
             </div>
             <div aria-hidden className="mb-4 flex max-w-[260px] gap-1.5">
               {intro.slides.map((_, index) => <span key={index} className="h-px flex-1 overflow-hidden bg-ink/20"><span data-rail-fill className="block h-full bg-sanguine" style={{ width: `${(index < active ? 1 : index === active ? clamp(railProgress) : 0) * 100}%` }} /></span>)}
@@ -161,7 +162,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
         {intro.stats.length > 0 && <ul aria-label="at a glance" className="-mx-6 -mb-6 grid grid-cols-2 border-t md:grid-cols-4" style={{ opacity: reveal }}>
           {intro.stats.map((stat, index) => <li key={`${index}-${stat.value}`} className="min-w-0 border-l px-6 py-3 first:border-l-0 max-md:[&:nth-child(odd)]:border-l-0 max-md:[&:nth-child(n+3)]:border-t md:py-4">
             <StatValue value={stat.value} revealed={revealProgress >= 1} reduced={reduced} />
-            <span className="text-xs text-muted-foreground">{stat.label}</span>
+            <span className="text-xs text-muted-foreground">{capFirst(stat.label)}</span>
           </li>)}
         </ul>}
       </div>

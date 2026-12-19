@@ -28,7 +28,7 @@ export default function ToolsCard() {
                     <span>{name}</span>
                     {newTools.has(name) && (
                       <span className="-translate-y-1.5 text-[11px] italic text-sanguine">
-                        new
+                        New
                       </span>
                     )}
                     <span aria-hidden className="text-xs opacity-50 transition-opacity group-hover:opacity-100">

@@ -44,32 +44,32 @@ describe('Footer (the contact sheet)', () => {
     for (const name of ['Phone', 'GitHub', 'LinkedIn', 'X']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
-    expect(screen.getByRole('link', { name: 'write a letter →' })).toHaveAttribute('href', '/contact');
+    expect(screen.getByRole('link', { name: 'Write a letter →' })).toHaveAttribute('href', '/contact');
   });
 
   it('signs the strip with the name and tagline', () => {
     const { container } = renderFooter();
     const s = strip(container);
     expect(s.getByText('Nguyen Trong Hieu')).toBeInTheDocument();
-    expect(s.getByText('software engineer in Ha Noi — building web products end to end.')).toBeInTheDocument();
+    expect(s.getByText('Software engineer in Ha Noi — building web products end to end.')).toBeInTheDocument();
   });
 
-  it('numbers the pages i to iv, with projects not a link yet', () => {
+  it('numbers the pages I to IV, with projects not a link yet', () => {
     const { container } = renderFooter();
     const nav = strip(container).getByRole('navigation', { name: 'pages' });
     const pages = within(nav);
-    expect(pages.getByRole('link', { name: 'home' })).toHaveAttribute('href', '/');
-    expect(pages.getByRole('link', { name: 'blog' })).toHaveAttribute('href', '/blogs');
-    expect(pages.getByRole('link', { name: 'contact' })).toHaveAttribute('href', '/contact');
-    expect(nav.textContent).toMatch(/i\.\s*home\s*ii\.\s*blog\s*iii\.\s*contact\s*iv\.\s*projects — soon/);
-    expect(pages.getByText('projects').closest('a')).toBeNull();
+    expect(pages.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(pages.getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blogs');
+    expect(pages.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
+    expect(nav.textContent).toMatch(/I\.\s*Home\s*II\.\s*Blog\s*III\.\s*Contact\s*IV\.\s*Projects — soon/);
+    expect(pages.getByText('Projects').closest('a')).toBeNull();
     expect(pages.getByText('soon')).toBeInTheDocument();
   });
 
   it('keeps the timeline', () => {
     const { container } = renderFooter();
     const timeline = within(strip(container).getByRole('list', { name: 'timeline' }));
-    expect(timeline.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2022HANU', '2025Avada', '2026now']);
+    expect(timeline.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2022HANU', '2025Avada', '2026Now']);
   });
 
   it('closes with the colophon, its Ha Noi clock and back to top', () => {
@@ -77,9 +77,9 @@ describe('Footer (the contact sheet)', () => {
     vi.setSystemTime(new Date('2026-12-17T11:30:00Z'));
     const { container, unmount } = renderFooter();
     const s = strip(container);
-    expect(s.getByText(/© 2026 Nguyen Trong Hieu · made with care · Ha Noi/)).toBeInTheDocument();
+    expect(s.getByText(/© 2026 Nguyen Trong Hieu · Made with care · Ha Noi/)).toBeInTheDocument();
     expect(s.getByText('18:30').tagName).toBe('TIME');
-    expect(s.getByRole('link', { name: '↑ back to top' })).toHaveAttribute('href', '#');
+    expect(s.getByRole('link', { name: '↑ Back to top' })).toHaveAttribute('href', '#');
 
     // Move across a minute boundary to observe the first 30-second refresh.
     vi.setSystemTime(new Date('2026-12-17T11:30:45Z'));
@@ -101,7 +101,7 @@ describe('Footer (the contact sheet)', () => {
     const { container } = renderFooter();
     const art = container.querySelector('[data-notebook-stage="sheet"]');
     expect(art).toHaveAttribute('aria-hidden', 'true');
-    expect(art?.textContent).toContain('pondo che move ogni cosa');
+    expect(art?.textContent).toContain('Pondo che move ogni cosa');
     expect(art?.closest('[data-sheet-art]')).not.toBeNull();
     expect(art?.closest('[data-sheet-body]')).toBeNull();
     expect(art?.closest('[data-sheet-strip]')).toBeNull();

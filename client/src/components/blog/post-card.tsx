@@ -21,7 +21,7 @@ export default function PostCard({ post }: { post: PostSummary }) {
             <span className="block">{date.year}</span>
           </>
         ) : (
-          <span className="block">draft</span>
+          <span className="block">Draft</span>
         )}
         <span className="mt-1.5 block text-xs text-ink/50">{post.readingMinutes} min read</span>
       </p>

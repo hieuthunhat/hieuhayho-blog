@@ -32,7 +32,7 @@ export default function Blogs() {
 
   return (
     <section className="mx-auto max-w-3xl">
-      <PageHeader label="writing" title="The Notebook" subtitle="notes on design, code and shipping" />
+      <PageHeader label="Writing" title="The Notebook" subtitle="Notes on design, code and shipping" />
 
       {state.status === 'loading' && (
         <div data-testid="blogs-loading" className={RULED}>

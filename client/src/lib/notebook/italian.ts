@@ -10,12 +10,12 @@ export const MIRROR_TEXT = (
 
 /** Notes written around the drawings. */
 export const NOTES = {
-  firstCircle: 'primo cerchio · centro a',
-  gearA: 'ruota a · denti xl',
-  gearB: 'denti xvi',
-  gearC: 'denti xxiv',
-  temple: 'tempio tondo · colonne viii · pianta circolare',
-  domeHeight: 'altezza della cupola',
-  weight: 'pondo che move ogni cosa',
-  folio: 'f. 7 r.',
+  firstCircle: 'Primo cerchio · centro a',
+  gearA: 'Ruota a · denti xl',
+  gearB: 'Denti xvi',
+  gearC: 'Denti xxiv',
+  temple: 'Tempio tondo · colonne viii · pianta circolare',
+  domeHeight: 'Altezza della cupola',
+  weight: 'Pondo che move ogni cosa',
+  folio: 'F. 7 r.',
 } as const;

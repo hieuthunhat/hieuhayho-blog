@@ -32,8 +32,8 @@ describe('<PostCard />', () => {
     expect(screen.getByText(/3 min read/)).toBeInTheDocument();
     expect(screen.getByText('1 Apr')).toBeInTheDocument();
     expect(screen.getByText('2026')).toBeInTheDocument();
-    expect(screen.getByText('intro')).toBeInTheDocument();
-    expect(screen.getByText('meta')).toBeInTheDocument();
+    expect(screen.getByText('Intro')).toBeInTheDocument();
+    expect(screen.getByText('Meta')).toBeInTheDocument();
   });
 
   it('links to /blogs/<slug> from a Tangerine title', () => {

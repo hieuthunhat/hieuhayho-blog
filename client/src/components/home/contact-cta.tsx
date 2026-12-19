@@ -40,7 +40,7 @@ export default function ContactCTA() {
         to="/contact"
         className="mt-5 inline-block rounded-md border-[1.5px] border-ink px-4 py-1.5 transition-colors hover:border-sanguine hover:text-sanguine"
       >
-        write a letter →
+        Write a letter →
       </Link>
     </div>
   );

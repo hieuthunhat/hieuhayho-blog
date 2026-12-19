@@ -9,7 +9,7 @@ import { getSound } from '@/lib/sound';
 const CHAPTERS: Chapter[] = [
   {
     id: 'chapter-work',
-    label: 'work',
+    label: 'Work',
     number: '04',
     tone: 'vellum',
     art: 'work',
@@ -17,7 +17,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'chapter-stack',
-    label: 'stack',
+    label: 'Stack',
     number: '05',
     title: 'Stack',
     lede: 'What I actually ship with.',
@@ -29,10 +29,10 @@ const CHAPTERS: Chapter[] = [
 
 // 01 is the greeting itself, which the index stays hidden for; 06 is the site footer's contact sheet.
 const INDEX: IndexItem[] = [
-  { id: 'about', number: '02', label: 'about' },
-  { id: 'work', number: '03', label: 'experience' },
+  { id: 'about', number: '02', label: 'About' },
+  { id: 'work', number: '03', label: 'Experience' },
   ...CHAPTERS.map(({ id, number, label }) => ({ id, number: number ?? '', label })),
-  { id: 'site-contact', number: '06', label: 'contact' },
+  { id: 'site-contact', number: '06', label: 'Contact' },
 ];
 
 // The sound module throttles shifts and stays silent until the visitor's first gesture.

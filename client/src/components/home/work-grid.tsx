@@ -5,6 +5,7 @@ import { useProjects } from '@/lib/use-projects';
 import { formatPeriod } from '@/lib/project-format';
 import type { Project, ProjectKind } from '@/lib/types';
 import SectionTitle from './section-title';
+import { capFirst } from '@/lib/cap-first';
 
 /** No photo: the project's shape sketched in ink (its admin colours are not used on paper). */
 function ShapeBlock({ project }: { project: Project }) {
@@ -94,12 +95,12 @@ function ProjectCard({ project: p }: { project: Project }) {
           {p.tags.map((t, i) => (
             <Fragment key={t}>
               {i > 0 && <span aria-hidden className="text-sanguine">·</span>}
-              <span className="text-xs italic text-ink/75">{t}</span>
+              <span className="text-xs italic text-ink/75">{capFirst(t)}</span>
             </Fragment>
           ))}
           {repo && (
             <span className="ml-auto">
-              <ExternalLink href={repo} label="code" />
+              <ExternalLink href={repo} label="Code" />
             </span>
           )}
         </div>

@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { PostSummary } from '@/lib/types';
+import { capFirst } from '@/lib/cap-first';
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', {
@@ -36,7 +37,7 @@ export function TagLine({ tags, className }: { tags: string[]; className?: strin
     <p className={cn('text-sm text-ink/60', className)}>
       {tags.map((t) => (
         <span key={t} className="not-first:before:mx-1.5 not-first:before:content-['·']">
-          {t}
+          {capFirst(t)}
         </span>
       ))}
     </p>

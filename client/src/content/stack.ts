@@ -1,7 +1,7 @@
 // Each tool links to its home site; concepts without one (agent orchestration, RAG) link to a canonical explainer.
 export const stack: { area: string; tools: { name: string; href: string }[] }[] = [
   {
-    area: 'backend',
+    area: 'Backend',
     tools: [
       { name: 'Koa', href: 'https://koajs.com' },
       { name: 'GraphQL', href: 'https://graphql.org' },
@@ -9,15 +9,15 @@ export const stack: { area: string; tools: { name: string; href: string }[] }[] 
     ],
   },
   {
-    area: 'data',
+    area: 'Data',
     tools: [
       { name: 'Firebase', href: 'https://firebase.google.com' },
       { name: 'PostgreSQL', href: 'https://www.postgresql.org' },
     ],
   },
-  { area: 'frontend', tools: [{ name: 'React', href: 'https://react.dev' }] },
+  { area: 'Frontend', tools: [{ name: 'React', href: 'https://react.dev' }] },
   {
-    area: 'ai',
+    area: 'AI',
     tools: [
       { name: 'Claude', href: 'https://www.anthropic.com/claude' },
       { name: 'Agent orchestration', href: 'https://www.anthropic.com/engineering/building-effective-agents' },

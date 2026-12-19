@@ -157,7 +157,7 @@ describe('<WorkGrid />', () => {
     render(<WorkGrid />);
 
     const withRepo = seedProjects.filter((p) => p.githubRepo);
-    const codeLinks = await screen.findAllByRole('link', { name: /code/ });
+    const codeLinks = await screen.findAllByRole('link', { name: /Code/ });
     expect(codeLinks.map((a) => a.getAttribute('href')).sort()).toEqual(
       withRepo.map((p) => `https://github.com/${p.githubRepo}`).sort()
     );

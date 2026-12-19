@@ -153,7 +153,7 @@ describe('<AdminPostEditor mode="new" />', () => {
     expect(within(preview).getByRole('heading', { level: 1, name: 'Hello' })).toBeInTheDocument();
     expect(within(preview).getByRole('heading', { level: 2, name: 'Section' })).toBeInTheDocument();
     expect(within(preview).getByText('bold').tagName).toBe('STRONG');
-    expect(within(preview).getByText('a')).toBeInTheDocument();
+    expect(within(preview).getByText('A')).toBeInTheDocument();
     expect(screen.getByLabelText(/post content/i)).not.toBeVisible();
 
     await user.click(screen.getByRole('radio', { name: 'Write' }));

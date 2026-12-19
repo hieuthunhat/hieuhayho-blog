@@ -38,7 +38,7 @@ describe('AboutCard', () => {
     const raf = vi.spyOn(window, 'requestAnimationFrame');
     render(<AboutCard {...props} />);
     defaultIntro.stats.forEach(stat => expect(screen.getByText(stat.value)).toBeInTheDocument());
-    expect(screen.getByText('fig. 01 — about me')).toBeInTheDocument();
+    expect(screen.getByText('Fig. 01 — About me')).toBeInTheDocument();
     expect(raf).not.toHaveBeenCalled();
   });
   it('renders a bold first sentence and controlled rail', () => {

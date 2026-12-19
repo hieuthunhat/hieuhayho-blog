@@ -9,7 +9,7 @@ export default function NotFound() {
         to="/"
         className="text-lg text-sanguine underline decoration-sanguine/40 decoration-2 underline-offset-4 transition-colors hover:decoration-sanguine"
       >
-        back home
+        Back home
       </Link>
     </section>
   );
