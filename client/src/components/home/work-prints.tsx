@@ -13,7 +13,7 @@ export const PRINT_TILTS = [-4, 3, -2, 5];
  *
  * `stage`: absolutely placed; work-reveal.tsx moves them with the scroll (`data-print`, `data-seal`).
  * `static`: a plain row under the word, for reduced motion and when there is no canvas.
- * A print whose picture fails to load hides, seal and all.
+ * A print whose picture fails to load hides, seal and all, and gives up its spot on the stage.
  */
 export default function WorkPrints({ items, layout }: { items: PrintItem[]; layout: 'stage' | 'static' }): JSX.Element | null {
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
@@ -29,6 +29,7 @@ export default function WorkPrints({ items, layout }: { items: PrintItem[]; layo
         <li
           key={item.src}
           data-print={index}
+          data-carried={item.carried || undefined}
           hidden={failed.has(item.src) || undefined}
           className={stage ? 'absolute top-0 left-0 opacity-0 will-change-transform' : 'relative'}
           style={stage ? undefined : { transform: `rotate(${PRINT_TILTS[index % PRINT_TILTS.length]}deg)` }}

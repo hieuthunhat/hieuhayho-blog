@@ -5,7 +5,7 @@ import { defaultIntro } from '@/content/default-intro';
 import { experience } from '@/content/experience';
 import { seedProjects } from '@/content/seed-projects';
 import { resetProjectsCache } from '@/lib/use-projects';
-import WorkReveal, { printImages, stageLayout } from '../work-reveal';
+import WorkReveal, { printImages, stageLayout, stagePrints } from '../work-reveal';
 
 vi.mock('@/lib/api', () => ({ api: { projects: { list: vi.fn() }, intro: { get: vi.fn() } } }));
 
@@ -156,7 +156,7 @@ it('keeps the HANU row in step with the study slide', () => {
   hanu.points!.forEach(point => expect(study).toContain(point));
 });
 
-it.each([[360, 680], [390, 844], [768, 1024], [1024, 768], [1280, 680], [1440, 900], [1920, 1080]])('at %ix%i the prints stay clear of the word, of each other and of the section index', (width, height) => {
+it.each([[360, 616], [390, 780], [700, 616], [768, 960], [1024, 704], [1280, 616], [1440, 836], [1920, 1016]])('at %ix%i the prints stay clear of the word, of each other and of the section index', (width, height) => {
   const { box, prints } = stageLayout(width, height, 4);
   const overlaps = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -166,4 +166,23 @@ it.each([[360, 680], [390, 844], [768, 1024], [1024, 768], [1280, 680], [1440, 9
     expect(print.x).toBeGreaterThanOrEqual(width >= 1280 ? 160 : 0);
     expect(print.x + print.w).toBeLessThanOrEqual(width);
   });
+});
+
+it.each([[360, 616], [390, 780], [520, 616], [600, 672], [700, 616], [719, 616], [768, 960], [1024, 704], [1280, 616], [1440, 836]])('at %ix%i every print, seal included, stays inside the stage', (width, height) => {
+  const { prints } = stageLayout(width, height, 4);
+  prints.forEach((print) => {
+    // The wax seal sits 20px above the print.
+    expect(print.y - 20).toBeGreaterThanOrEqual(0);
+    expect(print.y + print.h).toBeLessThanOrEqual(height);
+  });
+});
+
+it('leaves a print whose picture failed out of the stage, and the carried photo with it', () => {
+  const stage = document.createElement('div');
+  stage.innerHTML = '<ul><li data-print="0" data-carried hidden></li><li data-print="1"></li><li data-print="2"></li></ul>';
+  const { prints, carriedIndex } = stagePrints(stage);
+  expect(prints.map((print) => print.dataset.print)).toEqual(['1', '2']);
+  expect(carriedIndex).toBe(-1);
+  stage.querySelector('li')!.hidden = false;
+  expect(stagePrints(stage).carriedIndex).toBe(0);
 });

@@ -77,12 +77,14 @@ export function stageLayout(width: number, height: number, count: number): { box
   const prints: Rect[] = [];
   const gap = 16;
   if (mobile) {
-    // Two above the word, two below.
-    const pw = (width - 48 - gap) / 2;
+    // Two above the word, two below. On a wide but short stage the word is tall, so the prints
+    // shrink to fit what is left above it, wax seal (20px above the print) included; then centre.
+    const pw = Math.min((width - 48 - gap) / 2, ((height - bh) / 2 - 24 - 20 - 34) / 0.75);
     const ph = pw * 0.75 + 34;
+    const x0 = (width - 2 * pw - gap) / 2;
     for (let i = 0; i < count; i++) {
       const col = i % 2, row = i < 2 ? -1 : 1;
-      prints.push({ x: 24 + col * (pw + gap), y: row < 0 ? box.y - ph - 24 : box.y + bh + 24, w: pw, h: ph });
+      prints.push({ x: x0 + col * (pw + gap), y: row < 0 ? box.y - ph - 24 : box.y + bh + 24, w: pw, h: ph });
     }
   } else {
     // Two in the column left of the word, two right of it, around its middle. From xl the
@@ -99,6 +101,16 @@ export function stageLayout(width: number, height: number, count: number): { box
     }
   }
   return { box, prints, mobile };
+}
+
+/**
+ * The prints on the stage that are showing, and which of them is the carried About photo
+ * (-1 if none). A print whose picture failed is hidden: it takes no spot, and the About photo
+ * does not fly to it.
+ */
+export function stagePrints(stage: ParentNode): { prints: HTMLElement[]; carriedIndex: number } {
+  const prints = [...stage.querySelectorAll<HTMLElement>('[data-print]')].filter((print) => !print.hidden);
+  return { prints, carriedIndex: prints.findIndex((print) => print.dataset.carried !== undefined) };
 }
 
 /** "work." written out in full, for the static view: the same pen, as svg. */
@@ -174,8 +186,11 @@ export default function WorkReveal(): JSX.Element {
       ctx.clearRect(0, 0, width, height);
 
       const p = progressRef.current;
-      const prints = [...stage.querySelectorAll<HTMLElement>('[data-print]')];
-      const { box, prints: spots, mobile } = stageLayout(width, height, prints.length);
+      const { prints, carriedIndex } = stagePrints(stage);
+      // On short screens the stage (680px minimum) runs past the bottom of the window:
+      // lay the word and prints out in the part that shows.
+      const visible = Math.min(height, window.innerHeight - (parseFloat(getComputedStyle(stage).top) || 0));
+      const { box, prints: spots, mobile } = stageLayout(width, visible, prints.length);
 
       // The word's way to the top left, as before: it lines up with the experience rows.
       const endScale = mobile ? (width - 32) / box.w * 0.62 : Math.min(0.42, 440 / box.w);
@@ -185,9 +200,8 @@ export default function WorkReveal(): JSX.Element {
       const scale = lerp(1, endScale, move);
       const ox = lerp(0, endX - box.x * endScale, move);
       const rowsTop = endY + box.h * endScale + (mobile ? 22 : 34);
-      // On short screens the rows can run past the visible part of the pinned stage
-      // (the stage keeps a 680px minimum). Once they are in, glide word and rows up together.
-      const visible = Math.min(height, window.innerHeight - (parseFloat(getComputedStyle(stage).top) || 0));
+      // The rows can still run past the visible part of the pinned stage. Once they are in,
+      // glide word and rows up together.
       const overflow = Math.max(0, rowsTop + rows.offsetHeight + 24 - visible);
       const shift = overflow * ease(range(p, 0.64, 0.92));
       const oy = lerp(0, endY - box.y * endScale, move) - shift;
@@ -199,15 +213,14 @@ export default function WorkReveal(): JSX.Element {
       if (carriedSrc !== itemsRef.current.find((item) => item.carried)?.src && (carriedSrc || itemsRef.current.some((item) => item.carried))) {
         setCarried(carriedSrc);
       }
-      const carriedIndex = itemsRef.current.findIndex((item) => item.carried);
       const dissolve = range(p, ...T.carry);
-      if (hiddenSource !== source || arrival === 0 || !carriedSrc) restoreSource();
-      if (source && carriedSrc && arrival > 0 && !hiddenSource) {
+      const landing = carriedIndex >= 0 ? spots[carriedIndex] : undefined;
+      if (hiddenSource !== source || arrival === 0 || !carriedSrc || !landing) restoreSource();
+      if (source && carriedSrc && landing && arrival > 0 && !hiddenSource) {
         hiddenSource = source;
         originalVisibility = source.style.visibility;
         source.style.visibility = 'hidden';
       }
-      const landing = carriedIndex >= 0 ? spots[carriedIndex] : undefined;
       overlay.style.opacity = source && carriedSrc && landing && arrival > 0 ? String(1 - dissolve) : '0';
       if (source && carriedSrc && landing && arrival > 0 && dissolve < 1) {
         const from = source.getBoundingClientRect();
