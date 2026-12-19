@@ -293,6 +293,191 @@ export class Pen {
     const clip = this.clip((c) => this.el('circle', { cx, cy, r }, c));
     this.hatch(this.art, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, gap: 4.2, angle: 30, len: [10, 22], width: 1.1, color: SANGUINE, opacity, clip });
   }
+
+  /** A goose quill from its split nib (x1, y1) to the feather's tip (x2, y2); vane `w` wide. */
+  quill(x1: number, y1: number, x2: number, y2: number, w = 30) {
+    const ink = this.ink;
+    const g = this.g();
+    const L = Math.hypot(x2 - x1, y2 - y1);
+    const ux = (x2 - x1) / L;
+    const uy = (y2 - y1) / L;
+    const at = (t: number, off: number) => [x1 + ux * L * t - uy * off, y1 + uy * L * t + ux * off];
+    const f = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    // The vane starts a fifth of the way up; one side broad, the other narrow, like a real flight feather.
+    const t0 = 0.22;
+    const width = (t: number) => Math.pow(Math.sin((Math.PI * (t - t0)) / (1 - t0)), 0.6) * w;
+    const steps = 24;
+    const broad: number[][] = [];
+    const narrow: number[][] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = t0 + ((1 - t0) * i) / steps;
+      broad.push(at(t, width(t) + this.jr(0.6)));
+      narrow.push(at(t, -width(t) * 0.5 + this.jr(0.4)));
+    }
+    const vane = `M${broad.map(f).join('L')}L${narrow.reverse().map(f).join('L')}Z`;
+    const clip = this.clip((c) => this.el('path', { d: vane }, c));
+    // Barbs: short strokes leaning toward the tip.
+    let barbs = '';
+    for (let t = t0 + 0.03; t < 0.97; t += 0.028) {
+      barbs += `M${f(at(t, 0))}L${f(at(t + 0.05, width(t + 0.05) * 0.95))}`;
+      barbs += `M${f(at(t, 0))}L${f(at(t + 0.04, -width(t + 0.04) * 0.48))}`;
+    }
+    this.el('path', { d: barbs, fill: 'none', stroke: ink, 'stroke-width': 0.45, 'clip-path': `url(#${clip})` }, this.g({ opacity: 0.8 }, g));
+    this.el('path', { d: vane, fill: 'none', stroke: ink, 'stroke-width': 1, 'stroke-linejoin': 'round' }, g);
+    // Shaft, thicker at the barrel, and the split nib.
+    this.el('path', { d: `M${f(at(0.03, 0))}L${f(at(1, 0))}`, fill: 'none', stroke: ink, 'stroke-width': 1.3, 'stroke-linecap': 'round' }, g);
+    this.el('path', { d: `M${f(at(0.0, 0))}L${f(at(0.06, 2.6))}L${f(at(0.2, 2.8))} M${f(at(0.0, 0))}L${f(at(0.06, -2.6))}L${f(at(0.2, -2.8))} M${f(at(0.012, 0))}L${f(at(0.045, 0))}`, fill: 'none', stroke: ink, 'stroke-width': 0.8 }, g);
+    return g;
+  }
+
+  /** A squat glass inkwell standing on `base`, hatched on its shadow side; returns the mouth. */
+  inkwell(cx: number, base: number, k = 1) {
+    const ink = this.ink;
+    const g = this.g({ transform: `translate(${cx},${base}) scale(${k}) translate(${-cx},${-base})` });
+    const body = `M${cx - 70} ${base}Q${cx - 82} ${base - 58} ${cx - 42} ${base - 80}L${cx - 22} ${base - 88}V${base - 100}H${cx + 22}V${base - 88}L${cx + 42} ${base - 80}Q${cx + 82} ${base - 58} ${cx + 70} ${base}Q${cx} ${base + 12} ${cx - 70} ${base}Z`;
+    const clip = this.clip((c) => this.el('path', { d: body }, c));
+    this.hatch(g, { x: cx - 80, y: base - 100, w: 160, h: 112, gap: 2.8, clip, mask: this.crescent(cx, base - 44, 86, -34, -24, 1.02) });
+    this.hatch(g, { x: cx - 80, y: base - 100, w: 160, h: 112, gap: 3.4, angle: -25, width: 0.45, clip, mask: this.crescent(cx, base - 44, 86, -58, -40, 1.08) });
+    this.el('path', { d: body, fill: 'none', stroke: ink, 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, g);
+    // The rim and the ink line inside the glass.
+    this.el('path', { d: `M${cx - 28} ${base - 100}h56v-7h-56z`, fill: 'none', stroke: ink, 'stroke-width': 1 }, g);
+    this.el('path', { d: `M${cx - 62} ${base - 40}Q${cx} ${base - 30} ${cx + 62} ${base - 40}`, fill: 'none', stroke: ink, 'stroke-width': 0.6 }, g);
+    return { x: cx, y: base - 107 * k };
+  }
+
+  /** Open dividers hinged at (hx, hy): legs `len` long, opened `spread` radians each side of plumb. */
+  dividers(hx: number, hy: number, len: number, spread: number) {
+    const ink = this.ink;
+    const g = this.g();
+    const tips: { x: number; y: number }[] = [];
+    for (const sg of [-1, 1]) {
+      const a = Math.PI / 2 + sg * spread;
+      const ux = Math.cos(a);
+      const uy = Math.sin(a);
+      const nx = -uy;
+      const ny = ux;
+      const tip = { x: hx + ux * len, y: hy + uy * len };
+      tips.push(tip);
+      const leg = `M${hx + nx * 7} ${hy + ny * 7}L${tip.x + nx * 0.8} ${tip.y + ny * 0.8}L${tip.x} ${tip.y}L${tip.x - nx * 0.8} ${tip.y - ny * 0.8}L${hx - nx * 7} ${hy - ny * 7}Z`;
+      if (sg > 0) {
+        const clip = this.clip((c) => this.el('path', { d: leg }, c));
+        this.hatch(g, { x: Math.min(hx, tip.x) - 8, y: hy, w: Math.abs(tip.x - hx) + 16, h: len, gap: 2.2, angle: 70, len: [5, 10], width: 0.45, clip });
+      }
+      this.el('path', { d: leg, fill: 'none', stroke: ink, 'stroke-width': 1, 'stroke-linejoin': 'round' }, g);
+    }
+    this.el('circle', { cx: hx, cy: hy, r: 11, fill: 'none', stroke: ink, 'stroke-width': 1.2 }, g);
+    this.el('circle', { cx: hx, cy: hy, r: 3, fill: 'none', stroke: ink, 'stroke-width': 0.9 }, g);
+    this.el('path', { d: `M${hx} ${hy - 11}V${hy - 34} M${hx - 5} ${hy - 34}h10`, fill: 'none', stroke: ink, 'stroke-width': 1 }, g);
+    return { left: tips[0], right: tips[1] };
+  }
+
+  /** A folded letter seen from the back, its flap sealed with a sanguine wax disc. */
+  envelope(x: number, y: number, w: number, h: number, rot = 0) {
+    const ink = this.ink;
+    const cx = x + w / 2;
+    const g = this.g({ transform: `rotate(${rot},${cx},${y + h / 2})` });
+    const fold = { x: cx, y: y + h * 0.58 };
+    const lower = `M${x} ${y + h}L${fold.x} ${fold.y - h * 0.08}L${x + w} ${y + h}Z`;
+    const clip = this.clip((c) => this.el('path', { d: lower }, c));
+    this.hatch(g, { x, y: y + h * 0.4, w, h: h * 0.6, gap: 3.4, angle: 35, len: [6, 12], width: 0.45, clip, opacity: 0.7 });
+    this.el('rect', { x, y, width: w, height: h, fill: 'none', stroke: ink, 'stroke-width': 1.1 }, g);
+    this.el('path', { d: `M${x} ${y + h}L${fold.x} ${fold.y - h * 0.08}L${x + w} ${y + h} M${x} ${y}L${fold.x} ${fold.y}L${x + w} ${y}`, fill: 'none', stroke: ink, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, g);
+    // The wax: a pooled disc, its rim pressed a little out of round.
+    const r = h * 0.14;
+    const rim: string[] = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const rr = r * (1.12 + this.jr(0.1));
+      rim.push(`${(fold.x + rr * Math.cos(a)).toFixed(1)} ${(fold.y + rr * Math.sin(a)).toFixed(1)}`);
+    }
+    const wax = this.g({ 'data-wax': '' }, g);
+    this.el('path', { d: `M${rim.join('L')}Z`, fill: SANGUINE, 'fill-opacity': 0.7 }, wax);
+    this.el('circle', { cx: fold.x, cy: fold.y, r: r * 0.62, fill: 'none', stroke: SANGUINE, 'stroke-width': 1 }, wax);
+    return fold;
+  }
+
+  /**
+   * A square labyrinth: `rings` concentric walls `gap` apart around (cx, cy), each with one
+   * door, and a sanguine path walked in from the outside that ends against a wall (the dead end).
+   * The dead end sits in corridor `deadAt` (counted from the outside, ≥ 1).
+   *
+   * A place on a square of half-size c is a side (0 top, 1 right, 2 bottom, 3 left, clockwise)
+   * and an offset `o` from that side's middle; the same place on another square is straight
+   * across, so cross walls and the path's steps between corridors stay square to the walls.
+   */
+  labyrinth(cx: number, cy: number, rings: number, gap: number, inner: number, deadAt: number) {
+    const ink = this.ink;
+    const g = this.g();
+    type Spot = { side: number; o: number };
+    const pt = (c: number, { side, o }: Spot) =>
+      [
+        [cx + o, cy - c],
+        [cx + c, cy + o],
+        [cx - o, cy + c],
+        [cx - c, cy - o],
+      ][side];
+    const mod4 = (t: number) => ((t % 4) + 4) % 4;
+    // t runs once round a square: whole part the side, fraction the way along it.
+    const toSpot = (c: number, t: number): Spot => {
+      const m = mod4(t);
+      const side = Math.floor(m);
+      return { side, o: ((m - side) * 2 - 1) * c };
+    };
+    const toT = (c: number, s: Spot) => s.side + (s.o / c + 1) / 2;
+    /** Clockwise from a to b on the square of half-size c, corners included. */
+    const walk = (c: number, a: number, b: number) => {
+      const to = a + mod4(b - a);
+      const pts = [pt(c, toSpot(c, a))];
+      for (let k = Math.floor(a) + 1; k < to; k++) pts.push(pt(c, { side: mod4(k), o: -c }));
+      pts.push(pt(c, toSpot(c, to)));
+      return pts;
+    };
+    const f = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const half = (i: number) => inner + gap * i; // wall i, 0 = innermost
+    const mid = (i: number) => half(i) - gap / 2; // corridor just inside wall i
+    // Keep a spot within the middle half of the square of half-size c: away from the corners.
+    const settle = (c: number, s: Spot): Spot => ({ side: s.side, o: Math.max(-c / 2, Math.min(c / 2, s.o)) });
+    const wall = (i: number, s: Spot) => this.el('path', { d: `M${f(pt(half(i - 1), s))}L${f(pt(half(i), s))}`, fill: 'none', stroke: ink, 'stroke-width': 1.4 }, walls);
+
+    const door: Spot[] = [];
+    door[rings - 1] = settle(half(rings - 1), toSpot(half(rings - 1), this.rnd() * 4));
+    for (let i = rings - 1; i > 0; i--) {
+      const arrive = toT(mid(i), door[i]);
+      door[i - 1] = settle(half(i - 1), toSpot(half(i - 1), arrive + 1.3 + this.rnd() * 1.2));
+    }
+    const walls = this.g({}, g);
+    for (let i = 0; i < rings; i++) {
+      const c = half(i);
+      const dw = (gap * 0.62) / (2 * c);
+      const t = toT(c, door[i]);
+      this.el('path', { d: `M${walk(c, t + dw / 2, t - dw / 2).map(f).join('L')}`, fill: 'none', stroke: ink, 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, walls);
+    }
+    const deadI = rings - deadAt; // the wall the dead-end corridor lies inside
+    const arriveDead = toT(mid(deadI), door[deadI]);
+    const deadSpot = settle(half(deadI - 1), toSpot(mid(deadI), arriveDead + 0.6));
+    const tDead = arriveDead + mod4(toT(mid(deadI), deadSpot) - arriveDead);
+    // Cross walls: one per corridor on the far side of its doors, and one closing the dead end.
+    for (let i = 1; i < rings; i++) {
+      if (i === deadI) continue;
+      const a = toT(mid(i), door[i - 1]);
+      const b = toT(mid(i), door[i]);
+      wall(i, settle(half(i - 1), toSpot(mid(i), a + mod4(b - a) / 2)));
+    }
+    wall(deadI, deadSpot);
+    // The path: in through the outer door, round each corridor to the next door, then stuck.
+    const stop = tDead - 9 / (2 * mid(deadI));
+    const pts: number[][] = [pt(half(rings - 1) + gap * 0.8, door[rings - 1])];
+    for (let i = rings - 1; i >= deadI; i--) {
+      const from = toT(mid(i), door[i]);
+      pts.push(...walk(mid(i), from, i === deadI ? stop : toT(mid(i), door[i - 1])));
+    }
+    this.el('path', { d: `M${pts.map(f).join('L')}`, fill: 'none', stroke: SANGUINE, 'stroke-width': 1.1, 'stroke-linejoin': 'round', opacity: 0.85 }, this.g({}, g));
+    const end = pt(mid(deadI), toSpot(mid(deadI), stop));
+    const x = this.g({ 'data-dead-end': '' }, g);
+    this.line(x, end[0] - 6, end[1] - 6, end[0] + 6, end[1] + 6, 1.3, SANGUINE);
+    this.line(x, end[0] - 6, end[1] + 6, end[0] + 6, end[1] - 6, 1.3, SANGUINE);
+    return { x: end[0], y: end[1] };
+  }
 }
 
 export function gearPath(cx: number, cy: number, teeth: number, module: number, rot = 0) {

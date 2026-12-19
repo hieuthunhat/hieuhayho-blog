@@ -14,4 +14,16 @@ describe('<NotFound />', () => {
     expect(container.querySelector('[data-slot="card"]')).toBeNull();
     expect(container.querySelector('[data-slot="button"]')).toBeNull();
   });
+
+  it('opens on a labyrinth that ends in a dead end', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <NotFound />
+      </MemoryRouter>
+    );
+    const art = container.querySelector('svg[data-notebook-stage="labyrinth"]');
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    // Above the line, not beside or under it.
+    expect(art!.compareDocumentPosition(screen.getByText(/this page doesn't exist/i)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

@@ -3,6 +3,7 @@ import { PostMeta, TagLine } from '@/components/blog/post-meta';
 import { MarkdownContent } from '@/components/blog/markdown-content';
 import { DECKLE } from '@/components/blog/deckle';
 import WaxSeal from '@/components/blog/wax-seal';
+import NotebookArt from '@/components/home/notebook-art';
 import type { Post } from '@/lib/types';
 
 const WORDS_PER_MINUTE = 220;
@@ -44,6 +45,7 @@ export default function PostArticle({ post }: { post: ArticlePost }) {
       )}
       <hr className="my-8 border-0 border-t border-dashed border-sepia/30" />
       <MarkdownContent content={post.content} />
+      <NotebookArt stage="quillRest" className="mx-auto mt-12 block w-full max-w-[360px]" />
     </div>
   );
 }

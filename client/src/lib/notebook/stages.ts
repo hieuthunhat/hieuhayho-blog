@@ -3,19 +3,25 @@ import { Pen, type PageOptions } from './draw';
 
 /**
  * One drawing per journey stage; each adds to the last (spec 2026-12-19, "Notebook journey").
- * `sheet` is the contact sheet's column (the site footer).
+ * `sheet` is the contact sheet's column (the site footer). The rest are one drawing per
+ * other page: the writing index (`quill`), the end of a post (`quillRest`), contact
+ * (`compass`) and the 404 (`labyrinth`).
  */
-export type Stage = 'exp' | 'work' | 'stack' | 'sheet';
+export type Stage = 'exp' | 'work' | 'stack' | 'sheet' | 'quill' | 'quillRest' | 'compass' | 'labyrinth';
 
 export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
   exp: { w: 1200, h: 400 },
   work: { w: 1200, h: 600 },
   stack: { w: 1200, h: 420 },
   sheet: { w: 560, h: 700 },
+  quill: { w: 560, h: 420 },
+  quillRest: { w: 600, h: 160 },
+  compass: { w: 520, h: 560 },
+  labyrinth: { w: 600, h: 600 },
 };
 
 // Seeds match the approved mockup's bands, so the hatching falls the same way.
-const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, sheet: 72 };
+const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, sheet: 72, quill: 85, quillRest: 91, compass: 103, labyrinth: 117 };
 
 // Drawings sit on the page tone (no paper of their own: a paper rect would show the
 // svg's edge); every page, footer included, is the same plain paper.
@@ -24,6 +30,10 @@ const PAGE: Record<Stage, Omit<PageOptions, 'w' | 'h'>> = {
   work: { ink: '#2f2a40' },
   stack: { ink: '#4a2c14' },
   sheet: { ink: '#3f220c' },
+  quill: { ink: '#3a2410' },
+  quillRest: { ink: '#3a2410' },
+  compass: { ink: '#3a2410' },
+  labyrinth: { ink: '#3a2410' },
 };
 
 /** Meshing gears a (40 teeth), b (16) and c (24) around a, sharing one module. */
@@ -118,6 +128,46 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.label(cord - 6, 626, 'P', 15);
     pen.note(22, 668, NOTES.weight, 12);
     pen.note(496, 688, NOTES.folio, 15);
+  },
+  // The writing index: a quill standing in its inkwell.
+  quill(pen) {
+    pen.construction(200, 300, 92, { ext: 20, arcs: false });
+    pen.sanguine(230, 320, 110, 0.22);
+    const mouth = pen.inkwell(200, 370);
+    pen.quill(mouth.x + 4, mouth.y + 30, 520, 30, 32);
+    pen.note(40, 410, NOTES.inkwell, 24);
+    pen.mirrorBlock(330, 300, 200, 3, 10.5, 0.55);
+  },
+  // The end of a post: the quill laid down along a short rule.
+  quillRest(pen) {
+    const k = pen.g({ opacity: 0.7 });
+    pen.line(k, 40, 128, 560, 128, 0.7);
+    for (let x = 60; x <= 540; x += 40) pen.line(k, x, 124, x, 132, 0.5);
+    pen.quill(96, 120, 540, 70, 22);
+    pen.el('circle', { cx: 86, cy: 126, r: 3.2, fill: pen.ink, opacity: 0.8 });
+    pen.note(400, 156, NOTES.finis, 20);
+  },
+  // Contact: open dividers measuring the way, and a letter sealed in wax.
+  compass(pen) {
+    const hinge = { x: 190, y: 70 };
+    const { left, right } = pen.dividers(hinge.x, hinge.y, 290, 0.36);
+    // The arc the free leg swings, laid out from the fixed one.
+    const R = Math.hypot(right.x - left.x, right.y - left.y);
+    const arc = (a0: number, a1: number) => `M${left.x + R * Math.cos(a0)} ${left.y + R * Math.sin(a0)}A${R} ${R} 0 0 1 ${left.x + R * Math.cos(a1)} ${left.y + R * Math.sin(a1)}`;
+    const c = pen.g({ opacity: 0.55, class: 'c0' });
+    pen.el('path', { d: arc(-0.75, 0.42), fill: 'none', stroke: pen.ink, 'stroke-width': 0.5, 'stroke-dasharray': '2 4' }, c);
+    pen.el('path', { d: arc(-0.12, 0.12), fill: 'none', stroke: pen.ink, 'stroke-width': 0.8 });
+    pen.note(hinge.x + 30, hinge.y + 6, NOTES.dividers, 20);
+    pen.sanguine(330, 450, 120, 0.2);
+    pen.envelope(190, 390, 280, 150, -5);
+    pen.note(24, 552, NOTES.letter, 20);
+  },
+  // The 404: a labyrinth walked in from outside that ends against a wall.
+  labyrinth(pen) {
+    pen.construction(300, 300, 230, { ext: 20, arcs: false });
+    pen.sanguine(300, 300, 90, 0.18);
+    pen.labyrinth(300, 300, 6, 40, 30, 3);
+    pen.note(28, 44, NOTES.deadEnd, 24);
   },
 };
 

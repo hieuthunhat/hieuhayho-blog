@@ -87,4 +87,13 @@ describe('<BlogDetail />', () => {
     renderAt('/blogs/nope');
     await waitFor(() => expect(screen.getByText(/Post not found/i)).toBeInTheDocument());
   });
+
+  it('ends the post with the quill laid down', async () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue(samplePost);
+    const { container } = renderAt('/blogs/calm-interfaces');
+    await screen.findByText(/Fewer colors/);
+    const art = container.querySelector('svg[data-notebook-stage="quillRest"]')!;
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText(/Fewer colors/).compareDocumentPosition(art) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

@@ -116,4 +116,12 @@ describe('<Contact />', () => {
       expect(toast.error).toHaveBeenCalledWith('Server down. Try again or email me at hieunguyentrong520@gmail.com.')
     );
   });
+
+  it('draws dividers and a sealed letter beside the form, never inside it', () => {
+    const { container } = renderContact();
+    const art = container.querySelector('svg[data-notebook-stage="compass"]')!;
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('form')!.contains(art)).toBe(false);
+    expect(screen.getByLabelText('Message')).toBeInTheDocument();
+  });
 });

@@ -18,4 +18,9 @@ export const NOTES = {
   domeHeight: 'Altezza della cupola',
   weight: 'Pondo che move ogni cosa',
   folio: 'F. 7 r.',
+  inkwell: 'Calamaio · penna d’oca',
+  finis: 'Qui finisce',
+  dividers: 'Seste · apertura del passo',
+  letter: 'Lettera suggellata',
+  deadEnd: 'Via senza uscita',
 } as const;

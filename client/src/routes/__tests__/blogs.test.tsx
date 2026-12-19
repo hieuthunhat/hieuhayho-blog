@@ -106,4 +106,12 @@ describe('<Blogs />', () => {
     renderBlogs();
     expect(await screen.findByText(/no posts yet/i)).toBeInTheDocument();
   });
+
+  it('draws a quill in its inkwell beside the page header', () => {
+    const { container } = renderBlogs();
+    const art = container.querySelector('svg[data-notebook-stage="quill"]')!;
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(art.getAttribute('class')).toMatch(/(^|\s)max-md:hidden(\s|$)/);
+    expect(art.closest('[data-page-header]')).not.toBeNull();
+  });
 });

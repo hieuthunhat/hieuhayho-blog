@@ -6,11 +6,28 @@ const NS = 'http://www.w3.org/2000/svg';
 const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
 
 describe('drawStage', () => {
-  it('has one drawing per remaining stage: the contact chapter is gone, its drawing lives on the sheet', () => {
-    expect(Object.keys(STAGE_SIZE)).toEqual(['exp', 'work', 'stack', 'sheet']);
+  it('has the home journey stages, then one drawing for each other page', () => {
+    expect(Object.keys(STAGE_SIZE)).toEqual(['exp', 'work', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth']);
   });
 
-  it.each<Stage>(['exp', 'work', 'stack', 'sheet'])('draws %s the same way every time', (stage) => {
+  it.each<[Stage, number, number]>([['quill', 560, 420], ['quillRest', 600, 160], ['compass', 520, 560], ['labyrinth', 600, 600]])('draws the page drawing %s at %ix%i', (stage, w, h) => {
+    expect(STAGE_SIZE[stage]).toEqual({ w, h });
+    const a = svg();
+    drawStage(a, stage);
+    expect(a.querySelectorAll('.ln').length).toBeGreaterThan(5);
+    expect(a.querySelectorAll('text').length).toBeGreaterThan(0);
+  });
+
+  it('seals the contact letter with sanguine wax and marks the dead end on the labyrinth', () => {
+    const letter = svg();
+    drawStage(letter, 'compass');
+    expect(letter.querySelector('[data-wax]')).not.toBeNull();
+    const maze = svg();
+    drawStage(maze, 'labyrinth');
+    expect(maze.querySelector('[data-dead-end]')).not.toBeNull();
+  });
+
+  it.each<Stage>(['exp', 'work', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth'])('draws %s the same way every time', (stage) => {
     const a = svg();
     const b = svg();
     drawStage(a, stage);
