@@ -15,7 +15,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-paper: #f4ead2;
+  /* The average of textures/old-paper.jpg, for flat fills and fallbacks. */
+  --color-paper: #f3ddb3;
   --color-parchment: #e8d4a8;
   --color-ink: #3a2410;
   --color-sepia: #3f220c;
@@ -25,13 +26,13 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
-/* Paper with a faint fibre and darker edges, the same on every public page. */
+/* One sheet of real old paper (a public-domain scan, public/textures) behind every public page:
+   fixed to the viewport, so whatever shows it lines up with the page around it. */
+:root {
+  --paper-image: url('/textures/old-paper.jpg');
+}
 body {
-  background-color: var(--color-paper);
-  background-image:
-    radial-gradient(ellipse at 50% 40%, transparent 60%, rgb(90 53 16 / 0.12)),
-    repeating-linear-gradient(97deg, rgb(63 34 12 / 0.018) 0 1px, transparent 1px 7px);
-  background-attachment: fixed;
+  background: var(--color-paper) var(--paper-image) center / cover fixed;
   min-height: 100vh;
   font-family: var(--font-sans);
   font-size: 18px;
@@ -45,6 +46,20 @@ html[data-area='admin'] body {
   background-color: var(--color-paper);
 }
 
+/* A paper surface is the page's own sheet, aligned with it: no second shade of paper. */
+.bg-paper {
+  background-image: var(--paper-image);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+/* A card is another sheet of the same stock, laid on the page. */
+html:not([data-area='admin']) .bg-card {
+  background-image: var(--paper-image);
+  background-position: center;
+  background-size: cover;
+}
+
 /* The candle intro locks the page from the first press until Hello is written; the
    scrollbar's gutter stays so the page does not shift sideways when it locks. */
 html {
@@ -52,6 +67,11 @@ html {
 }
 html[data-intro-lock] {
   overflow: hidden;
+}
+/* While the intro is dark, so is the scrollbar's gutter. */
+html[data-page-tone='dark'] {
+  background-color: #0d0805;
+  color-scheme: dark;
 }
 
 /* The intro's prompts rise out of the dark. */
@@ -113,14 +133,14 @@ pre {
 }
 
 :root {
-  --background: #f4ead2;
+  --background: #f3ddb3;
   --foreground: #3a2410;
-  --card: #f7efdc;
+  --card: #f6e3bd;
   --card-foreground: #3a2410;
-  --popover: #f7efdc;
+  --popover: #f6e3bd;
   --popover-foreground: #3a2410;
   --primary: #3f220c;
-  --primary-foreground: #f4ead2;
+  --primary-foreground: #f3ddb3;
   --secondary: #eadbb9;
   --secondary-foreground: #3f220c;
   --muted: #eadbb9;
@@ -140,7 +160,7 @@ pre {
   --sidebar: #efe2c4;
   --sidebar-foreground: #3a2410;
   --sidebar-primary: #3f220c;
-  --sidebar-primary-foreground: #f4ead2;
+  --sidebar-primary-foreground: #f3ddb3;
   --sidebar-accent: #eadbb9;
   --sidebar-accent-foreground: #3a2410;
   --sidebar-border: rgb(63 34 12 / 0.22);

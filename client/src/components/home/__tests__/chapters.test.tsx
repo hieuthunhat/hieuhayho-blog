@@ -78,7 +78,7 @@ describe('<Chapters />', () => {
     expect(screen.getByText('06 / contact')).toBeInTheDocument();
   });
 
-  it('tints the page with paper shades only, no dot grid', () => {
+  it('tints the one paper with four ages of it, no dot grid', () => {
     let fire: IntersectionObserverCallback = () => {};
     vi.stubGlobal('IntersectionObserver', class {
       constructor(cb: IntersectionObserverCallback) { fire = cb; }
@@ -96,8 +96,10 @@ describe('<Chapters />', () => {
         act(() => fire([{ isIntersecting: true, target: document.getElementById(c.id)! } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
         seen.push(backdrop.style.backgroundColor);
         expect(backdrop.style.backgroundImage).not.toMatch(/circle/);
+        expect(backdrop.style.backgroundImage).toContain('--paper-image');
+        expect(backdrop.style.backgroundBlendMode).toBe('multiply');
       }
-      expect(seen).toEqual(['rgb(244, 234, 210)', 'rgb(241, 230, 204)', 'rgb(238, 223, 191)', 'rgb(232, 212, 168)']);
+      expect(seen).toEqual(['rgb(255, 255, 255)', 'rgb(251, 245, 234)', 'rgb(246, 236, 218)', 'rgb(238, 220, 188)']);
     } finally {
       vi.unstubAllGlobals();
     }

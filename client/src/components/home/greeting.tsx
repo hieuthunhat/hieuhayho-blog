@@ -39,7 +39,7 @@ const STILL: SceneState = { t: 0, lit: null, open: null, zoomIn: 0, still: true 
 // Keys that would scroll the page away while it is locked.
 const SCROLL_KEYS = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
 const DARK: [number, number, number] = [13, 8, 5];
-const PAPER: [number, number, number] = [244, 234, 210];
+const PAPER: [number, number, number] = [243, 221, 179];
 const INK_RGB = '58,36,16';
 
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };
@@ -291,9 +291,11 @@ export default function Greeting(): JSX.Element {
           <div className="absolute inset-x-0 bottom-[12%] z-10 flex justify-center">
             <button key={shownPrompt} ref={promptRef} type="button" data-intro-prompt
               onClick={() => send({ type: 'press', at: seconds() })}
-              className="flex animate-[intro-prompt_.8s_ease-out_both] flex-col items-center gap-1 rounded-md px-5 py-2 text-paper [text-shadow:0_0_18px_rgba(255,176,84,.55)] transition-[text-shadow,color] hover:text-white hover:[text-shadow:0_0_22px_rgba(255,176,84,.85)] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-paper/60">
-              <span className="text-2xl sm:text-3xl">{PROMPTS[shownPrompt]}</span>
-              <span className="text-sm opacity-60">click or press Enter</span>
+              className="group flex animate-[intro-prompt_1.2s_ease-out_both] flex-col items-center px-6 py-2 text-[#f1dfb4] outline-none [text-shadow:0_0_14px_rgba(255,170,80,.5)] transition-[text-shadow,color] duration-500 hover:text-[#fff0c8] hover:[text-shadow:0_0_24px_rgba(255,170,80,.8)]">
+              <span className="font-display text-5xl font-bold leading-none sm:text-6xl">{PROMPTS[shownPrompt]}</span>
+              {/* Keyboard focus: a hand-drawn underline instead of a box. */}
+              <span aria-hidden="true" className="mt-1 h-px w-0 bg-current opacity-60 transition-[width] duration-500 group-hover:w-3/4 group-focus-visible:w-3/4" />
+              <span className="mt-2 text-sm opacity-55">click, or press Enter</span>
             </button>
           </div>
         )}

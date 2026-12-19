@@ -13,16 +13,16 @@ import SectionTitle from './section-title';
 
 type Tone = 'paper' | 'vellum' | 'ivory' | 'parchment';
 
-/** Page paper, ink, and whether the edges darken, per tone: four shades of the same paper. */
+/**
+ * Ink, and the tint laid over the page's paper (multiplied, so white leaves it as it is),
+ * per tone: four ages of the same sheet, never a different paper.
+ */
 const TONES: Record<Tone, { bg: string; ink: string; vignette?: boolean }> = {
-  paper: { bg: '#f4ead2', ink: '#3a2410' },
-  vellum: { bg: '#f1e6cc', ink: '#3a2410' },
-  ivory: { bg: '#eedfbf', ink: '#3f220c' },
-  parchment: { bg: '#e8d4a8', ink: '#3f220c', vignette: true },
+  paper: { bg: '#ffffff', ink: '#3a2410' },
+  vellum: { bg: '#fbf5ea', ink: '#3a2410' },
+  ivory: { bg: '#f6ecda', ink: '#3f220c' },
+  parchment: { bg: '#eedcbc', ink: '#3f220c', vignette: true },
 };
-
-// The body's paper fibre (globals.css), repeated on the tinted backdrop that covers it.
-const FIBRE = 'repeating-linear-gradient(97deg, rgb(63 34 12 / 0.018) 0 1px, transparent 1px 7px)';
 
 export type Chapter = {
   id: string;
@@ -66,7 +66,7 @@ export default function Chapters({ chapters }: { chapters: Chapter[] }) {
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-700 ease-out"
-        style={{ backgroundColor: tone.bg, backgroundImage: FIBRE }}
+        style={{ backgroundColor: tone.bg, backgroundImage: 'var(--paper-image)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundBlendMode: 'multiply' }}
       >
         <div
           className="absolute inset-0 transition-opacity duration-700"
