@@ -199,4 +199,27 @@ describe('<WorkGrid />', () => {
     expect(within(work).getAllByText(/ — Dec 2026$/)).toHaveLength(3);
     expect(within(work).queryByText(/present/)).toBeNull();
   });
+
+  it('pins each project photo to its card with a wax seal', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([{ ...workProject, image: '/projects/x.jpg' }, { ...personalProject, image: '/projects/y.jpg' }]);
+    const { container } = render(<WorkGrid />);
+    await screen.findByAltText('AOV.ai Post Purchase Upsell');
+    const photos = [...container.querySelectorAll('article img')];
+    expect(photos).toHaveLength(2);
+    photos.forEach((photo) => expect(photo.parentElement!.querySelector('[data-testid="wax-seal"]')).not.toBeNull());
+  });
+
+  it('draws the gear beside the first heading, in flow, where the cards cannot cover it', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
+    const { container } = render(<WorkGrid />);
+    await screen.findByText('AOV.ai Post Purchase Upsell');
+    const art = container.querySelectorAll('svg[data-notebook-stage="work"]');
+    expect(art).toHaveLength(1);
+    expect(art[0].getAttribute('viewBox')).toBe('740 40 460 560');
+    expect(art[0].getAttribute('class')).not.toMatch(/(^|\s)(absolute|-z-10)(\s|$)/);
+    // The drawing belongs to the first group's heading row, before any card.
+    const firstGroup = container.querySelector('section[aria-labelledby="work-work-heading"]')!;
+    expect(firstGroup.contains(art[0])).toBe(true);
+    expect(art[0].compareDocumentPosition(firstGroup.querySelector('article')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

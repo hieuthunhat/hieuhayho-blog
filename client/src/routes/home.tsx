@@ -11,7 +11,7 @@ const CHAPTERS: Chapter[] = [
     id: 'chapter-work',
     label: 'Work',
     number: '04',
-    art: 'work',
+    // Its drawing is part of the grid's first heading (work-grid.tsx), where the cards cannot cover it.
     content: <WorkGrid />,
   },
   {

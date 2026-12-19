@@ -35,4 +35,11 @@ describe('<NotebookArt />', () => {
     rerender(<NotebookArt stage="exp" drawn />);
     expect(svg).toHaveAttribute('data-drawn');
   });
+
+  it('can show only part of its drawing', () => {
+    const { container } = render(<NotebookArt stage="work" crop={{ x: 740, y: 40, w: 460, h: 560 }} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('viewBox')).toBe('740 40 460 560');
+    expect(svg.style.aspectRatio).toBe('460 / 560');
+  });
 });

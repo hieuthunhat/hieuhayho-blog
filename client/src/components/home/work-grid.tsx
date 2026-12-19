@@ -5,6 +5,8 @@ import { useProjects } from '@/lib/use-projects';
 import { formatPeriod } from '@/lib/project-format';
 import type { Project, ProjectKind } from '@/lib/types';
 import SectionTitle from './section-title';
+import NotebookArt from './notebook-art';
+import WaxSeal from '@/components/blog/wax-seal';
 import { capFirst } from '@/lib/cap-first';
 
 /** No photo: the project's shape sketched in ink (its admin colours are not used on paper). */
@@ -48,13 +50,17 @@ function ProjectCard({ project: p }: { project: Project }) {
     <article className="rounded-[3px] bg-card text-sm text-card-foreground shadow-[0_1px_2px_rgb(58_36_16/0.12),0_12px_28px_-14px_rgb(58_36_16/0.4)] transition-shadow hover:shadow-[0_1px_2px_rgb(58_36_16/0.14),0_18px_36px_-14px_rgb(58_36_16/0.5)]">
       <div className="flex h-full flex-col p-5">
         {p.image ? (
-          <img
-            src={p.image}
-            alt={p.name}
-            loading="lazy"
-            decoding="async"
-            className="mb-3 aspect-[2/1] w-full border border-ink/80 object-cover p-[3px] outline outline-1 outline-offset-2 outline-ink/30"
-          />
+          // The photo is sealed to the card with the same red wax as the About photo and the blog's covers.
+          <figure className="relative m-0 mb-3">
+            <img
+              src={p.image}
+              alt={p.name}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[2/1] w-full border border-ink/80 object-cover p-[3px] outline outline-1 outline-offset-2 outline-ink/30"
+            />
+            <WaxSeal className="pointer-events-none absolute -left-3 -top-3 size-10 -rotate-6 drop-shadow-[0_2px_2px_rgb(40_14_6/0.45)]" />
+          </figure>
         ) : (
           <div className="mb-3 flex h-24 items-center justify-center border border-ink/40 bg-secondary/60">
             <ShapeBlock project={p} />
@@ -122,6 +128,9 @@ const GROUPS: { kind: ProjectKind; title: string; lede: string }[] = [
   },
 ];
 
+/** The part of the "work" stage with the drawing in it: gear a, its notes and the mirror writing. */
+const GEAR_CROP = { x: 740, y: 40, w: 460, h: 560 };
+
 function headingId(kind: ProjectKind) {
   return `work-${kind}-heading`;
 }
@@ -148,8 +157,10 @@ export default function WorkGrid() {
                   <span className="h-px flex-1 bg-current" />
                 </div>
               )}
-              <div className="mb-8 px-1">
+              {/* The chapter's gear drawing sits beside the first heading, in flow: the cards never cover it. */}
+              <div className={index === 0 ? 'mb-8 px-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-end md:gap-8' : 'mb-8 px-1'}>
                 <SectionTitle id={headingId(kind)} title={title} lede={lede} size="group" />
+                {index === 0 && <NotebookArt stage="work" crop={GEAR_CROP} className="block h-auto w-full max-md:hidden" />}
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((p) => (
