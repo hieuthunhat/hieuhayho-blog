@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { drawStage, STAGE_SIZE, type Stage } from '@/lib/notebook/stages';
+import css from '@/globals.css?raw';
+
+const NS = 'http://www.w3.org/2000/svg';
+const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
+
+describe('drawStage', () => {
+  it('has the home journey stages, then one drawing for each other page', () => {
+    expect(Object.keys(STAGE_SIZE)).toEqual(['exp', 'work', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth']);
+  });
+
+  it.each<[Stage, number, number]>([['quill', 560, 420], ['quillRest', 600, 160], ['compass', 520, 560], ['labyrinth', 600, 600]])('draws the page drawing %s at %ix%i', (stage, w, h) => {
+    expect(STAGE_SIZE[stage]).toEqual({ w, h });
+    const a = svg();
+    drawStage(a, stage);
+    expect(a.querySelectorAll('.ln').length).toBeGreaterThan(5);
+    expect(a.querySelectorAll('text').length).toBeGreaterThan(0);
+  });
+
+  it('seals the contact letter with sanguine wax and marks the dead end on the labyrinth', () => {
+    const letter = svg();
+    drawStage(letter, 'compass');
+    expect(letter.querySelector('[data-wax]')).not.toBeNull();
+    const maze = svg();
+    drawStage(maze, 'labyrinth');
+    expect(maze.querySelector('[data-dead-end]')).not.toBeNull();
+  });
+
+  it.each<Stage>(['exp', 'work', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth'])('draws %s the same way every time', (stage) => {
+    const a = svg();
+    const b = svg();
+    drawStage(a, stage);
+    drawStage(b, stage);
+    expect(a.innerHTML.length).toBeGreaterThan(500);
+    expect(a.innerHTML).toBe(b.innerHTML);
+    expect(a.getAttribute('viewBox')).toBe(`0 0 ${STAGE_SIZE[stage].w} ${STAGE_SIZE[stage].h}`);
+  });
+
+  it('keeps defs ids unique per stage so several drawings share a page', () => {
+    const a = svg();
+    const b = svg();
+    drawStage(a, 'stack');
+    drawStage(b, 'sheet');
+    const ids = (s: SVGSVGElement) => Array.from(s.querySelectorAll('[id]'), (e) => e.id);
+    expect(ids(a).filter((id) => ids(b).includes(id))).toEqual([]);
+  });
+
+  it('writes the footer notes in Italian on the contact sheet', () => {
+    const s = svg();
+    drawStage(s, 'sheet');
+    expect(s.textContent).toContain('Pondo che move ogni cosa');
+    expect(s.textContent).toContain('F. 7 r.');
+  });
+
+  // The sheet is on every public page and is built before first paint: hatching must only
+  // cover the shapes it shades, not the whole rotated bounding circle of their gear.
+  it.each<[Stage, number]>([['stack', 450_000], ['sheet', 500_000]])('keeps the %s drawing under %i characters of markup', (stage, budget) => {
+    const s = svg();
+    drawStage(s, stage);
+    expect(s.innerHTML.length).toBeLessThan(budget);
+  });
+
+  it('draws the sheet as a 560×700 column drawing with no paper of its own', () => {
+    expect(STAGE_SIZE.sheet).toEqual({ w: 560, h: 700 });
+    const s = svg();
+    drawStage(s, 'sheet');
+    // The sheet's parchment is CSS: a paper rect would show the svg's edge in its column.
+    expect(s.querySelector(':scope > rect')).toBeNull();
+    // @ts-expect-error the whole-page footer drawing is gone; the sheet replaces it.
+    expect(() => drawStage(svg(), 'footer')).toThrow();
+  });
+
+  it('marks strokes for the draw-in', () => {
+    const s = svg();
+    drawStage(s, 'stack');
+    expect(s.querySelectorAll('.ln').length).toBeGreaterThan(10);
+    expect(s.querySelector('.ln')).toHaveAttribute('pathLength', '1');
+  });
+});
+
+describe('notebook drawing styles', () => {
+  // Strokes carry their own opacity attribute (the sanguine wash is ~0.25); a CSS `opacity`
+  // on `.ln` would override it and paint the wash at full strength.
+  it('never sets a CSS opacity on stroke paths, in any motion mode', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const offending = rules.filter(([, selector, body]) =>
+      selector.split(',').some((s) => /\.notebook-art\b[^,]*\.ln\b/.test(s)) && /(^|;|\s)opacity\s*:/.test(body));
+    expect(offending.map(([, selector]) => selector.trim())).toEqual([]);
+  });
+});

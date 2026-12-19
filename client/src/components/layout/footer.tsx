@@ -1,20 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CONTACT_EMAIL, socials } from '@/content/socials';
+import ContactCTA from '@/components/home/contact-cta';
+import NotebookArt from '@/components/home/notebook-art';
+import StayConnected from '@/components/home/stay-connected';
 import { hanoiTime } from '@/lib/hanoi-time';
-import { cn } from '@/lib/utils';
-
-const columnClass = 'flex flex-col items-start gap-2.5 text-sm';
-const headingClass = 'mb-1 font-mono text-xs tracking-[0.08em] text-blue-200/55';
-const linkClass = 'hover:text-white hover:underline underline-offset-4 focus-visible:outline-offset-4';
 
 export default function Footer() {
   const { pathname } = useLocation();
   // Admin screens are tools, not pages; the site footer only adds scroll there.
-  return pathname.startsWith('/admin') ? null : <SiteFooter />;
+  return pathname.startsWith('/admin') ? null : <ContactSheet />;
 }
 
-function SiteFooter() {
+const TIMELINE = [
+  { year: '2022', label: 'HANU' },
+  { year: '2025', label: 'Avada' },
+  { year: '2026', label: 'Now' },
+];
+
+const link = 'decoration-sanguine/60 underline-offset-4 transition-colors hover:text-sanguine hover:underline';
+
+function Note({ n, children }: { n: string; children: ReactNode }) {
+  return (
+    <li className="flex items-baseline">
+      <span className="w-8 shrink-0 text-[0.75em] opacity-50">{n}.</span>
+      {children}
+    </li>
+  );
+}
+
+/*
+ * The contact sheet: the last part of the page's plain paper, closing every public page (spec 2026-12-19 §5,
+ * layout A). From 860px the body sits left and the drawing has the right column to itself;
+ * the strip runs full width below both. Narrower, it is one column: body, strip, then the
+ * drawing, which hides below 480px. The drawing is never positioned over text. On home it
+ * is the page's own plain paper (owner, 2026-12-19: one paper for every home section).
+ */
+function ContactSheet() {
   const [time, setTime] = useState(() => hanoiTime(new Date()));
 
   useEffect(() => {
@@ -23,55 +44,60 @@ function SiteFooter() {
   }, []);
 
   return (
-    <footer className="overflow-hidden border-t border-blue-300/20 bg-[#172554] text-blue-100">
-      <div className="mx-auto max-w-7xl px-8 pt-12 min-[560px]:pt-16">
-        <div className="grid grid-cols-2 gap-x-5 gap-y-7 min-[560px]:gap-8 min-[860px]:grid-cols-[1.6fr_1fr_1fr]">
-          <div className="col-span-2 min-[860px]:col-span-1">
-            <Link to="/" className="inline-flex items-center gap-2.5 font-semibold text-white">
-              <img src="/brand/logo-mark.svg" alt="" className="size-8 rounded-lg" />
-              hieu.dev
-            </Link>
-            <p className="mb-[18px] mt-3.5 max-w-[300px] text-sm leading-relaxed text-blue-100/75">
-              Nguyễn Trọng Hiếu — software engineer in Hà Nội, building web products end to end.
-            </p>
-            <a href="#" className={cn('font-mono text-xs text-blue-300', linkClass)}>
-              back to top ↑
-            </a>
+    <footer
+      id="site-contact"
+      aria-labelledby="site-contact-title"
+      className="overflow-hidden border-t border-sepia/20 font-sans font-light text-sepia"
+    >
+      <div className="mx-auto grid max-w-[1200px] gap-x-12 gap-y-10 px-6 pt-12 pb-8 min-[860px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] min-[860px]:px-12 min-[860px]:pt-16">
+        <div data-sheet-body className="min-w-0">
+          <p className="m-0 text-sm tracking-[0.04em] opacity-60">Contact</p>
+          <StayConnected id="site-contact-title" />
+          <div aria-hidden="true" className="mt-1 mb-4 h-[3px] w-28 rounded-full bg-sanguine opacity-75" />
+          <p className="mt-0 mb-5 max-w-sm">Questions, ideas, or just want to talk shop — I read every message.</p>
+          <ContactCTA />
+        </div>
+
+        <div data-sheet-art aria-hidden="true" className="order-3 min-w-0 max-[479px]:hidden min-[860px]:order-none">
+          <NotebookArt stage="sheet" className="mx-auto block h-auto max-h-[640px] w-full" />
+        </div>
+
+        <div data-sheet-strip className="order-2 min-w-0 border-t-[1.5px] border-sepia pt-4 min-[860px]:order-none min-[860px]:col-span-2">
+          <div className="flex flex-col gap-6 min-[860px]:flex-row min-[860px]:flex-wrap min-[860px]:items-end min-[860px]:justify-between">
+            <div className="min-w-0">
+              <p className="m-0 font-display text-[2.75rem] leading-[1.25] pb-3 min-[860px]:text-[3.5rem] font-bold">Nguyen Trong Hieu</p>
+              <p className="m-0 text-sm">Software engineer in Ha Noi — building web products end to end.</p>
+            </div>
+
+            <nav aria-label="pages">
+              <ol className="m-0 list-none p-0 leading-snug">
+                <Note n="I"><Link to="/" className={link}>Home</Link></Note>
+                <Note n="II"><Link to="/blogs" className={link}>Blog</Link></Note>
+                <Note n="III"><Link to="/contact" className={link}>Contact</Link></Note>
+                <Note n="IV">
+                  <span className="opacity-60" title="Coming later">
+                    <span>Projects</span> — <span>soon</span>
+                  </span>
+                </Note>
+              </ol>
+            </nav>
+
+            <ol aria-label="timeline" className="m-0 flex w-fit list-none gap-7 border-t-[1.5px] border-sepia p-0 pt-1">
+              {TIMELINE.map(({ year, label }) => (
+                <li key={year} className="flex flex-col items-center leading-tight">
+                  <b className="font-normal">{year}</b>
+                  <span className="text-xs opacity-70">{label}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-          <nav aria-label="pages" className={columnClass}>
-            <p className={headingClass}>pages</p>
-            <Link to="/" className={linkClass}>home</Link>
-            <span className="text-blue-100/45" title="coming later">
-              projects{' '}
-              <span className="ml-1.5 rounded-full border border-blue-300/35 px-1.5 py-px font-mono text-[10px] text-blue-300">
-                soon
-              </span>
-            </span>
-            <Link to="/blogs" className={linkClass}>blog</Link>
-            <Link to="/contact" className={linkClass}>contact</Link>
-          </nav>
-          <nav aria-label="elsewhere" className={columnClass}>
-            <p className={headingClass}>elsewhere</p>
-            {/* Profiles only: mail gets its own row below, and the phone lives on /contact. */}
-            {socials.filter((social) => social.href.startsWith('https://')).map((social) => (
-              <a key={social.label} href={social.href} target="_blank" rel="noreferrer" className={linkClass}>
-                {social.label} <span aria-hidden="true">↗</span>
-              </a>
-            ))}
-            <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
-              Email <span aria-hidden="true">↗</span>
-            </a>
-          </nav>
-        </div>
-        <div
-          aria-hidden="true"
-          className="-mb-[0.22em] mt-14 select-none whitespace-nowrap text-[clamp(64px,17vw,220px)] font-extrabold leading-none tracking-[-0.045em] text-blue-300/10"
-        >
-          hieu<span className="text-primary">.</span>dev
-        </div>
-        <div className="relative flex flex-col justify-between gap-1.5 border-t border-blue-300/20 bg-[#172554] pb-8 pt-[18px] font-mono text-xs text-blue-200/60 min-[560px]:flex-row min-[560px]:gap-4">
-          <span>© 2026 Nguyễn Trọng Hiếu · made with care</span>
-          <span>vol. 01 · Hà Nội {time}</span>
+
+          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm">
+            <p className="m-0 opacity-75">
+              © 2026 Nguyen Trong Hieu · Made with care · Ha Noi <time>{time}</time>
+            </p>
+            <a href="#" className={link}>↑ Back to top</a>
+          </div>
         </div>
       </div>
     </footer>

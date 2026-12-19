@@ -1,33 +1,54 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp, ease, lerp, range, usePrefersReducedMotion, useScrollProgress } from '@/lib/scroll-stage';
 import { useIntro } from '@/lib/use-intro';
-import { bootSession, createBootSound } from '@/lib/boot-sound';
+import { getSound } from '@/lib/sound';
+import { GREETING_PORTRAIT } from '@/content/default-intro';
+import SoundToggle from '@/components/layout/sound-toggle';
 import AboutCard from './about-card';
-import { createGreetingCanvas } from './greeting-canvas';
+import { createCandleScene, HELLO_DONE, TIMING, type SceneState } from './candle-scene';
+
+/*
+ * The home intro (spec 2026-12-19-notebook-site-design.md, "Intro"): a dark desk fades in, the
+ * first press lights the candle (and starts the fire's sound: browsers only allow sound after a
+ * gesture), the second unrolls the scroll while the quill writes "Hello". The page is locked
+ * from the first press until Hello is written. Scrolling before the first press skips to the
+ * end state, silently. Once per page load: coming back to home shows the end state.
+ * Scrolling on then dives into the paper and hands over to the "I'm Hieu" panel and about card.
+ */
+
+export type IntroPhase = 'dark' | 'lit' | 'opening' | 'done' | 'skipped';
+export type IntroEvent = { type: 'press'; at: number } | { type: 'scroll' } | { type: 'written' };
+type IntroState = { phase: IntroPhase; mounted: number; litAt: number | null; openAt: number | null };
+
+export function introReducer(s: IntroState, e: IntroEvent): IntroState {
+  if (e.type === 'press') {
+    if (s.phase === 'dark' && e.at >= s.mounted + TIMING.fadeIn) return { ...s, phase: 'lit', litAt: e.at };
+    if (s.phase === 'lit' && s.litAt !== null && e.at >= s.litAt + TIMING.litReady) return { ...s, phase: 'opening', openAt: e.at };
+    return s;
+  }
+  if (e.type === 'scroll') return s.phase === 'dark' ? { ...s, phase: 'skipped' } : s;
+  return s.phase === 'opening' ? { ...s, phase: 'done' } : s;
+}
+
+/** Once per page load: set by the first press or a skip. */
+export const introSession: { done: boolean } = { done: false };
+
+// The scene as it stands once Hello is written, for a skip or a return visit.
+const END = { lit: 30, open: HELLO_DONE };
+const STILL: SceneState = { t: 0, lit: null, open: null, zoomIn: 0, still: true };
+// Keys that would scroll the page away while it is locked.
+const SCROLL_KEYS = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
+const DARK: [number, number, number] = [13, 8, 5];
+// Home's plain paper (globals.css, --color-paper on home).
+const PAPER: [number, number, number] = [242, 229, 202];
+const INK_RGB = '58,36,16';
 
 type Frame = { width: number; height: number; x: number; y: number; photoWidth: number; photoHeight: number };
 const EMPTY_FRAME: Frame = { width: 0, height: 0, x: 0, y: 0, photoWidth: 0, photoHeight: 0 };
-// Console-style boot before the word draws: the bar fills over BOOT_FILL, then
-// waits for "press any key" (browsers only allow sound after a gesture). The
-// press plays the boot sound, the bar fades over BOOT_FADE, and the canvas
-// timeline (0 → INTRO s) starts. Once per page load; scrolling skips it.
-const BOOT_FILL = 1.9;
-const BOOT_FADE = 0.25;
-const INTRO = 6.4;
-const PRESS_EVENTS = ['pointerdown', 'keydown'] as const;
-// Not "any key": focus moves and lone modifiers (shortcuts are checked separately).
-const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape']);
-// Keys that would scroll the page away from the greeting while it waits.
-const SCROLL_KEYS = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
-// Uneven fill with two stalls so it reads like real loading, not a tween.
-const BOOT_KEYS: Array<[number, number]> = [[0, 0], [0.14, 0.18], [0.3, 0.37], [0.48, 0.41], [0.62, 0.74], [0.78, 0.82], [0.9, 0.97], [1, 1]];
-function bootFill(x: number): number {
-  for (let i = 1; i < BOOT_KEYS.length; i++) {
-    const [x1, y1] = BOOT_KEYS[i];
-    if (x <= x1) { const [x0, y0] = BOOT_KEYS[i - 1]; return lerp(y0, y1, (x - x0) / (x1 - x0)); }
-  }
-  return 1;
-}
+type Prompt = 'light' | 'unroll' | null;
+const PROMPTS = { light: 'Light the candle', unroll: 'Unroll the scroll' } as const;
+
+const seconds = () => performance.now() / 1000;
 
 export default function Greeting(): JSX.Element {
   const intro = useIntro();
@@ -35,32 +56,72 @@ export default function Greeting(): JSX.Element {
   const stageRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const renderer = useRef<ReturnType<typeof createGreetingCanvas>>(null);
-  const started = useRef<number | null>(null);
+  const promptRef = useRef<HTMLButtonElement>(null);
+  const sceneRef = useRef<ReturnType<typeof createCandleScene>>(null);
+  const lastScene = useRef<SceneState | null>(null);
   const progress = useScrollProgress(sectionRef);
   const reduced = usePrefersReducedMotion();
   const [canvasMissing, setCanvasMissing] = useState(false);
   const [coarse, setCoarse] = useState(false);
   const [selected, setSelected] = useState(0);
   const [frame, setFrame] = useState<Frame>(EMPTY_FRAME);
-  const [booting, setBooting] = useState(() => !bootSession.done);
-  const [waiting, setWaiting] = useState(false);
-  const pressed = useRef(false);
-  const fadeFrom = useRef<number | null>(null);
-  const introStart = useRef<number | null>(null);
-  const bootRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  const percentRef = useRef<HTMLSpanElement>(null);
+  const [state, setState] = useState<IntroState>(() => ({
+    phase: introSession.done ? 'skipped' : 'dark', mounted: seconds(), litAt: null, openAt: null,
+  }));
+  const stateRef = useRef(state);
+  const [prompt, setPrompt] = useState<Prompt>(null);
+  const fireOn = useRef(false);
+  const scratched = useRef(false);
   const staticMode = reduced || canvasMissing;
   const sp = staticMode ? 1 : range(progress, 0, 0.4);
+  const spRef = useRef(sp);
+  spRef.current = sp;
   const count = intro?.slides.length ?? 0;
   const stretches = range(progress, 0.42, 1) * count;
   const active = staticMode ? Math.min(selected, Math.max(0, count - 1)) : Math.min(Math.max(0, count - 1), Math.floor(stretches));
   const railProgress = staticMode ? 1 : clamp(stretches - active);
   const morph = ease(range(sp, 0.5, 0.7));
   const curtain = ease(range(sp, 0.72, 0.82));
-  const currentSp = useRef(sp);
-  currentSp.current = sp;
+  const onScreen = !staticMode && sp < 0.22;
+
+  // Every phase change goes through here: the ref is updated at once (a double press sees it),
+  // and the sound follows the transition, not the render.
+  const send = (event: IntroEvent) => {
+    const prev = stateRef.current;
+    const next = introReducer(prev, event);
+    if (next === prev) return;
+    stateRef.current = next;
+    setState(next);
+    const sound = getSound();
+    if (next.phase === 'lit') {
+      introSession.done = true;
+      sound.unlock();
+      sound.fire('full');
+      fireOn.current = true;
+    } else if (next.phase === 'opening') {
+      sound.play('unroll');
+    } else if (next.phase === 'done') {
+      sound.fire('ambient');
+    } else if (next.phase === 'skipped') {
+      introSession.done = true;
+    }
+  };
+  const sendRef = useRef(send);
+  sendRef.current = send;
+
+  const sceneAt = (now: number): SceneState => {
+    const s = stateRef.current;
+    const zoomIn = ease(range(spRef.current, 0, 0.2));
+    if (s.phase === 'skipped') return { t: now - s.mounted, ...END, zoomIn };
+    return {
+      t: now - s.mounted,
+      lit: s.litAt === null ? null : now - s.litAt,
+      open: s.openAt === null ? null : now - s.openAt,
+      zoomIn,
+    };
+  };
+  const sceneAtRef = useRef(sceneAt);
+  sceneAtRef.current = sceneAt;
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -70,91 +131,115 @@ export default function Greeting(): JSX.Element {
     return () => media.removeEventListener('change', update);
   }, []);
 
+  // The scene: drawn once, still, for reduced motion; animated by the loop below otherwise.
   useEffect(() => {
-    if (staticMode || !canvasRef.current) return;
-    renderer.current = createGreetingCanvas(canvasRef.current, { word: 'xin chào' });
-    if (!renderer.current) { setCanvasMissing(true); return; }
-    let disposed = false;
+    if (!canvasRef.current) return;
+    const scene = createCandleScene(canvasRef.current);
+    if (!scene) { setCanvasMissing(true); return; }
+    sceneRef.current = scene;
+    if (reduced) { lastScene.current = STILL; scene.draw(STILL); }
+    // A resize or a rotation redraws the same moment; it never restarts the intro.
     const resize = () => {
-      renderer.current?.resize();
-      if (currentSp.current > 0) renderer.current?.draw(INTRO, currentSp.current);
-      else if (introStart.current !== null) renderer.current?.draw((performance.now() - introStart.current) / 1000, 0);
+      scene.resize();
+      if (lastScene.current) scene.draw(lastScene.current);
     };
     window.addEventListener('resize', resize);
-    // Rebuild metrics when the bundled font finishes loading, without replaying the intro.
-    void document.fonts?.ready.then(() => { if (!disposed) resize(); });
     return () => {
-      disposed = true;
       window.removeEventListener('resize', resize);
-      renderer.current = null;
+      scene.dispose?.();
+      sceneRef.current = null;
     };
-  }, [staticMode]);
+  }, [reduced, canvasMissing]);
 
-  const showBoot = !staticMode && booting && sp === 0;
-  // Scrolling skips the boot (and its sound) for good: scrolling back up shows the finished word.
+  // The loop: every frame while something moves, a ~30 fps flicker otherwise, nothing once
+  // the scene has scrolled away. It also shows the prompts and times the quill's sounds.
   useEffect(() => {
-    if (sp === 0 || !booting) return;
-    bootSession.done = true;
-    introStart.current ??= -1e9;
-    setWaiting(false);
-    setBooting(false);
-  }, [sp, booting]);
-
-  // "Press any key": the gesture itself starts the sound, so it plays every time.
-  useEffect(() => {
-    if (staticMode || !booting) return;
-    const sound = createBootSound();
-    const press = (event: Event) => {
-      if (event instanceof KeyboardEvent) {
-        if (event.metaKey || event.ctrlKey || event.altKey || IGNORED_KEYS.has(event.key)) return;
-        if (SCROLL_KEYS.has(event.key)) event.preventDefault();
-      }
-      if (pressed.current) return;
-      pressed.current = true;
-      sound.play();
-      setWaiting(false);
-    };
-    for (const name of PRESS_EVENTS) window.addEventListener(name, press);
-    return () => { for (const name of PRESS_EVENTS) window.removeEventListener(name, press); };
-  }, [staticMode, booting]);
-
-  useEffect(() => {
-    if (staticMode || !renderer.current || sp > 0.22) return;
+    if (reduced || !onScreen || !sceneRef.current) return;
     let raf = 0;
-    const draw = (now: number) => {
-      started.current ??= now;
-      if (booting) {
-        if (sp > 0) return;
-        // Boot bar: write straight to the DOM, no React render per frame.
-        const elapsed = (now - started.current) / 1000;
-        const fill = bootFill(clamp(elapsed / BOOT_FILL));
-        if (barRef.current) barRef.current.style.transform = `scaleX(${fill})`;
-        if (percentRef.current) percentRef.current.textContent = `${Math.round(fill * 100)}%`;
-        if (elapsed >= BOOT_FILL) {
-          // Full: idle until the press (the loop restarts when `waiting` flips back).
-          if (!pressed.current) { setWaiting(true); return; }
-          fadeFrom.current ??= now;
-          const fade = clamp((now - fadeFrom.current) / 1000 / BOOT_FADE);
-          if (bootRef.current) bootRef.current.style.opacity = String(1 - fade);
-          if (fade >= 1) {
-            bootSession.done = true;
-            introStart.current = now;
-            setBooting(false);
-            return;
-          }
+    let last = -Infinity;
+    const tick = (ms: number) => {
+      raf = requestAnimationFrame(tick);
+      const now = ms / 1000;
+      const s = stateRef.current;
+      if (s.phase === 'opening' && s.openAt !== null) {
+        const open = now - s.openAt;
+        if (open >= TIMING.write[0] && !scratched.current) {
+          scratched.current = true;
+          getSound().play('scratch', { seconds: TIMING.write[1] - TIMING.write[0] });
         }
-        raf = requestAnimationFrame(draw);
-        return;
+        if (open >= HELLO_DONE) sendRef.current({ type: 'written' });
       }
-      introStart.current ??= now;
-      const t = (now - introStart.current) / 1000;
-      // Native scrolling can skip the load animation immediately.
-      renderer.current?.draw(sp > 0 ? Math.max(INTRO, t) : t, sp);
-      if (t < INTRO && sp === 0) raf = requestAnimationFrame(draw);
+      const current = stateRef.current;
+      setPrompt(current.phase === 'dark' && now >= current.mounted + TIMING.fadeIn ? 'light'
+        : current.phase === 'lit' && current.litAt !== null && now >= current.litAt + TIMING.litReady ? 'unroll' : null);
+      const moving = current.phase === 'opening' || now - current.mounted < TIMING.fadeIn
+        || (current.litAt !== null && now - current.litAt < TIMING.litReady);
+      if (!moving && ms - last < 33) return;
+      last = ms;
+      lastScene.current = sceneAtRef.current(now);
+      sceneRef.current?.draw(lastScene.current);
     };
-    raf = requestAnimationFrame(draw);
+    raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [sp, staticMode, booting, waiting]);
+  }, [reduced, onScreen, canvasMissing]);
+
+  // Scrolling before the first press skips the intro; once lit, the page is locked.
+  useEffect(() => {
+    if (!staticMode && sp > 0) send({ type: 'scroll' });
+  });
+
+  const locked = state.phase === 'lit' || state.phase === 'opening';
+  useEffect(() => {
+    if (!locked) return;
+    const html = document.documentElement;
+    html.dataset.introLock = '';
+    // Focus (Tab, find in page, a screen reader reading ahead) still scrolls an overflow-hidden
+    // page; pull it back, or the scene would leave the screen and its loop would stop mid-intro.
+    const top = window.scrollY;
+    const hold = () => { if (window.scrollY !== top) window.scrollTo(0, top); };
+    const block = (event: Event) => event.preventDefault();
+    const keydown = (event: KeyboardEvent) => {
+      if (!SCROLL_KEYS.has(event.key) || event.metaKey || event.ctrlKey || event.altKey) return;
+      // Space on the prompt presses it.
+      if (event.key === ' ' && event.target instanceof Element && event.target.closest('[data-intro-prompt]')) return;
+      event.preventDefault();
+    };
+    window.addEventListener('wheel', block, { passive: false });
+    window.addEventListener('touchmove', block, { passive: false });
+    window.addEventListener('keydown', keydown);
+    window.addEventListener('scroll', hold);
+    return () => {
+      delete html.dataset.introLock;
+      window.removeEventListener('scroll', hold);
+      window.removeEventListener('wheel', block);
+      window.removeEventListener('touchmove', block);
+      window.removeEventListener('keydown', keydown);
+    };
+  }, [locked]);
+
+  // Hello is written on a clock, not only by the loop: the lock never outlives the writing,
+  // even if no frame runs (a background tab, a scene off screen).
+  const openAt = state.phase === 'opening' ? state.openAt : null;
+  useEffect(() => {
+    if (openAt === null) return;
+    const timer = setTimeout(() => sendRef.current({ type: 'written' }), Math.max(0, (openAt + HELLO_DONE - seconds()) * 1000) + 50);
+    return () => clearTimeout(timer);
+  }, [openAt]);
+
+  // Leaving home puts the fire out.
+  useEffect(() => () => { if (fireOn.current) getSound().fire('off'); }, []);
+
+  const shownPrompt: Prompt = staticMode ? null
+    : prompt === 'light' && state.phase === 'dark' ? 'light'
+      : prompt === 'unroll' && state.phase === 'lit' ? 'unroll' : null;
+
+  // Keyboard visitors land on the prompt, unless they are already focused on something else.
+  useEffect(() => {
+    if (!shownPrompt) return;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body) return;
+    promptRef.current?.focus({ preventScroll: true });
+  }, [shownPrompt]);
 
   useLayoutEffect(() => {
     if (staticMode) return;
@@ -194,7 +279,7 @@ export default function Greeting(): JSX.Element {
     if (!rect) return;
     // Aim a little past the slide's start: scrollY settles on a whole pixel, and
     // landing a hair short of the boundary would floor back to the slide before.
-    window.scrollTo({ top: window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) * (0.42 + (index + 0.02) * 0.58 / count), behavior: 'smooth' });
+    window.scrollTo({ top: window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) * (0.42 + (index + 0.02) * 0.58 / count), behavior: 'instant' });
   };
 
   const in1 = ease(range(sp, 0.2, 0.32));
@@ -204,35 +289,38 @@ export default function Greeting(): JSX.Element {
   const scale = frame.width ? lerp(1, frame.photoWidth / frame.width, morph) : 1;
   const centerX = lerp(frame.width / 2, frame.x + frame.photoWidth / 2, morph);
   const centerY = lerp(frame.height / 2, frame.y + frame.photoHeight / 2, morph);
-  const paper = ease(range(sp, 0.5, 0.6));
-  const background = `rgb(${Math.round(lerp(4, 255, paper))}, ${Math.round(lerp(6, 255, paper))}, ${Math.round(lerp(26, 255, paper))})`;
+  const toPaper = ease(range(sp, 0, 0.2));
+  const background = `rgb(${DARK.map((c, i) => Math.round(lerp(c, PAPER[i], toPaper))).join(',')})`;
 
   return (
-    <section id="xin-chao" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 100 : 140) + 480}svh` }}>
-      <h1 className="sr-only">xin chào — I'm Hiếu, a Software Engineer</h1>
-      <div ref={stageRef} className={staticMode ? 'relative bg-background pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
-        style={staticMode ? undefined : { backgroundColor: background, backgroundImage: `radial-gradient(circle, ${paper < 0.5 ? 'rgba(96,165,250,.25)' : 'rgba(29,78,216,.25)'} 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>
-        {staticMode ? (
-          <div aria-hidden="true" className="mx-auto mb-12 max-w-5xl px-6 text-center text-[clamp(4rem,14vw,11rem)] font-bold leading-none tracking-tighter text-foreground">
-            <span className="block min-[561px]:inline">xin </span><span>chào.</span>
-          </div>
+    <section id="hello" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 70 : 90) + 480}svh` }}>
+      <h1 className="sr-only">Hello — I'm Hieu, a Software Engineer</h1>
+      <div ref={stageRef} className={staticMode ? 'relative bg-paper pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
+        style={staticMode ? undefined : { backgroundColor: background }}>
+        {/* Once the room has given way to the page, the stage is the site's one sheet of old paper. */}
+        {!staticMode && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper" style={{ opacity: toPaper }} />}
+        {canvasMissing ? (
+          <div aria-hidden="true" className="mx-auto mb-12 max-w-5xl px-6 text-center font-display text-[clamp(7rem,22vw,15rem)] font-bold leading-none text-ink">Hello</div>
         ) : (
-          <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
+          <canvas ref={canvasRef} aria-hidden="true"
+            className={reduced ? 'mx-auto mb-12 block h-[min(70svh,640px)] w-[min(100%-24px,1050px)] rounded-sm shadow-[0_1px_0_rgba(58,36,16,.2)]' : 'absolute inset-0 h-full w-full'}
+            style={reduced ? undefined : { visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
         )}
-        {showBoot && (
-          <div ref={bootRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <div className="w-[min(320px,64vw)] font-mono text-[11px] tracking-widest text-blue-200/80">
-              <div className="mb-2.5 flex justify-between">
-                <span>booting hieu.dev</span>
-                <span ref={percentRef} className="tabular-nums text-blue-100">0%</span>
-              </div>
-              <div className="h-[3px] overflow-hidden rounded-full bg-white/10">
-                <div ref={barRef} className="h-full origin-left bg-[#60a5fa] shadow-[0_0_12px_#60a5fa]" style={{ transform: 'scaleX(0)' }} />
-              </div>
-              <div className="mt-8 h-4 text-center text-xs tracking-[0.3em] text-blue-100">
-                {waiting && <span className="animate-pulse">{coarse ? 'tap to start' : 'press any key'}</span>}
-              </div>
-            </div>
+        {shownPrompt && (
+          <div className="absolute inset-x-0 bottom-[12%] z-10 flex justify-center">
+            <button key={shownPrompt} ref={promptRef} type="button" data-intro-prompt
+              onClick={() => send({ type: 'press', at: seconds() })}
+              className="group flex animate-[intro-prompt_1.2s_ease-out_both] flex-col items-center px-6 py-2 text-[#f1dfb4] outline-none [text-shadow:0_0_14px_rgba(255,170,80,.5)] transition-[text-shadow,color] duration-500 hover:text-[#fff0c8] hover:[text-shadow:0_0_24px_rgba(255,170,80,.8)]">
+              <span className="font-display text-5xl font-bold leading-none sm:text-6xl">{PROMPTS[shownPrompt]}</span>
+              {/* Keyboard focus: a hand-drawn underline instead of a box. */}
+              <span aria-hidden="true" className="mt-1 h-px w-0 bg-current opacity-60 transition-[width] duration-500 group-hover:w-3/4 group-focus-visible:w-3/4" />
+              <span className="mt-2 text-sm opacity-55">Click, or press Enter</span>
+            </button>
+          </div>
+        )}
+        {introPhase && (
+          <div className="absolute right-4 top-4 z-40" style={{ color: toPaper < 0.5 ? 'var(--color-paper)' : 'var(--color-ink)' }}>
+            <SoundToggle />
           </div>
         )}
         <div id="about" className={staticMode ? 'relative mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-[calc(50%+2rem)] z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
@@ -241,21 +329,32 @@ export default function Greeting(): JSX.Element {
             revealProgress={staticMode ? 1 : ease(range(sp, 0.62, 0.76))} photoRef={photoRef} />}
         </div>
         {!staticMode && <>
-          <div aria-hidden="true" className="pointer-events-none absolute z-20 bg-[#2563eb]" style={{
+          {/* A sheet of the same paper: it fills the screen, then shrinks into the portrait slot. */}
+          <div aria-hidden="true" className="pointer-events-none absolute z-20 bg-paper" style={{
             opacity: sp >= 0.2 && curtain < 1 ? 1 : 0,
             left: lerp(0, frame.x, morph), top: lerp(0, frame.y, morph),
             width: lerp(frame.width, frame.photoWidth, morph), height: lerp(frame.height, frame.photoHeight, morph),
             borderRadius: 10 * morph, clipPath: `inset(0 0 ${curtain * 100}% 0)`,
+            boxShadow: `inset 0 0 0 1px rgba(${INK_RGB},${0.35 * morph})`,
           }} />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden text-white" style={{
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden text-ink [container-type:size]" style={{
             opacity: range(sp, 0.19, 0.21) * (1 - range(sp, 0.6, 0.7)), transformOrigin: '0 0',
             transform: `translate(${centerX - frame.width / 2 * scale}px, ${centerY - frame.height / 2 * scale}px) scale(${scale})`,
           }}>
-            <span className="absolute left-7 top-6 font-mono text-xs tracking-widest" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — greeting</span>
-            <div className="absolute left-[7vw] right-[4vw] top-1/2 -translate-y-1/2 text-[clamp(30px,7.6vw,140px)] font-bold leading-[.9] tracking-[-.05em]">
-              <span className="block" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hiếu</span>
-              <span className="-mt-[.06em] ml-[1.2em] block text-[#0b1240]" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>
+            <span className="absolute left-7 top-6 text-sm tracking-wide" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — Greeting</span>
+            <div className="absolute left-[7vw] right-[4vw] top-1/2 -translate-y-1/2 leading-[.9]">
+              <span className="block font-display text-[clamp(64px,15vw,260px)] font-bold" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hieu</span>
+              <span className="ml-[1.2em] mt-[.15em] block text-[clamp(22px,4.6vw,84px)] text-sanguine" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>
             </div>
+            <figure data-greeting-portrait className="absolute bottom-[calc(50%+16px)] right-[7vw] w-[min(clamp(120px,20vw,340px),calc((42cqh_-_58px)*0.8_+_18px))]" style={{ transform: `translateX(${(1 - in1) * 40 + out1 * 4}vw)` }}>
+              <div className="relative border border-ink/45 p-2">
+                {['-left-1.5 -top-1.5 border-l border-t', '-right-1.5 -top-1.5 border-r border-t', '-bottom-1.5 -left-1.5 border-b border-l', '-bottom-1.5 -right-1.5 border-b border-r'].map((corner) => <span key={corner} className={`absolute size-3 border-ink ${corner}`} />)}
+                <div className="aspect-[4/5] overflow-hidden border border-ink/70 bg-ink/5 outline outline-1 outline-offset-[3px] outline-ink/30" style={GREETING_PORTRAIT ? undefined : { backgroundImage: `repeating-linear-gradient(135deg, rgba(${INK_RGB},.16) 0 1px, transparent 1px 9px)` }}>
+                  {GREETING_PORTRAIT && <img src={GREETING_PORTRAIT} alt="" decoding="async" className="h-full w-full object-cover" />}
+                </div>
+              </div>
+              <figcaption className="mt-2 whitespace-nowrap text-sm text-ink/80">Fig. 00 — Portrait</figcaption>
+            </figure>
           </div>
         </>}
       </div>

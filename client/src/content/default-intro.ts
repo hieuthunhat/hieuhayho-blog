@@ -1,23 +1,26 @@
 import type { IntroInput } from '@/lib/types';
 
+// Portrait in the greeting panel's frame. null shows a hatched placeholder until the owner sends the photo.
+export const GREETING_PORTRAIT: string | null = null;
+
 // Shown until an intro is saved in /admin/intro, or when /api/intro is unreachable.
 export const defaultIntro: IntroInput = {
   slides: [
     {
       label: 'about me',
-      body: 'I’m Nguyễn Trọng Hiếu. I started writing code at 17 and have kept at it ever since.',
+      body: 'I’m Nguyen Trong Hieu, a software engineer in Ha Noi. I started writing code at 17 and have kept at it ever since.\n\nSince 2025 I’ve built AOV.ai at Avada Group — Shopify apps that ~5,500 stores run on, rated 4.9/5. I take features end to end: flows and schema first, then Koa and React, then the support tickets after launch.',
       // Portrait of the owner — photo supplied by the owner (2026-12-18).
       image: '/intro/portrait.jpg',
     },
     {
       label: 'study',
-      body: 'I’m studying Software Engineering at Hanoi University (HANU). I started in 2022, just as AI was beginning to show up in everyday tools and people were asking whether learning to code still made sense. It didn’t shake my decision — I wanted to build software, and I still do.\n\nThere I learned what I lean on every day: data structures and algorithms, building apps end to end, designing databases, and the foundations of AI.',
+      body: 'Software Engineering at Hanoi University (HANU), since 2022.\n\n- Began just as AI reached everyday tools — and kept building anyway.\n- Data structures and algorithms, and database design.\n- Building apps end to end, plus the foundations of AI.',
       // Hanoi University main gate — photo supplied by the owner (2026-12-18).
       image: '/intro/hanoi-university-gate.jpg',
     },
     {
       label: 'hobby',
-      body: 'Off the clock, I read, code and dig into history. Psychology books, mostly — I want to know why people think and act the way they do. I code for fun, on things nobody asked for, just to see if they work. And I read history, because the past explains a lot of the present.',
+      body: 'Off the clock: reading, side projects and history.\n\n- Psychology books — why people think and act the way they do.\n- Code for fun — small things nobody asked for, just to see if they work.\n- History — the past explains a lot of the present.',
       // "Summer Reading" — Morgan Harper Nichols, Wikimedia Commons, CC0.
       image: '/intro/reading.jpg',
     },
@@ -25,7 +28,7 @@ export const defaultIntro: IntroInput = {
   stats: [
     { label: 'production projects', value: '6' },
     { label: 'Shopify stores served', value: '~5,500' },
-    { label: 'app store rating', value: '4.9★' },
+    { label: 'app store rating', value: '4.9/5' },
     { label: 'working since', value: '2025' },
   ],
 };

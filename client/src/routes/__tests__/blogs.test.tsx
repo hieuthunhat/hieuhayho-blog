@@ -7,11 +7,13 @@ vi.mock('@/lib/api', () => ({
   },
 }));
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Blogs from '@/routes/blogs';
 import { api } from '@/lib/api';
 import type { PostSummary } from '@/lib/types';
+import { capFirst } from '@/lib/cap-first';
 
 const samplePosts: PostSummary[] = [
   {
@@ -24,7 +26,7 @@ const samplePosts: PostSummary[] = [
     status: 'published',
     createdAt: '2026-04-12T00:00:00Z',
     updatedAt: '2026-04-12T00:00:00Z',
-    coverImageUrl: null,
+    coverImageUrl: 'https://img.test/calm.jpg',
   },
   {
     slug: 'shipping-small',
@@ -53,16 +55,63 @@ beforeEach(() => {
   (api.posts.list as ReturnType<typeof vi.fn>).mockResolvedValue(samplePosts);
 });
 
+const list = () => api.posts.list as ReturnType<typeof vi.fn>;
+
 describe('<Blogs />', () => {
+  it('is titled The Notebook', () => {
+    renderBlogs();
+    expect(screen.getByRole('heading', { level: 1, name: 'The Notebook' })).toHaveClass('font-display');
+  });
+
   it('shows a loading state initially', () => {
     renderBlogs();
     expect(screen.getByTestId('blogs-loading')).toBeInTheDocument();
   });
 
-  it('renders a card for every post once loaded', async () => {
+  it('lists every post as a notebook entry', async () => {
+    const { container } = renderBlogs();
+    const items = await screen.findAllByRole('listitem');
+    expect(items).toHaveLength(samplePosts.length);
+    samplePosts.forEach((p, i) => {
+      const item = within(items[i]);
+      expect(item.getByRole('link', { name: p.title })).toHaveAttribute('href', `/blogs/${p.slug}`);
+      expect(item.getByRole('heading', { name: p.title })).toHaveClass('font-display');
+      expect(item.getByText(p.excerpt)).toBeInTheDocument();
+      p.tags.forEach((t) => expect(item.getByText(capFirst(t))).toBeInTheDocument());
+      expect(item.getByText('2026')).toBeInTheDocument();
+    });
+    expect(container.querySelector('[data-slot="card"]')).toBeNull();
+  });
+
+  it('pins a cover with a wax seal only where the post has one', async () => {
     renderBlogs();
-    for (const p of samplePosts) {
-      await waitFor(() => expect(screen.getByText(p.title)).toBeInTheDocument());
-    }
+    const items = await screen.findAllByRole('listitem');
+    expect(within(items[0]).getByTestId('wax-seal')).toBeInTheDocument();
+    expect(items[0].querySelector('img')).toHaveAttribute('src', 'https://img.test/calm.jpg');
+    expect(within(items[1]).queryByTestId('wax-seal')).toBeNull();
+  });
+
+  it('shows the error with a retry that loads again', async () => {
+    list().mockRejectedValueOnce({ message: 'Server down.' });
+    const user = userEvent.setup();
+    renderBlogs();
+    expect(await screen.findByText('Server down.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /retry/i }));
+    expect(list()).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText(samplePosts[0].title)).toBeInTheDocument();
+  });
+
+  it('says so when there are no posts yet', async () => {
+    list().mockResolvedValueOnce([]);
+    renderBlogs();
+    expect(await screen.findByText(/no posts yet/i)).toBeInTheDocument();
+  });
+
+  it('draws a quill in its inkwell beside the page header', () => {
+    const { container } = renderBlogs();
+    const art = container.querySelector('svg[data-notebook-stage="quill"]')!;
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(art.getAttribute('class')).toMatch(/(^|\s)max-md:hidden(\s|$)/);
+    expect(art.closest('[data-page-header]')).not.toBeNull();
   });
 });

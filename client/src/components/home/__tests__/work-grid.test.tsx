@@ -77,8 +77,8 @@ describe('<WorkGrid />', () => {
     vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
     render(<WorkGrid />);
 
-    const work = await screen.findByRole('region', { name: 'highlight projects' });
-    const personal = screen.getByRole('region', { name: 'personal projects' });
+    const work = await screen.findByRole('region', { name: 'Highlight projects' });
+    const personal = screen.getByRole('region', { name: 'Personal projects' });
     expect(work.compareDocumentPosition(personal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(work).getByText('Shipped as a NodeJS Developer at Avada Group — apps Shopify merchants run their stores on.')).toBeInTheDocument();
     expect(within(personal).getByText('Built on my own time — to learn something, or because I wanted it to exist.')).toBeInTheDocument();
@@ -90,15 +90,24 @@ describe('<WorkGrid />', () => {
     expect(within(personal).getByText('Battle Replay')).toBeInTheDocument();
   });
 
+  it('separates the two groups with a divider and display headings', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
+    const { container } = render(<WorkGrid />);
+    await screen.findByRole('heading', { name: 'Highlight projects' });
+    expect(screen.getByRole('heading', { name: 'Personal projects' })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-group-divider]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-section-title]')).toHaveLength(2);
+  });
+
   it('uses GitHub data for personal projects', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([personalProject]);
     render(<WorkGrid />);
 
-    const personal = await screen.findByRole('region', { name: 'personal projects' });
+    const personal = await screen.findByRole('region', { name: 'Personal projects' });
     // summary is empty, so the GitHub description is shown
     expect(within(personal).getByText('Pixel battles from GitHub.')).toBeInTheDocument();
     expect(within(personal).getByText('TypeScript')).toBeInTheDocument();
-    expect(within(personal).getByText('★ 12')).toBeInTheDocument();
+    expect(within(personal).getByText('12 stars')).toBeInTheDocument();
     expect(within(personal).getByRole('link', { name: /code/i })).toHaveAttribute(
       'href',
       'https://github.com/me/battle'
@@ -107,7 +116,7 @@ describe('<WorkGrid />', () => {
       'href',
       'https://demo.example/'
     );
-    expect(screen.queryByRole('region', { name: 'highlight projects' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Highlight projects' })).toBeNull();
   });
 
   it('falls back to the bundled projects when the API fails', async () => {
@@ -148,7 +157,7 @@ describe('<WorkGrid />', () => {
     render(<WorkGrid />);
 
     const withRepo = seedProjects.filter((p) => p.githubRepo);
-    const codeLinks = await screen.findAllByRole('link', { name: /code/ });
+    const codeLinks = await screen.findAllByRole('link', { name: /Code/ });
     expect(codeLinks.map((a) => a.getAttribute('href')).sort()).toEqual(
       withRepo.map((p) => `https://github.com/${p.githubRepo}`).sort()
     );
@@ -179,7 +188,7 @@ describe('<WorkGrid />', () => {
     vi.mocked(api.projects.list).mockResolvedValue([]);
     render(<WorkGrid />);
 
-    const work = await screen.findByRole('region', { name: 'highlight projects' });
+    const work = await screen.findByRole('region', { name: 'Highlight projects' });
     const links = within(work).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([
       'https://apps.shopify.com/aov-ai-checkout-upsell',
@@ -189,5 +198,28 @@ describe('<WorkGrid />', () => {
     // The Avada role ended in December 2026, so none of its projects reads "present".
     expect(within(work).getAllByText(/ — Dec 2026$/)).toHaveLength(3);
     expect(within(work).queryByText(/present/)).toBeNull();
+  });
+
+  it('pins each project photo to its card with a wax seal', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([{ ...workProject, image: '/projects/x.jpg' }, { ...personalProject, image: '/projects/y.jpg' }]);
+    const { container } = render(<WorkGrid />);
+    await screen.findByAltText('AOV.ai Post Purchase Upsell');
+    const photos = [...container.querySelectorAll('article img')];
+    expect(photos).toHaveLength(2);
+    photos.forEach((photo) => expect(photo.parentElement!.querySelector('[data-testid="wax-seal"]')).not.toBeNull());
+  });
+
+  it('draws the gear beside the first heading, in flow, where the cards cannot cover it', async () => {
+    vi.mocked(api.projects.list).mockResolvedValue([workProject, personalProject]);
+    const { container } = render(<WorkGrid />);
+    await screen.findByText('AOV.ai Post Purchase Upsell');
+    const art = container.querySelectorAll('svg[data-notebook-stage="work"]');
+    expect(art).toHaveLength(1);
+    expect(art[0].getAttribute('viewBox')).toBe('740 40 460 560');
+    expect(art[0].getAttribute('class')).not.toMatch(/(^|\s)(absolute|-z-10)(\s|$)/);
+    // The drawing belongs to the first group's heading row, before any card.
+    const firstGroup = container.querySelector('section[aria-labelledby="work-work-heading"]')!;
+    expect(firstGroup.contains(art[0])).toBe(true);
+    expect(art[0].compareDocumentPosition(firstGroup.querySelector('article')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

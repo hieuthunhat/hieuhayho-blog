@@ -2,34 +2,17 @@ import { render, screen } from '@testing-library/react';
 import Chapters, { type Chapter } from '@/components/home/chapters';
 
 const chapters: Chapter[] = [
-  { id: 'intro', label: 'intro', tone: 'paper', content: <p>hero here</p> },
-  { id: 'chapter-work', label: 'work', title: 'work', lede: 'things shipped', tone: 'mist', content: <p>grid</p> },
-  { id: 'chapter-contact', label: 'contact', title: 'say hello', tone: 'night', content: <p>cta</p> },
+  { id: 'intro', label: 'intro', content: <p>hero here</p> },
+  { id: 'chapter-work', label: 'work', title: 'work', lede: 'things shipped', content: <p>grid</p> },
+  { id: 'chapter-contact', label: 'contact', title: 'say hello', content: <p>cta</p> },
 ];
 
 describe('<Chapters />', () => {
   it('uses the chapter number in the label', () => {
     render(<Chapters chapters={[
-      { id: 'chapter-stack', number: '04', label: 'stack', title: 'stack', tone: 'sky', content: <p>tools</p> },
+      { id: 'chapter-stack', number: '04', label: 'stack', title: 'stack', content: <p>tools</p> },
     ]} />);
     expect(screen.getByText('04 / stack')).toBeInTheDocument();
-  });
-
-  it('does not touch page tone before a chapter is active', () => {
-    vi.stubGlobal('IntersectionObserver', class {
-      observe() {}
-      disconnect() {}
-    });
-    document.documentElement.dataset.pageTone = 'dark';
-    try {
-      const { unmount } = render(<Chapters chapters={chapters} />);
-      expect(document.documentElement.dataset.pageTone).toBe('dark');
-      unmount();
-      expect(document.documentElement.dataset.pageTone).toBe('dark');
-    } finally {
-      vi.unstubAllGlobals();
-      delete document.documentElement.dataset.pageTone;
-    }
   });
 
   it('gives each titled chapter a readable heading (not split letters)', () => {
@@ -37,6 +20,7 @@ describe('<Chapters />', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'work' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'say hello' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'say hello' })).toHaveAttribute('id', 'chapter-contact');
+    expect(screen.getByRole('heading', { level: 2, name: 'work' }).closest('[data-section-title]')).not.toBeNull();
   });
 
   it('leaves the section index to the home page', () => {
@@ -50,23 +34,18 @@ describe('<Chapters />', () => {
     expect(screen.getByText('grid')).toBeInTheDocument();
   });
 
-  it('sets the dark page-tone flag for an active night chapter and clears it on unmount', () => {
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(private cb: IntersectionObserverCallback) {}
-      observe(el: Element) {
-        if (el.id === 'chapter-contact') {
-          this.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], this as never);
-        }
-      }
-      disconnect() {}
-    });
-    try {
-      const { unmount } = render(<Chapters chapters={chapters} />);
-      expect(document.documentElement.dataset.pageTone).toBe('dark');
-      unmount();
-      expect(document.documentElement.dataset.pageTone).toBeUndefined();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it('puts notebook art behind a chapter and a custom title node in place of the display title', () => {
+    render(<Chapters chapters={[
+      { id: 'chapter-contact', label: 'contact', number: '06', title: 'Stay Connected', titleNode: <h2 id="chapter-contact-title">custom</h2>, art: 'stack', content: <p>cta</p> },
+    ]} />);
+    expect(screen.getByRole('region', { name: 'custom' })).toBeInTheDocument();
+    expect(document.querySelector('[data-notebook-stage="stack"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('06 / contact')).toBeInTheDocument();
+  });
+
+  it('lays no paper or tint of its own: every chapter shows the page\'s one paper', () => {
+    const { container } = render(<Chapters chapters={chapters} />);
+    expect(container.querySelector('.fixed')).toBeNull();
+    for (const s of container.querySelectorAll('section')) expect(s.style.backgroundColor).toBe('');
   });
 });

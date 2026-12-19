@@ -37,6 +37,17 @@ describe('<Contact />', () => {
     expect(screen.getByRole('button', { name: /send message/i })).toBeInTheDocument();
   });
 
+  it('writes the letter on paper: no card, fields as ruled lines', () => {
+    const { container } = renderContact();
+    expect(container.querySelector('[data-slot="card"]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('font-display');
+    for (const label of [/name/i, /email/i, /message/i]) {
+      const field = screen.getByLabelText(label);
+      expect(field).toHaveClass('bg-transparent');
+      expect(field.className).toMatch(/border-b/);
+    }
+  });
+
   it('shows a validation message when submitting an empty form', async () => {
     const user = userEvent.setup();
     renderContact();
@@ -104,5 +115,13 @@ describe('<Contact />', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Server down. Try again or email me at hieunguyentrong520@gmail.com.')
     );
+  });
+
+  it('draws dividers and a sealed letter beside the form, never inside it', () => {
+    const { container } = renderContact();
+    const art = container.querySelector('svg[data-notebook-stage="compass"]')!;
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('form')!.contains(art)).toBe(false);
+    expect(screen.getByLabelText('Message')).toBeInTheDocument();
   });
 });

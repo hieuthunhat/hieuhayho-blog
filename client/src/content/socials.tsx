@@ -29,7 +29,7 @@ export type Social = {
 
 export const CONTACT_EMAIL = 'hieunguyentrong520@gmail.com';
 
-// Where readers can reach Hiếu, shown on /contact.
+// Where readers can reach Hieu, shown on /contact.
 export const socials: Social[] = [
   { label: 'Gmail', handle: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, Icon: Mail },
   { label: 'Phone', handle: '0981 335 106', href: 'tel:+84981335106', Icon: Phone },

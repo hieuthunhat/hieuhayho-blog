@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Separator } from '@/components/ui/separator';
 import { ArrowRight } from 'lucide-react';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { api } from '@/lib/api';
+import NotebookArt from '@/components/home/notebook-art';
 import type { ApiError } from '@/lib/types';
 
 // `website` is a honeypot: visually hidden, so only bots fill it in.
 type FormState = { name: string; email: string; message: string; website: string };
 const empty: FormState = { name: '', email: '', message: '', website: '' };
+
+// The letter is written on ruled lines: no boxes, the line turns sanguine under the pen.
+const LABEL = 'text-sm tracking-wide text-ink/65';
+const LINE =
+  'w-full border-0 border-b border-sepia/40 bg-transparent px-0 text-lg text-ink outline-none transition-[border-color,box-shadow] focus:border-sanguine focus:shadow-[0_1px_0_var(--color-sanguine)]';
+// The message area repeats the rule every line, and the lines scroll with the text.
+const INPUT = `${LINE} py-1.5`;
+const RULED_AREA =
+  'resize-y leading-8 bg-local bg-[length:100%_2rem] bg-[linear-gradient(to_bottom,transparent_calc(2rem-1px),rgb(63_34_12/0.28)_calc(2rem-1px))]';
 
 export default function Contact() {
   const [form, setForm] = useState<FormState>(empty);
@@ -53,51 +58,53 @@ export default function Contact() {
   };
 
   return (
-    <Card className="mx-auto max-w-2xl">
-      <CardContent className="p-8">
-        <h1 className="text-2xl font-medium text-blue-950">say hello</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          I'll get back within 24h. Booking from June 2026.
-        </p>
+    <section className="relative mx-auto flex max-w-2xl flex-col lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-12">
+      {/* Beside the letter on wide screens, a small vignette above it on narrow ones; never inside the form. */}
+      <NotebookArt
+        stage="compass"
+        className="order-first mx-auto mb-6 w-40 lg:order-last lg:mx-0 lg:mb-0 lg:mt-24 lg:w-full lg:self-start"
+      />
+      <div className="min-w-0">
+        <h1 className="font-display text-6xl font-bold leading-[0.9] text-ink after:mt-2 after:block after:h-[3px] after:w-24 after:rounded-full after:bg-sanguine/75 md:text-7xl">
+          Say hello
+        </h1>
+        <p className="mt-3 text-ink/70">I'll get back within 24h. Booking from June 2026.</p>
 
-        <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="name" className="text-sm font-medium text-blue-950">
-              name
+        <form onSubmit={onSubmit} className="mt-10 flex flex-col gap-7">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="name" className={LABEL}>
+              Name
             </label>
-            <Input
-              id="name"
-              value={form.name}
-              onChange={update('name')}
-              autoComplete="name"
-            />
+            <input id="name" value={form.name} onChange={update('name')} autoComplete="name" className={INPUT} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-sm font-medium text-blue-950">
-              email
+          <div className="flex flex-col gap-1">
+            <label htmlFor="email" className={LABEL}>
+              Email
             </label>
-            <Input
+            <input
               id="email"
               type="email"
               value={form.email}
               onChange={update('email')}
               autoComplete="email"
+              className={INPUT}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="message" className="text-sm font-medium text-blue-950">
-              message
+          <div className="flex flex-col gap-1">
+            <label htmlFor="message" className={LABEL}>
+              Message
             </label>
-            <Textarea
+            <textarea
               id="message"
               value={form.message}
               onChange={update('message')}
               rows={6}
+              className={`${LINE} ${RULED_AREA}`}
             />
           </div>
 
           <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-            <label htmlFor="website">website</label>
+            <label htmlFor="website">Website</label>
             <input
               id="website"
               name="website"
@@ -109,37 +116,40 @@ export default function Contact() {
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p className="text-sanguine">{error}</p>}
 
           <div>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? 'sending…' : 'send message'}
-              {!submitting && <ArrowRight className="ml-1.5 h-4 w-4" />}
-            </Button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-ink/70 px-5 py-2 text-lg text-ink transition-colors hover:border-sanguine hover:text-sanguine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine disabled:opacity-60"
+            >
+              {submitting ? 'Sending…' : 'Send message'}
+              {!submitting && <ArrowRight className="h-4 w-4" />}
+            </button>
           </div>
         </form>
 
-        <Separator className="my-6" />
+        <hr className="my-10 border-0 border-t border-dashed border-sepia/30" />
 
-        <p className="text-sm text-muted-foreground">Or reach me at</p>
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <p className="text-ink/70">Or reach me at</p>
+        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
           {socials.map(({ label, handle, href, Icon }) => (
             <li key={label}>
-              <Button asChild variant="outline">
-                <a
-                  href={href}
-                  // Profiles open in a new tab; mailto hands off to the mail app.
-                  {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
-                  aria-label={`${label}: ${handle}`}
-                >
-                  <Icon className="mr-1.5 h-4 w-4" />
-                  {handle}
-                </a>
-              </Button>
+              <a
+                href={href}
+                // Profiles open in a new tab; mailto hands off to the mail app.
+                {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                aria-label={`${label}: ${handle}`}
+                className="inline-flex items-center gap-1.5 text-ink transition-colors hover:text-sanguine"
+              >
+                <Icon className="h-4 w-4" />
+                {handle}
+              </a>
             </li>
           ))}
         </ul>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
