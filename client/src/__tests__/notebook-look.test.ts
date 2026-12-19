@@ -22,15 +22,8 @@ const VIETNAMESE = /[ăđơưĂĐƠƯ\u1EA0-\u1EF9]/;
 const BLUEPRINT = /\bblue-\d|#2563eb|#60a5fa|#1d4ed8|#3552a8|#172554|\bbg-white\b/i;
 const OLD_FONTS = /Geist|Cormorant|Dancing Script|Italianno/;
 
-// Not restyled yet: each plan task removes the files it restyles.
-const PENDING = new Set([
-  '/src/components/home/notebook-art.tsx',
-  '/src/components/home/stat-count.ts',
-  '/src/components/layout/route-area.tsx',
-  '/src/lib/notebook/draw.ts',
-  '/src/lib/notebook/italian.ts',
-  '/src/lib/notebook/rng.ts',
-]);
+// Not restyled yet: each plan task removed the files it restyled; the site is done, so none are left.
+const PENDING = new Set<string>([]);
 
 describe('notebook look', () => {
   it('finds the public sources', () => {
@@ -43,6 +36,10 @@ describe('notebook look', () => {
 
   it.each(files)('%s loads none of the removed fonts', (path) => {
     expect(sources[path]).not.toMatch(OLD_FONTS);
+  });
+
+  it('every public source is restyled', () => {
+    expect([...PENDING]).toEqual([]);
   });
 
   it.each(files.filter((p) => !PENDING.has(p)))('%s has no blueprint colours', (path) => {
