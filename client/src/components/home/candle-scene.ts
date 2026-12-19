@@ -50,6 +50,7 @@ const TEXTURE_SRC = { wood: '/textures/walnut.jpg', paper: '/textures/old-paper.
 type TextureName = keyof typeof TEXTURE_SRC;
 const textures: Partial<Record<TextureName, HTMLImageElement>> = {};
 const waiting = new Set<() => void>();
+const SHEET_MAX_PIXELS = 4_000_000;
 function loadTextures(onLoad: () => void): void {
   waiting.add(onLoad);
   for (const name of Object.keys(TEXTURE_SRC) as TextureName[]) {
@@ -571,7 +572,7 @@ function makeGrain(): HTMLCanvasElement | null {
 }
 
 /** Seconds since mount and the two presses drive the scene; scroll drives the hand-off. */
-export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; draw(s: SceneState): void } | null {
+export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; draw(s: SceneState): void; dispose?(): void } | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const desk = document.createElement('canvas');
@@ -591,17 +592,22 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
     deskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     paintDesk(deskCtx, L);
     // The sheet is painted at the size it is seen fully zoomed in, so it stays crisp.
+    // Capped at ~4 MP: the scan behind it is only ~1100 px wide, so more pixels add memory, not detail.
     const zoomed = Math.max(L.W / L.scroll.w, L.H / L.scroll.h) * 1.15;
-    const k = Math.min(dpr * zoomed, 4096 / L.scroll.w);
+    const k = Math.min(dpr * zoomed, 4096 / L.scroll.w, Math.sqrt(SHEET_MAX_PIXELS / (L.scroll.w * L.scroll.h)));
     sheet.width = Math.round(L.scroll.w * k); sheet.height = Math.round(L.scroll.h * k);
     sheetCtx.setTransform(k, 0, 0, k, 0, 0);
     paintParchment(sheetCtx, L.scroll.w, L.scroll.h);
   }
 
+  let size = '';
   function resize() {
     if (!ctx) return;
     const W = Math.max(1, canvas.clientWidth), H = Math.max(1, canvas.clientHeight);
     const dpr = window.devicePixelRatio || 1;
+    // Phones fire resize when the address bar slides; if nothing changed, keep what is painted.
+    if (`${W}x${H}@${dpr}` === size) return;
+    size = `${W}x${H}@${dpr}`;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     L = layout(W, H);
@@ -738,7 +744,9 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
     if (last) draw(last);
   };
   loadTextures(onTexture);
-  return { resize, draw };
+  // Leaving home lets the scene go: the shared texture list must not keep its canvases alive.
+  const dispose = () => { waiting.delete(onTexture); };
+  return { resize, draw, dispose };
 }
 
 /** Mix two #rrggbb colours. */

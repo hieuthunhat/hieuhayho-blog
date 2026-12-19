@@ -177,6 +177,47 @@ describe('candle intro', () => {
     expect(later.defaultPrevented).toBe(false);
   });
 
+  it('lets the scene go when home unmounts', () => {
+    const dispose = vi.fn();
+    vi.mocked(candleScene.createCandleScene).mockReturnValue({ draw, resize, dispose });
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    manualFrames();
+    const { unmount } = render(<Greeting />);
+    expect(dispose).not.toHaveBeenCalled();
+    unmount();
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('a focus jump while locked is pulled back to the intro', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const frame = manualFrames();
+    render(<Greeting />);
+    light(frame);
+    Object.defineProperty(window, 'scrollY', { value: 900, configurable: true });
+    try {
+      window.dispatchEvent(new Event('scroll'));
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    } finally {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    }
+  });
+
+  it('Hello is written and the page released even when no frame runs', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      render(<Greeting />);
+      unroll(frame);
+      expect(document.documentElement.dataset.introLock).toBe('');
+      act(() => { vi.advanceTimersByTime(HELLO_DONE * 1000 + 200); });
+      expect(document.documentElement.dataset.introLock).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('scrolling before the first press skips to the end state, silently', () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const frame = manualFrames();

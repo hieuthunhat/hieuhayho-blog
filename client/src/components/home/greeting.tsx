@@ -145,6 +145,7 @@ export default function Greeting(): JSX.Element {
     window.addEventListener('resize', resize);
     return () => {
       window.removeEventListener('resize', resize);
+      scene.dispose?.();
       sceneRef.current = null;
     };
   }, [reduced, canvasMissing]);
@@ -191,6 +192,10 @@ export default function Greeting(): JSX.Element {
     if (!locked) return;
     const html = document.documentElement;
     html.dataset.introLock = '';
+    // Focus (Tab, find in page, a screen reader reading ahead) still scrolls an overflow-hidden
+    // page; pull it back, or the scene would leave the screen and its loop would stop mid-intro.
+    const top = window.scrollY;
+    const hold = () => { if (window.scrollY !== top) window.scrollTo(0, top); };
     const block = (event: Event) => event.preventDefault();
     const keydown = (event: KeyboardEvent) => {
       if (!SCROLL_KEYS.has(event.key) || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -201,13 +206,24 @@ export default function Greeting(): JSX.Element {
     window.addEventListener('wheel', block, { passive: false });
     window.addEventListener('touchmove', block, { passive: false });
     window.addEventListener('keydown', keydown);
+    window.addEventListener('scroll', hold);
     return () => {
       delete html.dataset.introLock;
+      window.removeEventListener('scroll', hold);
       window.removeEventListener('wheel', block);
       window.removeEventListener('touchmove', block);
       window.removeEventListener('keydown', keydown);
     };
   }, [locked]);
+
+  // Hello is written on a clock, not only by the loop: the lock never outlives the writing,
+  // even if no frame runs (a background tab, a scene off screen).
+  const openAt = state.phase === 'opening' ? state.openAt : null;
+  useEffect(() => {
+    if (openAt === null) return;
+    const timer = setTimeout(() => sendRef.current({ type: 'written' }), Math.max(0, (openAt + HELLO_DONE - seconds()) * 1000) + 50);
+    return () => clearTimeout(timer);
+  }, [openAt]);
 
   // Leaving home puts the fire out.
   useEffect(() => () => { if (fireOn.current) getSound().fire('off'); }, []);
