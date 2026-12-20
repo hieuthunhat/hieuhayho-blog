@@ -20,6 +20,14 @@ describe('the long sheet cord', () => {
     for (let i = 1; i < pts.length; i++) expect(pts[i].y).toBeGreaterThanOrEqual(pts[i - 1].y - 1e-9);
   });
 
+  it('swings out to the lane close under the out port, clear of content just below it', () => {
+    const a = { x: 1240, y: 100 };
+    const { pts } = cordRoute(a, { x: 1100, y: 1400 }, 1390);
+    // Fortress at 1440px: the project cards' right edge (x≈1328) starts ~65px under the pulley.
+    const crossing = pts.find((p) => p.x >= 1328)!;
+    expect(crossing.y - a.y).toBeLessThan(55);
+  });
+
   it('is drawn down only as far as the reading line', () => {
     const { pts } = cordRoute({ x: 1200, y: 100 }, { x: 1100, y: 1400 }, 1380);
     const s = lengths(pts);

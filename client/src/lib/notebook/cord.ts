@@ -49,7 +49,8 @@ export function cordRoute(a: Pt, b: Pt, lane: number, step = 6): { pts: Pt[]; tu
   if (b.y - a.y > 2 * BEND) {
     const p1 = { x: lane, y: a.y + BEND };
     const p2 = { x: lane, y: b.y - BEND };
-    cubic(a, { x: a.x, y: a.y + 60 }, { x: lane, y: a.y + 70 }, p1, step, pts);
+    // Out to the lane close under the pulley, before any content beside the drawing begins.
+    cubic(a, { x: a.x, y: a.y + 22 }, { x: lane, y: a.y + 26 }, p1, step, pts);
     line(p1, p2, step, pts);
     const last = pts.length - 1;
     cubic(p2, { x: lane, y: b.y - 70 }, { x: b.x, y: b.y - 60 }, b, step, pts);
