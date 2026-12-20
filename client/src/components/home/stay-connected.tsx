@@ -54,7 +54,7 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
   return (
     // The longest phrase is ~9.6em wide: sizing the title by its own width keeps all five inside.
     <div ref={ref} className="stay-connected @container">
-      <h2 id={id} className="relative m-0 h-[1.4em] font-display text-[clamp(2rem,10.2cqw,4rem)] leading-[1.15] font-bold">
+      <h2 id={id} className="relative m-0 h-[1.4em] font-display text-[clamp(2.5rem,10.2cqw,7.5rem)] leading-[1.15] font-bold">
         <span className="sr-only">Stay Connected</span>
         <span aria-hidden="true">
           {!reduced && current !== 0 && (
@@ -63,7 +63,7 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
           <span key={`in-${current}`} data-phrase-current className="stay-phrase stay-phrase-in">{phrase}</span>
         </span>
       </h2>
-      <p aria-hidden="true" className="m-0 h-[1.3em] font-sans text-xs italic opacity-70">— {language}</p>
+      <p aria-hidden="true" className="m-0 h-[1.3em] font-sans text-sm italic opacity-70">— {language}</p>
     </div>
   );
 }

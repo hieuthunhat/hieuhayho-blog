@@ -220,6 +220,9 @@ pre {
 }
 
 @layer base {
+  :root {
+    --old-print: sepia(0.45) saturate(0.68) contrast(1.06) brightness(0.95);
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -231,8 +234,9 @@ pre {
   }
   /* Every picture on the public site is toned like an old print by candlelight: warmed toward
      sepia, colour dulled, a touch of contrast. In the base layer, so a utility on one image wins. */
-  html:not([data-area='admin']) img {
-    filter: sepia(0.45) saturate(0.68) contrast(1.06) brightness(0.95);
+  html:not([data-area='admin']) img,
+  [data-work-carry] {
+    filter: var(--old-print);
   }
 }
 /* Tiptap editor surface (admin). Typography comes from PROSE_CLASSES; these
@@ -410,6 +414,31 @@ pre {
 .notebook-art[data-drawn] .fade,
 .notebook-art[data-drawn] text {
   opacity: 1;
+}
+/* Scrubbed by scroll (notebook-art.tsx `progress` / `scrub`): no clock, each phase follows its
+   own --p-* (0–1), so the drawing goes down and comes back up with the scroll position. */
+@media (prefers-reduced-motion: no-preference) {
+  .notebook-art[data-scrub] .ln {
+    transition: none;
+    stroke-dashoffset: calc(1.001 * (1 - var(--p-ln, 0)));
+  }
+  .notebook-art[data-scrub] .c0 .ln {
+    stroke-dashoffset: calc(1.001 * (1 - var(--p-c0, 0)));
+  }
+  .notebook-art[data-scrub] .ln.h {
+    stroke-dashoffset: calc(1.001 * (1 - var(--p-h, 0)));
+  }
+  .notebook-art[data-scrub] .ln.s {
+    stroke-dashoffset: calc(1.001 * (1 - var(--p-s, 0)));
+  }
+  .notebook-art[data-scrub] .fade,
+  .notebook-art[data-scrub] text {
+    transition: none;
+    opacity: var(--p-fade, 0);
+  }
+  .notebook-art[data-scrub] .c0 .fade {
+    opacity: var(--p-c0, 0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   /* No opacity on .ln: strokes keep their own opacity attribute (the sanguine wash is faint). */

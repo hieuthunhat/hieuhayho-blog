@@ -58,7 +58,7 @@ function ChapterSection({ chapter, index }: { chapter: Chapter; index: number })
     >
       {/* Fades out toward the left, where the chapter's text sits; the drawing lives on the right. */}
       {chapter.art && (
-        <NotebookArt stage={chapter.art} className="absolute top-6 right-0 -z-10 w-full max-w-[1200px] [mask-image:linear-gradient(to_right,transparent_30%,#000_58%)] max-md:hidden" />
+        <NotebookArt stage={chapter.art} scrub className="absolute top-6 right-0 -z-10 w-full max-w-[1200px] [mask-image:linear-gradient(to_right,transparent_30%,#000_58%)] max-md:hidden" />
       )}
       {chapter.titleNode ? (
         <header className="mb-10">

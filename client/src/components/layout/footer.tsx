@@ -34,8 +34,11 @@ function Note({ n, children }: { n: string; children: ReactNode }) {
  * the strip runs full width below both. Narrower, it is one column: body, strip, then the
  * drawing, which hides below 480px. The drawing is never positioned over text. On home it
  * is the page's own plain paper (owner, 2026-12-19: one paper for every home section).
+ * The title runs across the whole sheet, so it can be as large as a last page's heading;
+ * on home the sheet fills the screen (owner review rv2.0: the sheet felt small).
  */
 function ContactSheet() {
+  const home = useLocation().pathname === '/';
   const [time, setTime] = useState(() => hanoiTime(new Date()));
 
   useEffect(() => {
@@ -47,26 +50,29 @@ function ContactSheet() {
     <footer
       id="site-contact"
       aria-labelledby="site-contact-title"
-      className="overflow-hidden border-t border-sepia/20 font-sans font-light text-sepia"
+      className={`overflow-hidden border-t border-sepia/20 font-sans text-lg font-light text-sepia sm:text-xl ${home ? 'flex min-h-svh flex-col justify-center' : ''}`}
     >
-      <div className="mx-auto grid max-w-[1200px] gap-x-12 gap-y-10 px-6 pt-12 pb-8 min-[860px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] min-[860px]:px-12 min-[860px]:pt-16">
-        <div data-sheet-body className="min-w-0">
-          <p className="m-0 text-sm tracking-[0.04em] opacity-60">Contact</p>
+      <div className="mx-auto grid w-full max-w-[1200px] gap-x-16 gap-y-10 px-6 pt-14 pb-10 min-[860px]:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)] min-[860px]:px-12 min-[860px]:pt-20">
+        <div data-sheet-head className="min-w-0 min-[860px]:col-span-2">
+          <p className="m-0 text-base tracking-[0.04em] opacity-60">Contact</p>
           <StayConnected id="site-contact-title" />
-          <div aria-hidden="true" className="mt-1 mb-4 h-[3px] w-28 rounded-full bg-sanguine opacity-75" />
-          <p className="mt-0 mb-5 max-w-sm">Questions, ideas, or just want to talk shop — I read every message.</p>
+          <div aria-hidden="true" className="mt-2 h-[3px] w-40 bg-sanguine opacity-75" />
+        </div>
+
+        <div data-sheet-body className="min-w-0">
+          <p className="mt-0 mb-8 max-w-xl text-[clamp(1.25rem,2vw,1.75rem)] leading-snug">Questions, ideas, or just want to talk shop — I read every message.</p>
           <ContactCTA />
         </div>
 
         <div data-sheet-art aria-hidden="true" className="order-3 min-w-0 max-[479px]:hidden min-[860px]:order-none">
-          <NotebookArt stage="sheet" className="mx-auto block h-auto max-h-[640px] w-full" />
+          <NotebookArt stage="sheet" scrub className="mx-auto block h-auto max-h-[560px] w-full" />
         </div>
 
         <div data-sheet-strip className="order-2 min-w-0 border-t-[1.5px] border-sepia pt-4 min-[860px]:order-none min-[860px]:col-span-2">
           <div className="flex flex-col gap-6 min-[860px]:flex-row min-[860px]:flex-wrap min-[860px]:items-end min-[860px]:justify-between">
             <div className="min-w-0">
-              <p className="m-0 font-display text-[2.75rem] leading-[1.25] pb-3 min-[860px]:text-[3.5rem] font-bold">Nguyen Trong Hieu</p>
-              <p className="m-0 text-sm">Software engineer in Ha Noi — building web products end to end.</p>
+              <p className="m-0 font-display text-[2.75rem] leading-[1.25] pb-3 min-[860px]:text-[4rem] font-bold">Nguyen Trong Hieu</p>
+              <p className="m-0 text-base">Software engineer in Ha Noi — building web products end to end.</p>
             </div>
 
             <nav aria-label="pages">
@@ -86,13 +92,13 @@ function ContactSheet() {
               {TIMELINE.map(({ year, label }) => (
                 <li key={year} className="flex flex-col items-center leading-tight">
                   <b className="font-normal">{year}</b>
-                  <span className="text-xs opacity-70">{label}</span>
+                  <span className="text-sm opacity-70">{label}</span>
                 </li>
               ))}
             </ol>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm">
+          <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-base">
             <p className="m-0 opacity-75">
               © 2026 Nguyen Trong Hieu · Made with care · Ha Noi <time>{time}</time>
             </p>

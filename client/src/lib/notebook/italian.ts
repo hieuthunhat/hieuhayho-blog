@@ -10,7 +10,6 @@ export const MIRROR_TEXT = (
 
 /** Notes written around the drawings. */
 export const NOTES = {
-  firstCircle: 'Primo cerchio · centro a',
   gearA: 'Ruota a · denti xl',
   gearB: 'Denti xvi',
   gearC: 'Denti xxiv',
@@ -23,4 +22,14 @@ export const NOTES = {
   dividers: 'Seste · apertura del passo',
   letter: 'Lettera suggellata',
   deadEnd: 'Via senza uscita',
+  laptop: 'Macchina da calcolo · schermo e tastiera',
+  tree: 'Albero binario · radice, rami e foglie',
+  cursor: 'Proporzione del puntatore',
+  mouse: 'Il topo · anatomia della rotella',
+  astrolabe: 'Astrolabio della rete · ore xxiv',
+  hourglass: 'Clessidra · tempo d’attesa',
+  cart: 'Carrello · carro delle merci',
+  fortress: 'Pianta di fortezza · il circuito',
+  tower: 'Torre a piani · la pila',
+  cistern: 'Cisterna dei dati',
 } as const;

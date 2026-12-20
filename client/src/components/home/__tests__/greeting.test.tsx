@@ -340,16 +340,20 @@ describe('candle intro', () => {
     expect(frame!.querySelector('img')).toBeNull();
   });
 
-  it('keeps the portrait frame above the second line on short screens', () => {
+  it('sets the portrait beside the name, as one centred group sized by the panel', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
     const { container } = render(<Greeting />);
     const frame = container.querySelector<HTMLElement>('[data-greeting-portrait]')!;
-    // Line 2 starts at the panel's vertical centre: the frame (caption included) ends above it,
-    // and its width is capped by the height left above, measured on the panel (a size container).
-    expect(frame.className).toMatch(/bottom-\[calc\(50%\+/);
-    expect(frame.className).not.toMatch(/top-\[/);
+    const group = frame.parentElement!;
+    // Name and portrait share one flex row, centred on the panel (rv2.0: the portrait was far off in a corner).
+    expect(group.className).toMatch(/\bflex\b/);
+    expect(group.className).toMatch(/items-center/);
+    expect(group.className).toMatch(/justify-center/);
+    expect(group).toHaveTextContent("I'm Hieu");
+    expect(frame.className).not.toMatch(/\babsolute\b/);
+    // Its width is capped by the panel's height (a size container), so it never outgrows a short screen.
     expect(frame.className).toMatch(/cqh/);
-    expect(frame.parentElement!.className).toMatch(/@container\/panel|\[container-type:size\]/);
+    expect(group.parentElement!.className).toMatch(/@container\/panel|\[container-type:size\]/);
   });
 
   it('labels the panel in English', () => {

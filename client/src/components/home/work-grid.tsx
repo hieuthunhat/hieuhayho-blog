@@ -129,8 +129,6 @@ const GROUPS: { kind: ProjectKind; title: string; lede: string }[] = [
 ];
 
 /** The part of the "work" stage with the drawing in it: gear a, its notes and the mirror writing. */
-const GEAR_CROP = { x: 740, y: 40, w: 460, h: 560 };
-
 function headingId(kind: ProjectKind) {
   return `work-${kind}-heading`;
 }
@@ -157,10 +155,10 @@ export default function WorkGrid() {
                   <span className="h-px flex-1 bg-current" />
                 </div>
               )}
-              {/* The chapter's gear drawing sits beside the first heading, in flow: the cards never cover it. */}
-              <div className={index === 0 ? 'mb-8 px-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-end md:gap-8' : 'mb-8 px-1'}>
+              {/* Each heading has its study beside it, in flow: the cards never cover it. It draws with the scroll. */}
+              <div className="mb-8 px-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] md:items-end md:gap-8">
                 <SectionTitle id={headingId(kind)} title={title} lede={lede} size="group" />
-                {index === 0 && <NotebookArt stage="work" crop={GEAR_CROP} className="block h-auto w-full max-md:hidden" />}
+                <NotebookArt stage={kind === 'work' ? 'cart' : 'fortress'} scrub className="block h-auto w-full max-md:hidden" />
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((p) => (

@@ -1,17 +1,26 @@
 import { NOTES } from './italian';
 import { Pen, type PageOptions } from './draw';
+import { astrolabe, binaryTree, cart, cistern, cursorStudy, fortressCircuit, hourglass, laptop, mouseStudy, tower } from './studies';
 
 /**
  * One drawing per journey stage; each adds to the last (spec 2026-12-19, "Notebook journey").
  * `sheet` is the contact sheet's column (the site footer). The rest are one drawing per
  * other page: the writing index (`quill`), the end of a post (`quillRest`), contact
- * (`compass`) and the 404 (`labyrinth`).
+ * (`compass`) and the 404 (`labyrinth`). `about` frames the About card: the card covers its
+ * middle (ABOUT_SLOT) and the studies show around it; `cart` and `fortress` sit beside the
+ * two project headings (owner review rv2.0: "Renaissance mixed with modern IT").
  */
-export type Stage = 'exp' | 'work' | 'stack' | 'sheet' | 'quill' | 'quillRest' | 'compass' | 'labyrinth';
+export type Stage = 'about' | 'exp' | 'work' | 'cart' | 'fortress' | 'stack' | 'sheet' | 'quill' | 'quillRest' | 'compass' | 'labyrinth';
+
+/** Where the About card lies on the `about` drawing, in its units (one unit is 1px at the card's full width). */
+export const ABOUT_SLOT = { x: 300, y: 200, w: 1050, h: 600 };
 
 export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
-  exp: { w: 1200, h: 400 },
+  about: { w: 1650, h: 1000 },
+  exp: { w: 1200, h: 720 },
   work: { w: 1200, h: 600 },
+  cart: { w: 560, h: 400 },
+  fortress: { w: 560, h: 400 },
   stack: { w: 1200, h: 420 },
   sheet: { w: 560, h: 700 },
   quill: { w: 560, h: 420 },
@@ -21,13 +30,16 @@ export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
 };
 
 // Seeds match the approved mockup's bands, so the hatching falls the same way.
-const SEED: Record<Stage, number> = { exp: 20, work: 33, stack: 46, sheet: 72, quill: 85, quillRest: 91, compass: 103, labyrinth: 117 };
+const SEED: Record<Stage, number> = { about: 11, cart: 37, fortress: 41, exp: 20, work: 33, stack: 46, sheet: 72, quill: 85, quillRest: 91, compass: 103, labyrinth: 117 };
 
 // Drawings sit on the page tone (no paper of their own: a paper rect would show the
 // svg's edge); every page, footer included, is the same plain paper.
 const PAGE: Record<Stage, Omit<PageOptions, 'w' | 'h'>> = {
+  about: { ink: '#3a2410' },
   exp: { ink: '#3a2410' },
   work: { ink: '#2f2a40' },
+  cart: { ink: '#3a2410' },
+  fortress: { ink: '#3a2410' },
   stack: { ink: '#4a2c14' },
   sheet: { ink: '#3f220c' },
   quill: { ink: '#3a2410' },
@@ -46,17 +58,38 @@ function train(a: { x: number; y: number }, module: number) {
 }
 
 const COMPOSE: Record<Stage, (pen: Pen) => void> = {
-  // Fresh paper, light ink: only the construction of gear a.
+  // Around the About card (ABOUT_SLOT): the machine top right, rising over the card's corner;
+  // the pointer study and the binary tree down the right margin; the mouse below the card.
+  // Nothing left of the card: the fixed section index lives there, and the stage scrolls past it.
+  about(pen) {
+    pen.sanguine(1480, 260, 120, 0.16);
+    pen.sanguine(1460, 860, 120, 0.15);
+    laptop(pen, 1262, 300, 0.9);
+    cursorStudy(pen, 1440, 545, 74);
+    binaryTree(pen, 1462, 995, 0.8, -0.08);
+    mouseStudy(pen, 372, 880, 0.85, 135);
+    pen.mirrorBlock(360, 112, 300, 4, 11, 0.5);
+    pen.note(700, 126, NOTES.folio, 14);
+    pen.mirrorBlock(470, 860, 280, 3, 10.5, 0.45);
+  },
+  // Beside the experience rows: the network as an astrolabe, a timeout as an hourglass.
   exp(pen) {
-    const ink = pen.ink;
-    pen.construction(960, 205, 150);
-    pen.el('circle', { cx: 960, cy: 205, r: 120, fill: 'none', stroke: ink, 'stroke-width': 0.6, opacity: 0.6 }, pen.g({ class: 'c0' }));
-    pen.el('circle', { cx: 960, cy: 205, r: 2, fill: ink }, pen.g({ class: 'c0' }));
-    const k = pen.g({ opacity: 0.6 });
-    pen.line(k, 960, 205, 1105, 95, 0.6);
-    pen.line(k, 1105, 95, 1112, 60, 0.6);
-    pen.el('circle', { cx: 1112, cy: 56, r: 3, fill: 'none', stroke: ink, 'stroke-width': 0.6 }, k);
-    pen.note(1000, 388, NOTES.firstCircle, 13);
+    pen.sanguine(1000, 300, 150, 0.17);
+    astrolabe(pen, 975, 290, 168);
+    hourglass(pen, 1125, 590, 170);
+    pen.mirrorBlock(800, 560, 210, 4, 10.5, 0.5);
+  },
+  // Beside "Highlight projects": the goods cart.
+  cart(pen) {
+    pen.sanguine(330, 230, 120, 0.18);
+    cart(pen, 150, 330, 1.2);
+    pen.mirrorBlock(20, 40, 190, 3, 10.5, 0.5);
+  },
+  // Beside "Personal projects": the circuit as a fortress.
+  fortress(pen) {
+    pen.sanguine(300, 200, 110, 0.17);
+    fortressCircuit(pen, 300, 190, 112);
+    pen.mirrorBlock(20, 30, 160, 3, 10.5, 0.5);
   },
   // Vellum: gear a outlined, unshaded; the first mirror-written block.
   work(pen) {
@@ -69,10 +102,11 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.note(A.x - 30, A.y + 190, NOTES.gearA);
     pen.mirrorBlock(870, 520, 300, 4, 11, 0.7);
   },
-  // Ivory: three gears meshing, hatched, a sanguine wash, Italian notes.
+  // Ivory: three gears meshing, hatched, a sanguine wash, Italian notes; the stack as a
+  // tower of floors beside them, the data cistern before them.
   stack(pen) {
     const m = 4.2;
-    const A = { x: 880, y: 230 };
+    const A = { x: 820, y: 236 };
     const { b: B, c: C } = train(A, m);
     pen.construction(A.x, A.y, 110, { arcs: false });
     pen.sanguine(A.x + 30, A.y + 30, 150, 0.26);
@@ -86,6 +120,8 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.note(C.x + 48, C.y + 30, NOTES.gearC, 12, 8);
     pen.note(A.x - 150, A.y + 130, NOTES.gearA);
     pen.mirrorBlock(40, 350, 250, 4, 10.5, 0.6);
+    tower(pen, 1120, 380, 120, 250);
+    cistern(pen, 640, 56, 52, 92);
   },
   // Parchment: the domed tempietto, dense mirror text, gears in the corner.
   sheet(pen) {

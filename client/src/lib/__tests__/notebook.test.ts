@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawStage, STAGE_SIZE, type Stage } from '@/lib/notebook/stages';
+import { ABOUT_SLOT, drawStage, STAGE_SIZE, type Stage } from '@/lib/notebook/stages';
 import css from '@/globals.css?raw';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -7,7 +7,16 @@ const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
 
 describe('drawStage', () => {
   it('has the home journey stages, then one drawing for each other page', () => {
-    expect(Object.keys(STAGE_SIZE)).toEqual(['exp', 'work', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth']);
+    expect(Object.keys(STAGE_SIZE)).toEqual(['about', 'exp', 'work', 'cart', 'fortress', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth']);
+  });
+
+  it('frames the About card: the studies lie around the card slot, centred on the drawing', () => {
+    expect(ABOUT_SLOT.x * 2 + ABOUT_SLOT.w).toBe(STAGE_SIZE.about.w);
+    expect(ABOUT_SLOT.y * 2 + ABOUT_SLOT.h).toBe(STAGE_SIZE.about.h);
+    const a = svg();
+    drawStage(a, 'about');
+    expect(a.querySelectorAll('.ln').length).toBeGreaterThan(40);
+    expect([...a.querySelectorAll('text')].map((t) => t.textContent).join(' ')).toMatch(/Macchina da calcolo.*Proporzione del puntatore.*Albero binario.*Il topo/s);
   });
 
   it.each<[Stage, number, number]>([['quill', 560, 420], ['quillRest', 600, 160], ['compass', 520, 560], ['labyrinth', 600, 600]])('draws the page drawing %s at %ix%i', (stage, w, h) => {
@@ -27,7 +36,7 @@ describe('drawStage', () => {
     expect(maze.querySelector('[data-dead-end]')).not.toBeNull();
   });
 
-  it.each<Stage>(['exp', 'work', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth'])('draws %s the same way every time', (stage) => {
+  it.each<Stage>(['about', 'exp', 'work', 'cart', 'fortress', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth'])('draws %s the same way every time', (stage) => {
     const a = svg();
     const b = svg();
     drawStage(a, stage);

@@ -5,6 +5,7 @@ import { getSound } from '@/lib/sound';
 import { GREETING_PORTRAIT } from '@/content/default-intro';
 import SoundToggle from '@/components/layout/sound-toggle';
 import AboutCard from './about-card';
+import NotebookArt from './notebook-art';
 import { createCandleScene, HELLO_DONE, TIMING, type SceneState } from './candle-scene';
 
 /*
@@ -295,7 +296,7 @@ export default function Greeting(): JSX.Element {
   return (
     <section id="hello" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 70 : 90) + 480}svh` }}>
       <h1 className="sr-only">Hello — I'm Hieu, a Software Engineer</h1>
-      <div ref={stageRef} className={staticMode ? 'relative bg-paper pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
+      <div ref={stageRef} className={staticMode ? 'relative overflow-x-clip bg-paper pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
         style={staticMode ? undefined : { backgroundColor: background }}>
         {/* Once the room has given way to the page, the stage is the site's one sheet of old paper. */}
         {!staticMode && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper" style={{ opacity: toPaper }} />}
@@ -323,8 +324,11 @@ export default function Greeting(): JSX.Element {
             <SoundToggle />
           </div>
         )}
-        <div id="about" className={staticMode ? 'relative mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-[calc(50%+2rem)] z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
+        <div id="about" className={staticMode ? 'relative isolate mx-auto w-[calc(100%-24px)] max-w-[1050px] sm:w-[calc(100%-48px)]' : 'absolute left-1/2 top-[calc(50%+2rem)] z-10 w-[calc(100%-24px)] max-w-[1050px] -translate-x-1/2 -translate-y-1/2 sm:w-[calc(100%-48px)]'}
           style={{ opacity: staticMode ? 1 : ease(range(sp, 0.58, 0.68)), visibility: sp < 0.58 ? 'hidden' : 'visible', pointerEvents: sp >= 0.76 ? 'auto' : 'none' }}>
+          {/* The studies around the card: it lies over the drawing's middle (ABOUT_SLOT), so they never sit under its text. */}
+          <NotebookArt stage="about" progress={staticMode ? undefined : ease(range(sp, 0.6, 0.92))}
+            className="absolute left-1/2 top-1/2 -z-10 w-[157.15%] max-w-none -translate-x-1/2 -translate-y-1/2 max-md:hidden" />
           {intro && <AboutCard intro={intro} active={active} onSelect={select} railProgress={railProgress}
             revealProgress={staticMode ? 1 : ease(range(sp, 0.62, 0.76))} photoRef={photoRef} />}
         </div>
@@ -342,11 +346,13 @@ export default function Greeting(): JSX.Element {
             transform: `translate(${centerX - frame.width / 2 * scale}px, ${centerY - frame.height / 2 * scale}px) scale(${scale})`,
           }}>
             <span className="absolute left-7 top-6 text-sm tracking-wide" style={{ opacity: 1 - range(sp, 0.36, 0.41) }}>01 — Greeting</span>
-            <div className="absolute left-[7vw] right-[4vw] top-1/2 -translate-y-1/2 leading-[.9]">
+            {/* Name and portrait as one group, centred: the portrait sits beside the name (above it on phones). */}
+            <div className="absolute inset-0 flex items-center justify-center gap-[clamp(32px,5vw,96px)] px-[7vw] max-md:flex-col-reverse max-md:items-start max-md:gap-8">
+            <div className="min-w-0 leading-[.9]">
               <span className="block font-display text-[clamp(64px,15vw,260px)] font-bold" style={{ transform: `translateX(${-(1 - in1) * 62 - out1 * 4}vw) skewX(${(1 - in1) * -14 + out1 * 10}deg)` }}>I'm Hieu</span>
               <span className="ml-[1.2em] mt-[.15em] block text-[clamp(22px,4.6vw,84px)] text-sanguine" style={{ transform: `translateX(${(1 - in2) * 62 + out2 * 8}vw) skewX(${(1 - in2) * 14 - out2 * 10}deg)` }}>a Software Engineer</span>
             </div>
-            <figure data-greeting-portrait className="absolute bottom-[calc(50%+16px)] right-[7vw] w-[min(clamp(120px,20vw,340px),calc((42cqh_-_58px)*0.8_+_18px))]" style={{ transform: `translateX(${(1 - in1) * 40 + out1 * 4}vw)` }}>
+            <figure data-greeting-portrait className="w-[min(clamp(120px,20vw,340px),calc((62cqh_-_58px)*0.8_+_18px))] shrink-0 max-md:w-[min(150px,calc((40cqh_-_58px)*0.8_+_18px))]" style={{ transform: `translateX(${(1 - in1) * 40 + out1 * 4}vw)` }}>
               <div className="relative border border-ink/45 p-2">
                 {['-left-1.5 -top-1.5 border-l border-t', '-right-1.5 -top-1.5 border-r border-t', '-bottom-1.5 -left-1.5 border-b border-l', '-bottom-1.5 -right-1.5 border-b border-r'].map((corner) => <span key={corner} className={`absolute size-3 border-ink ${corner}`} />)}
                 <div className="aspect-[4/5] overflow-hidden border border-ink/70 bg-ink/5 outline outline-1 outline-offset-[3px] outline-ink/30" style={GREETING_PORTRAIT ? undefined : { backgroundImage: `repeating-linear-gradient(135deg, rgba(${INK_RGB},.16) 0 1px, transparent 1px 9px)` }}>
@@ -355,6 +361,7 @@ export default function Greeting(): JSX.Element {
               </div>
               <figcaption className="mt-2 whitespace-nowrap text-sm text-ink/80">Fig. 00 — Portrait</figcaption>
             </figure>
+            </div>
           </div>
         </>}
       </div>

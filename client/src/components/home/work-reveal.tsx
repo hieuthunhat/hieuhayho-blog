@@ -63,7 +63,7 @@ const T = {
   quillOut: [0.3, 0.36],
   shrink: [0.3, 0.52],
   liftAway: [0.3, 0.44],
-  expArt: 0.52,
+  expArt: 0.44,
 } as const;
 /** When print `index` drops onto the page (the carried photo is already there). */
 const dropWindow = (index: number): [number, number] => [0.08 + index * 0.05, 0.14 + index * 0.05];
@@ -146,7 +146,6 @@ export default function WorkReveal(): JSX.Element {
   const items = useMemo(() => printImages(staticView ? null : carried, projects, slides), [staticView, carried, projects, slides]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  const [expDrawn, setExpDrawn] = useState(false);
 
   useEffect(() => { redrawRef.current?.(); }, [progress, items]);
 
@@ -231,7 +230,7 @@ export default function WorkReveal(): JSX.Element {
           left: `${lerp(from.left, to.x + sr.left, t)}px`,
           top: `${lerp(from.top, to.y + sr.top, t) + Math.sin(arrival * Math.PI) * 40}px`,
           width: `${lerp(from.width, to.w, t)}px`, height: `${lerp(from.height, to.h, t)}px`,
-          borderRadius: `${lerp(10, 2, t)}px`, backgroundImage: `url(${JSON.stringify(carriedSrc)})`,
+          borderRadius: `${lerp(0, 2, t)}px`, backgroundImage: `url(${JSON.stringify(carriedSrc)})`,
         });
       }
 
@@ -280,7 +279,6 @@ export default function WorkReveal(): JSX.Element {
         drawQuill(ctx, qx, qy, -0.75, len);
       }
 
-      if (p >= T.expArt) setExpDrawn(true);
       rows.style.top = `${rowsTop - shift}px`;
       rows.querySelectorAll<HTMLElement>('[data-experience-row]').forEach((row, index) => {
         const reveal = ease(range(p, 0.46 + index * 0.05, 0.58 + index * 0.05));
@@ -325,8 +323,8 @@ export default function WorkReveal(): JSX.Element {
         {/* First construction lines of gear a: the notebook journey begins here. */}
         {/* Static stage: its own stacking context, the drawing below the rows. Animated stage: the rows are positioned and come later, so they already paint on top. */}
         {/* The drawing fills the stage's right ~445px; at xl the rows stop short of it (EXP_ART_ROOM), below xl it hides. */}
-        {/* Animated, it waits for the prints (which stand where it does) to lift away, then draws in with the rows. */}
-        <NotebookArt stage="exp" drawn={staticView ? undefined : expDrawn} className={`absolute top-1/2 right-0 w-[min(100%,1200px)] -translate-y-1/2 opacity-80 max-xl:hidden ${staticView ? '-z-10' : ''}`} />
+        {/* Animated, it waits for the prints (which stand where it does) to lift away, then draws with the scroll as the rows come in. */}
+        <NotebookArt stage="exp" progress={staticView ? undefined : range(progress, T.expArt, 0.84)} className={`absolute top-1/2 right-0 w-[min(100%,1200px)] -translate-y-1/2 opacity-80 max-xl:hidden ${staticView ? '-z-10' : ''}`} />
         {staticView && <WorkPrints items={items} layout="static" />}
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <WorkPrints items={items} layout="stage" />}
