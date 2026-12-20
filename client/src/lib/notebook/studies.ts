@@ -11,15 +11,15 @@ import { NOTES } from './italian';
  * hatching on the side away from the light (upper left), a sanguine wash, Italian notes.
  */
 
-type P = [number, number];
+export type P = [number, number];
 type Box = { x: number; y: number; w: number; h: number };
 
-const f = (p: P) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-const poly = (pts: P[], close = true) => `M${pts.map(f).join('L')}${close ? 'Z' : ''}`;
-const add = (a: P, b: P, k = 1): P => [a[0] + b[0] * k, a[1] + b[1] * k];
+export const f = (p: P) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+export const poly = (pts: P[], close = true) => `M${pts.map(f).join('L')}${close ? 'Z' : ''}`;
+export const add = (a: P, b: P, k = 1): P => [a[0] + b[0] * k, a[1] + b[1] * k];
 const FELL = 'IM Fell English';
 
-function boxOf(pts: P[], pad = 2): Box {
+export function boxOf(pts: P[], pad = 2): Box {
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const x = Math.min(...xs) - pad;
@@ -28,29 +28,29 @@ function boxOf(pts: P[], pad = 2): Box {
 }
 
 /** Hatching inside a closed path `d`, over `box`. */
-function shade(pen: Pen, parent: Element, d: string, box: Box, opts: Partial<Parameters<Pen['hatch']>[1]> = {}) {
+export function shade(pen: Pen, parent: Element, d: string, box: Box, opts: Partial<Parameters<Pen['hatch']>[1]> = {}) {
   const clip = pen.clip((c) => pen.el('path', { d }, c));
   return pen.hatch(parent, { ...box, gap: 2.6, ...opts, clip });
 }
 
 /** A local frame: (x, y) is its origin, `k` its scale. */
-const frame = (pen: Pen, x: number, y: number, k = 1, rot = 0) =>
+export const frame = (pen: Pen, x: number, y: number, k = 1, rot = 0) =>
   pen.g({ transform: `translate(${x},${y}) rotate(${rot}) scale(${k})` });
 
-function stroke(pen: Pen, parent: Element, d: string, width = 1, extra: Record<string, string | number> = {}) {
+export function stroke(pen: Pen, parent: Element, d: string, width = 1, extra: Record<string, string | number> = {}) {
   return pen.el('path', { d, fill: 'none', stroke: pen.ink, 'stroke-width': width, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra }, parent);
 }
 
-function dashed(pen: Pen, parent: Element, d: string, width = 0.5, dash = '2 4') {
+export function dashed(pen: Pen, parent: Element, d: string, width = 0.5, dash = '2 4') {
   return stroke(pen, parent, d, width, { 'stroke-dasharray': dash });
 }
 
 /** Italic text in a local frame (labels and notes inside a scaled study). */
-function text(pen: Pen, parent: Element, x: number, y: number, s: string, size = 13, opacity = 0.6, rot = 0) {
+export function text(pen: Pen, parent: Element, x: number, y: number, s: string, size = 13, opacity = 0.6, rot = 0) {
   pen.el('text', { x, y, 'font-family': FELL, 'font-style': 'italic', 'font-size': size, fill: pen.ink, 'fill-opacity': opacity, transform: rot ? `rotate(${rot},${x},${y})` : null }, parent).textContent = s;
 }
 
-const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+export const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 /**
  * A laptop seen from the front left, opened: "a calculating machine, screen and keyboard".

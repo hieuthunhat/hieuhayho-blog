@@ -91,12 +91,14 @@ function layout(W: number, H: number): Layout {
   const candleH = 0.2 * S;
   const candle = { x: cx + 0.3 * S, base: scrollY + 0.03 * S, h: candleH, w: 0.036 * S };
   const sw = 0.36 * S;
+  // The inkwell stands just left of the scroll's end (owner review, 2026-12-20: "closer to the paper").
+  const wellX = cx - sw / 2 - 0.055 * S;
   return {
     W, H, S, deskTop, edge: H * 0.88, candle,
     flame: { x: candle.x, y: candle.base - candleH - 0.03 * S, h: 0.055 * S },
     scroll: { x: cx - sw / 2, y: scrollY, w: sw, d: 0.042 * S, h: sw * 0.62 },
-    quill: { x: cx - 0.4 * S, y: scrollY + 0.012 * S - 0.046 * S + 0.018 * S, angle: -Math.PI / 2 - 0.35, len: 0.24 * S },
-    well: { x: cx - 0.4 * S, base: scrollY + 0.012 * S, r: 0.03 * S, h: 0.046 * S },
+    quill: { x: wellX, y: scrollY + 0.012 * S - 0.046 * S + 0.018 * S, angle: -Math.PI / 2 - 0.35, len: 0.24 * S },
+    well: { x: wellX, base: scrollY + 0.012 * S, r: 0.03 * S, h: 0.046 * S },
   };
 }
 

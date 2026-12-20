@@ -1,6 +1,7 @@
 import { NOTES } from './italian';
 import { Pen, type PageOptions } from './draw';
-import { astrolabe, binaryTree, cart, cistern, cursorStudy, fortressCircuit, hourglass, laptop, mouseStudy, tower } from './studies';
+import { astrolabe, binaryTree, boxOf, cart, circle, cistern, cursorStudy, dashed, fortressCircuit, hourglass, laptop, mouseStudy, poly, shade, stroke, text, tower, type P } from './studies';
+import { belt, braces, coin, dimension, eye, hanger, inset, keycap, rack, scaleBar, windRose } from './details';
 
 /**
  * One drawing per journey stage; each adds to the last (spec 2026-12-19, "Notebook journey").
@@ -57,39 +58,168 @@ function train(a: { x: number; y: number }, module: number) {
   return { b, c };
 }
 
-const COMPOSE: Record<Stage, (pen: Pen) => void> = {
-  // Around the About card (ABOUT_SLOT): the machine top right, rising over the card's corner;
-  // the pointer study and the binary tree down the right margin; the mouse below the card.
-  // Nothing left of the card: the fixed section index lives there, and the stage scrolls past it.
+/** Where the margin's cord ties on (`in`, an eye) and leaves (`out`, under a pulley), in drawing units. */
+export type Ports = { in?: P; out?: P };
+
+/** The hinge of a laptop, magnified: three knuckles on a pin, the leaves screwed either side. */
+function hingeDetail(pen: Pen, g: Element) {
+  for (const [i, x0] of [-40, -13, 14].entries()) {
+    const k: P[] = [[x0, -9], [x0 + 25, -9], [x0 + 25, 9], [x0, 9]];
+    if (i !== 1) shade(pen, g, poly(k), boxOf(k), { gap: 1.6, angle: 80, len: [3, 6], width: 0.45 });
+    stroke(pen, g, poly(k), 1);
+  }
+  stroke(pen, g, 'M-48 0H48 M-34 -9V-30H34V-9 M-34 9V30H34V9', 0.8);
+  for (const [x, y] of [[-22, -20], [22, -20], [-22, 20], [22, 20]]) {
+    pen.el('circle', { cx: x, cy: y, r: 3, fill: 'none', stroke: pen.ink, 'stroke-width': 0.8 }, g);
+    stroke(pen, g, `M${x - 2} ${y}h4`, 0.6);
+  }
+}
+
+/** A bastion in plan, magnified: two faces, two flanks, a gun port in each flank. */
+function bastionDetail(pen: Pen, g: Element) {
+  const b: P[] = [[-30, 26], [-30, 4], [-14, -4], [0, -32], [14, -4], [30, 4], [30, 26]];
+  shade(pen, g, poly(b), boxOf(b), { gap: 1.8, angle: 45, len: [4, 7], width: 0.45 });
+  stroke(pen, g, poly(b, false), 1.3);
+  stroke(pen, g, poly(b.map(([x, y]): P => [x * 0.78, y * 0.78 + 4]), false), 0.6);
+  stroke(pen, g, 'M-22 5l-6 -8 M22 5l6 -8', 1.2);
+  dashed(pen, g, 'M-36 30H36', 0.5, '3 3');
+}
+
+/** A crane's hook and block, magnified. */
+function hookDetail(pen: Pen, g: Element) {
+  stroke(pen, g, 'M0 -40V-14 M-3 -40V-14', 0.7);
+  stroke(pen, g, 'M-1.5 -14C-1.5 -4 8 -4 8 4C8 12 -4 14 -8 6', 1.3);
+  const blk: P[] = [[-18, 10], [18, 10], [18, 34], [-18, 34]];
+  shade(pen, g, poly(blk), boxOf(blk), { gap: 1.6, angle: 60, len: [3, 6], width: 0.45 });
+  stroke(pen, g, `${poly(blk)}M-18 18H18M-6 10V34M6 10V34`, 0.9);
+}
+
+/** An Ionic capital, magnified: abacus, two volutes, the egg moulding below. */
+function capitalDetail(pen: Pen, g: Element) {
+  stroke(pen, g, 'M-34 -16H34V-10H-34Z M-28 -10Q0 -2 28 -10', 1);
+  for (const sg of [-1, 1]) {
+    let sp = `M${sg * 24} -6`;
+    for (let t = 0; t < Math.PI * 4; t += 0.35) sp += `L${(sg * 22 + Math.cos(t) * (9 - t * 0.6) * sg).toFixed(1)} ${(2 + Math.sin(t) * (9 - t * 0.6)).toFixed(1)}`;
+    stroke(pen, g, sp, 0.8);
+  }
+  stroke(pen, g, 'M-14 10h28 M-12 14v26 M12 14v26 M-6 14v26 M0 14v26 M6 14v26', 0.6);
+  for (let x = -12; x <= 12; x += 6) pen.el('ellipse', { cx: x, cy: 7, rx: 2.4, ry: 3, fill: 'none', stroke: pen.ink, 'stroke-width': 0.6 }, g);
+  shade(pen, g, 'M6 14h8v26h-8z', { x: 6, y: 14, w: 8, h: 26 }, { gap: 1.4, angle: 80, len: [3, 6], width: 0.4 });
+}
+
+/** A quill's split nib, magnified: the slit, its vent, the shoulders cut away. */
+function nibDetail(pen: Pen, g: Element) {
+  const nib = 'M-6 -36L-14 -6Q-8 20 0 38Q8 20 14 -6L6 -36Z';
+  shade(pen, g, nib, { x: -14, y: -36, w: 28, h: 74 }, { gap: 1.6, angle: 70, len: [3, 6], width: 0.45, mask: pen.crescent(0, 0, 44, -16, -10, 1.02) });
+  stroke(pen, g, nib, 1.2);
+  stroke(pen, g, 'M0 38V4', 0.9);
+  pen.el('circle', { cx: 0, cy: 0, r: 3, fill: 'none', stroke: pen.ink, 'stroke-width': 0.9 }, g);
+  stroke(pen, g, 'M-6 -36Q0 -44 6 -36', 0.7);
+  for (let y = 30; y < 44; y += 4) pen.el('circle', { cx: 2 + (y - 30) * 0.4, cy: y + 6, r: 0.9, fill: pen.ink }, g);
+}
+
+/** Drops of ink and a blot. */
+function blots(pen: Pen, pts: [number, number, number][]) {
+  const g = pen.g({ opacity: 0.85 });
+  for (const [x, y, r] of pts) {
+    const rim: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const rr = r * (1 + pen.jr(0.25));
+      rim.push(`${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)}`);
+    }
+    pen.el('path', { d: `M${rim.join('L')}Z`, fill: pen.ink, 'fill-opacity': 0.75 }, g);
+  }
+}
+
+/** A short beam the pulley of an `out` port hangs from: a hatched bracket. */
+function bracket(pen: Pen, x: number, y: number, w = 40) {
+  const g = pen.g();
+  const b: P[] = [[x - w / 2, y - 6], [x + w / 2, y - 6], [x + w / 2, y], [x - w / 2, y]];
+  shade(pen, g, poly(b), boxOf(b, 0), { gap: 1.6, angle: 45, len: [3, 6], width: 0.45 });
+  stroke(pen, g, poly(b), 0.9);
+  return [x, y] as P;
+}
+
+const COMPOSE: Record<Stage, (pen: Pen) => Ports> = {
+  // Around the About card (ABOUT_SLOT): the machine top right, rising over the card's corner,
+  // its hinge magnified beside it; the pointer study and the binary tree down the right margin;
+  // the mouse, a key and a pair of braces below the card. The cord leaves from a pulley under
+  // the card's right corner. Nothing left of the card: the fixed section index lives there.
   about(pen) {
     pen.sanguine(1480, 260, 120, 0.16);
     pen.sanguine(1460, 860, 120, 0.15);
+    pen.sanguine(900, 150, 70, 0.14);
     laptop(pen, 1262, 300, 0.9);
+    dimension(pen, [1262, 300], [1262 + 250 * 0.9, 300 + 34 * 0.9], 44, 'xiv pollici');
+    inset(pen, 1130, 100, 48, [1346, 252], (g) => hingeDetail(pen, g), 'e');
+    pen.note(1040, 172, NOTES.hinge, 12);
+    keycap(pen, 862, 128, 34, 'H');
     cursorStudy(pen, 1440, 545, 74);
     binaryTree(pen, 1462, 995, 0.8, -0.08);
     mouseStudy(pen, 372, 880, 0.85, 135);
+    braces(pen, 1000, 900, 78);
+    scaleBar(pen, 520, 960, 210, 4);
     pen.mirrorBlock(360, 112, 300, 4, 11, 0.5);
     pen.note(700, 126, NOTES.folio, 14);
     pen.mirrorBlock(470, 860, 280, 3, 10.5, 0.45);
+    const out = hanger(pen, bracket(pen, 1250, 852), 1262, 876, 11);
+    return { out };
   },
-  // Beside the experience rows: the network as an astrolabe, a timeout as an hourglass.
+  // Beside the experience rows: the network as an astrolabe hung from its ring, a server
+  // cabinet below it, a timeout as an hourglass; a wind rose for the routes, the dial measured.
   exp(pen) {
     pen.sanguine(1000, 300, 150, 0.17);
+    pen.sanguine(980, 610, 80, 0.12);
     astrolabe(pen, 975, 290, 168);
+    dimension(pen, [1143, 122], [1143, 458], -34, 'ii palmi');
+    windRose(pen, 772, 118, 30);
+    rack(pen, 930, 556, 58, 100, 5);
     hourglass(pen, 1125, 590, 170);
-    pen.mirrorBlock(800, 560, 210, 4, 10.5, 0.5);
+    pen.note(800, 530, NOTES.sand, 11);
+    stroke(pen, pen.g({ opacity: 0.6 }), 'M948 526Q1060 530 1112 584', 0.5);
+    pen.mirrorBlock(760, 560, 150, 4, 10.5, 0.5);
+    scaleBar(pen, 770, 700, 140);
+    const out = hanger(pen, [1125, 685], 1125, 696, 8);
+    return { in: [975, 77], out };
   },
-  // Beside "Highlight projects": the goods cart.
+  // Beside "Highlight projects": the goods cart, a wheel magnified, a florin for the price.
   cart(pen) {
     pen.sanguine(330, 230, 120, 0.18);
+    pen.sanguine(80, 300, 60, 0.13);
     cart(pen, 150, 330, 1.2);
+    inset(pen, 74, 298, 40, [210, 304], (g) => {
+      pen.el('circle', { cx: 0, cy: 0, r: 30, fill: 'none', stroke: pen.ink, 'stroke-width': 1.6 }, g);
+      pen.el('circle', { cx: 0, cy: 0, r: 25, fill: 'none', stroke: pen.ink, 'stroke-width': 0.7 }, g);
+      pen.el('circle', { cx: 0, cy: 0, r: 6, fill: 'none', stroke: pen.ink, 'stroke-width': 1 }, g);
+      let sp = '';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.2;
+        sp += `M${(Math.cos(a) * 6).toFixed(1)} ${(Math.sin(a) * 6).toFixed(1)}L${(Math.cos(a) * 25).toFixed(1)} ${(Math.sin(a) * 25).toFixed(1)}`;
+      }
+      stroke(pen, g, sp, 0.9);
+      shade(pen, g, `${circle(0, 0, 30)}${circle(0, 0, 25)}`, { x: -30, y: -30, w: 60, h: 60 }, { gap: 1.5, len: [3, 5], width: 0.4, mask: pen.crescent(0, 0, 31, -10, -10, 1.02) });
+      pen.el('circle', { cx: 0, cy: 0, r: 2, fill: pen.ink }, g);
+    }, 'a');
+    coin(pen, 52, 178, 20);
+    scaleBar(pen, 330, 384, 110, 4);
     pen.mirrorBlock(20, 40, 190, 3, 10.5, 0.5);
+    eye(pen, 500, 52, 12);
+    const out = hanger(pen, [407, 278], 446, 300, 8);
+    return { in: [500, 52], out };
   },
-  // Beside "Personal projects": the circuit as a fortress.
+  // Beside "Personal projects": the circuit as a fortress, a bastion magnified, a wind rose.
   fortress(pen) {
     pen.sanguine(300, 200, 110, 0.17);
+    pen.sanguine(476, 86, 50, 0.12);
     fortressCircuit(pen, 300, 190, 112);
+    inset(pen, 486, 84, 42, [430, 140], (g) => bastionDetail(pen, g), 'b');
+    pen.note(444, 146, NOTES.bastion, 11);
+    windRose(pen, 84, 238, 32);
     pen.mirrorBlock(20, 30, 160, 3, 10.5, 0.5);
+    eye(pen, 300, 18, 14);
+    const out = hanger(pen, [388, 311], 430, 340, 8);
+    return { in: [300, 18], out };
   },
   // Vellum: gear a outlined, unshaded; the first mirror-written block.
   work(pen) {
@@ -101,9 +231,11 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.label(A.x + 10, A.y - 14, 'a');
     pen.note(A.x - 30, A.y + 190, NOTES.gearA);
     pen.mirrorBlock(870, 520, 300, 4, 11, 0.7);
+    return {};
   },
-  // Ivory: three gears meshing, hatched, a sanguine wash, Italian notes; the stack as a
-  // tower of floors beside them, the data cistern before them.
+  // Ivory: three gears meshing, hatched, a sanguine wash, Italian notes; the data cistern
+  // feeding gear a by its pipe, gear c driving the tower's windlass by a belt; the cord comes
+  // in at the crane's head and leaves under the tower.
   stack(pen) {
     const m = 4.2;
     const A = { x: 820, y: 236 };
@@ -122,8 +254,26 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.mirrorBlock(40, 350, 250, 4, 10.5, 0.6);
     tower(pen, 1120, 380, 120, 250);
     cistern(pen, 640, 56, 52, 92);
+    // The pipe from the cistern's tap down to gear a's rim.
+    const pipe = pen.g();
+    stroke(pen, pipe, 'M722 138V168Q722 196 748 200L770 204 M714 138V170Q714 204 746 208L768 212', 0.8);
+    stroke(pen, pipe, 'M719 176h7 M735 199l4 7 M752 201l2 8', 0.5);
+    pen.note(690, 232, NOTES.pipe, 11, 12);
+    // The windlass at the tower's foot, belted to gear c.
+    const drum: P = [1042, 356];
+    pen.el('circle', { cx: drum[0], cy: drum[1], r: 12, fill: 'none', stroke: pen.ink, 'stroke-width': 1.1 });
+    pen.el('circle', { cx: drum[0], cy: drum[1], r: 3, fill: pen.ink });
+    belt(pen, [C.x, C.y], 12, drum, 12);
+    pen.el('circle', { cx: C.x, cy: C.y, r: 12, fill: 'none', stroke: pen.ink, 'stroke-width': 0.7, 'stroke-dasharray': '2 2' });
+    inset(pen, 1008, 70, 38, [1046, 130], (g) => hookDetail(pen, g), 'v');
+    pen.note(944, 124, NOTES.crane, 11);
+    scaleBar(pen, 760, 400, 160);
+    eye(pen, 1128, 34, 10);
+    const out = hanger(pen, [1180, 382], 1180, 394, 7);
+    return { in: [1128, 34], out };
   },
-  // Parchment: the domed tempietto, dense mirror text, gears in the corner.
+  // Parchment: the domed tempietto, its capital magnified, dense mirror text, gears in the
+  // corner. The cord ends here, tied to the lantern.
   sheet(pen) {
     const ink = pen.ink;
     pen.mirrorBlock(20, 34, 128, 5, 10.5, 0.7);
@@ -138,6 +288,10 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.label(ruler + 10, mid - 6, 'h', 14);
     pen.note(ruler + 10, mid + 12, NOTES.domeHeight, 12);
     pen.note(tx - 144, base + 30, NOTES.temple, 11.5, -90);
+    dimension(pen, [tx - 170 * k, base + 52 * k], [tx + 170 * k, base + 52 * k], -16, 'xii braccia');
+    inset(pen, 484, 128, 40, [400, 226], (g) => capitalDetail(pen, g), 'k');
+    pen.note(30, 186, NOTES.dome, 11);
+    stroke(pen, pen.g({ opacity: 0.6 }), 'M96 180Q200 120 290 30', 0.5, { 'stroke-dasharray': '2 3' });
     // The gear train with its construction, and the weight P that drives it.
     const m = 3.6;
     const A = { x: 190, y: 520 };
@@ -163,27 +317,45 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.hatch(W, { x: cord - 22, y: 600, w: 44, h: 36, gap: 2.4, clip: wc });
     pen.label(cord - 6, 626, 'P', 15);
     pen.note(22, 668, NOTES.weight, 12);
+    scaleBar(pen, 372, 612, 110, 4, false);
     pen.note(496, 688, NOTES.folio, 15);
+    eye(pen, tx, 9, 8);
+    return { in: [tx, 9] };
   },
-  // The writing index: a quill standing in its inkwell.
+  // The writing index: a quill standing in its inkwell, its nib magnified, a few blots.
   quill(pen) {
     pen.construction(200, 300, 92, { ext: 20, arcs: false });
     pen.sanguine(230, 320, 110, 0.22);
+    pen.sanguine(90, 120, 60, 0.14);
     const mouth = pen.inkwell(200, 370);
     pen.quill(mouth.x + 4, mouth.y + 30, 520, 30, 32);
+    inset(pen, 92, 118, 50, [250, 254], (g) => nibDetail(pen, g), 'n');
+    braces(pen, 452, 214, 60);
+    blots(pen, [[296, 384, 4], [312, 392, 2.2], [322, 386, 1.4], [120, 392, 2.6]]);
     pen.note(40, 410, NOTES.inkwell, 24);
     pen.mirrorBlock(330, 300, 200, 3, 10.5, 0.55);
+    scaleBar(pen, 330, 360, 140, 6, false);
+    const out = hanger(pen, bracket(pen, 500, 372, 30), 508, 386, 8);
+    return { out };
   },
-  // The end of a post: the quill laid down along a short rule.
+  // The end of a post: the quill laid down along a numbered rule, ink spent beside it.
   quillRest(pen) {
     const k = pen.g({ opacity: 0.7 });
     pen.line(k, 40, 128, 560, 128, 0.7);
     for (let x = 60; x <= 540; x += 40) pen.line(k, x, 124, x, 132, 0.5);
+    const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
+    roman.forEach((r, i) => text(pen, k, 60 + i * 80 - 3, 145, r, 9, 0.8));
+    pen.sanguine(130, 110, 40, 0.16);
     pen.quill(96, 120, 540, 70, 22);
     pen.el('circle', { cx: 86, cy: 126, r: 3.2, fill: pen.ink, opacity: 0.8 });
+    blots(pen, [[66, 116, 2], [74, 108, 1.2], [58, 122, 1]]);
+    dimension(pen, [96, 120], [540, 70], 18, 'penna · i braccio');
     pen.note(400, 156, NOTES.finis, 20);
+    const out = hanger(pen, [560, 128], 572, 136, 6);
+    return { out };
   },
-  // Contact: open dividers measuring the way, and a letter sealed in wax.
+  // Contact: open dividers measuring the way, a wind rose for the route, a florin for the
+  // postage, and a letter sealed in wax, the cord tied to its corner.
   compass(pen) {
     const hinge = { x: 190, y: 70 };
     const { left, right } = pen.dividers(hinge.x, hinge.y, 290, 0.36);
@@ -194,22 +366,40 @@ const COMPOSE: Record<Stage, (pen: Pen) => void> = {
     pen.el('path', { d: arc(-0.75, 0.42), fill: 'none', stroke: pen.ink, 'stroke-width': 0.5, 'stroke-dasharray': '2 4' }, c);
     pen.el('path', { d: arc(-0.12, 0.12), fill: 'none', stroke: pen.ink, 'stroke-width': 0.8 });
     pen.note(hinge.x + 30, hinge.y + 6, NOTES.dividers, 20);
+    windRose(pen, 430, 176, 38);
+    coin(pen, 60, 190, 20);
+    scaleBar(pen, 30, 384, 100, 4);
     pen.sanguine(330, 450, 120, 0.2);
     pen.envelope(190, 390, 280, 150, -5);
     pen.note(24, 552, NOTES.letter, 20);
+    const out = hanger(pen, [470, 470], 488, 488, 8);
+    return { out };
   },
-  // The 404: a labyrinth walked in from outside that ends against a wall.
+  // The 404: a labyrinth walked in from outside that ends against a wall; a wind rose that
+  // does not help, and the key that would.
   labyrinth(pen) {
     pen.construction(300, 300, 230, { ext: 20, arcs: false });
     pen.sanguine(300, 300, 90, 0.18);
     pen.labyrinth(300, 300, 6, 40, 30, 3);
     pen.note(28, 44, NOTES.deadEnd, 24);
+    windRose(pen, 540, 64, 28);
+    keycap(pen, 448, 548, 36, 'esc', NOTES.escape);
+    scaleBar(pen, 40, 572, 150);
+    const out = hanger(pen, [530, 530], 556, 548, 7);
+    return { out };
   },
 };
 
 /** Draw a stage into an svg, replacing what was there. Same stage, same markup. */
-export function drawStage(svg: SVGSVGElement, stage: Stage): void {
+export function drawStage(svg: SVGSVGElement, stage: Stage): Ports {
   const pen = new Pen(svg, `nb-${stage}-`, SEED[stage], { ...STAGE_SIZE[stage], ...PAGE[stage] });
-  COMPOSE[stage](pen);
+  const ports = COMPOSE[stage](pen);
   pen.finish();
+  // The margin's cord (components/layout/sheet-thread.tsx) reads where to tie on from here.
+  for (const key of ['in', 'out'] as const) {
+    const p = ports[key];
+    if (p) svg.setAttribute(`data-port-${key}`, `${p[0].toFixed(1)} ${p[1].toFixed(1)}`);
+    else svg.removeAttribute(`data-port-${key}`);
+  }
+  return ports;
 }

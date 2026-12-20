@@ -32,4 +32,35 @@ export const NOTES = {
   fortress: 'Pianta di fortezza · il circuito',
   tower: 'Torre a piani · la pila',
   cistern: 'Cisterna dei dati',
+  scale: 'braccia',
+  key: 'Il tasto · veduto di sopra',
+  braces: 'Graffe · ogni curva sul suo cerchio',
+  coin: 'Fiorino · il prezzo',
+  winds: 'Rosa dei venti · le vie dei pacchetti',
+  rack: 'Armadio dei server',
+  hinge: 'La cerniera',
+  bastion: 'Il bastione',
+  dome: 'La lanterna',
+  sand: 'Un granello · un millisecondo',
+  wheel: 'La ruota',
+  crane: 'La gru · il blocco che sale',
+  pipe: 'Il condotto',
+  escape: 'Il tasto per uscire',
+  /** The cord the margin carries from drawing to drawing (sheet-thread.tsx). */
+  cord: 'corda',
+} as const;
+
+/** What each drawing is called on the cord's note, "corda · macchina — astrolabio". */
+export const STAGE_NAME = {
+  about: 'macchina',
+  exp: 'astrolabio',
+  work: 'ruota',
+  cart: 'carro',
+  fortress: 'fortezza',
+  stack: 'torre',
+  sheet: 'tempio',
+  quill: 'calamaio',
+  quillRest: 'penna',
+  compass: 'seste',
+  labyrinth: 'labirinto',
 } as const;

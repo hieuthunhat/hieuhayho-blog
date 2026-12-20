@@ -297,9 +297,10 @@ export default function Greeting(): JSX.Element {
     <section id="hello" ref={sectionRef} style={staticMode ? undefined : { height: `${count * (coarse ? 70 : 90) + 480}svh` }}>
       <h1 className="sr-only">Hello — I'm Hieu, a Software Engineer</h1>
       <div ref={stageRef} className={staticMode ? 'relative overflow-x-clip bg-paper pb-12 pt-28' : 'sticky top-0 h-svh overflow-hidden'}
-        style={staticMode ? undefined : { backgroundColor: background }}>
-        {/* Once the room has given way to the page, the stage is the site's one sheet of old paper. */}
-        {!staticMode && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper" style={{ opacity: toPaper }} />}
+        style={staticMode ? undefined : { backgroundColor: toPaper < 1 ? background : 'transparent' }}>
+        {/* Once the room has given way to the page, the stage is the site's one sheet of old paper:
+            the page's own (the same fixed paper), so the margin's cord (sheet-thread.tsx) shows on it. */}
+        {!staticMode && toPaper < 1 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper" style={{ opacity: toPaper }} />}
         {canvasMissing ? (
           <div aria-hidden="true" className="mx-auto mb-12 max-w-5xl px-6 text-center font-display text-[clamp(7rem,22vw,15rem)] font-bold leading-none text-ink">Hello</div>
         ) : (

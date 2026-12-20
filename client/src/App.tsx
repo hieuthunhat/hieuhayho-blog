@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import Nav from '@/components/layout/nav';
 import Footer from '@/components/layout/footer';
 import RouteArea from '@/components/layout/route-area';
+import SheetThread from '@/components/layout/sheet-thread';
 import { AuthProvider } from '@/lib/auth-provider';
 import RequireAdmin from '@/components/admin/require-admin';
 import { EditorSkeleton } from '@/components/admin/admin-states';
@@ -27,6 +28,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <RouteArea />
+        <SheetThread />
         <Nav />
         <main className="mx-auto max-w-7xl px-8 pb-16 pt-4 in-data-[layout=full]:max-w-none in-data-[layout=full]:p-0">
           <Routes>
