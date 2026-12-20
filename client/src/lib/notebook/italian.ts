@@ -46,6 +46,22 @@ export const NOTES = {
   crane: 'La gru · il blocco che sale',
   pipe: 'Il condotto',
   escape: 'Il tasto per uscire',
+  seam: 'Cucitura · due fogli, una carta sola',
+  needle: 'L’ago e il refe',
+  plumb: 'Piombo · la verticale',
+  angle: 'Angolo del getto',
+  candle: 'La candela · prima luce',
+  spectacles: 'Occhiali da leggere',
+  book: 'Libro aperto · la storia',
+  ratchet: 'Arpione · gira per un verso solo',
+  pendulum: 'Pendolo · il battito',
+  keyStudy: 'La chiave · l’accesso',
+  capra: 'La capra · l’argano e le ruote',
+  tackle: 'La taglia · tre girelle',
+  picture: 'Il quadro calato alla carta seguente',
+  flight: 'Moto del quadro · v tempi',
+  sheave: 'La girella',
+  grain: 'Il collo della clessidra',
   /** The cord the margin carries from drawing to drawing (sheet-thread.tsx). */
   cord: 'corda',
 } as const;
@@ -53,6 +69,7 @@ export const NOTES = {
 /** What each drawing is called on the cord's note, "corda · macchina — astrolabio". */
 export const STAGE_NAME = {
   about: 'macchina',
+  seam: 'taglia',
   exp: 'astrolabio',
   work: 'ruota',
   cart: 'carro',

@@ -7,7 +7,7 @@ const svg = () => document.createElementNS(NS, 'svg') as SVGSVGElement;
 
 describe('drawStage', () => {
   it('has the home journey stages, then one drawing for each other page', () => {
-    expect(Object.keys(STAGE_SIZE)).toEqual(['about', 'exp', 'work', 'cart', 'fortress', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth']);
+    expect(Object.keys(STAGE_SIZE)).toEqual(['about', 'seam', 'exp', 'work', 'cart', 'fortress', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth']);
   });
 
   it('frames the About card: the studies lie around the card slot, centred on the drawing', () => {
@@ -17,6 +17,16 @@ describe('drawStage', () => {
     drawStage(a, 'about');
     expect(a.querySelectorAll('.ln').length).toBeGreaterThan(40);
     expect([...a.querySelectorAll('text')].map((t) => t.textContent).join(' ')).toMatch(/Macchina da calcolo.*Proporzione del puntatore.*Albero binario.*Il topo/s);
+  });
+
+  it('draws the seam between About and Experience: the sheets sewn, the hoist, the picture in flight', () => {
+    const a = svg();
+    const ports = drawStage(a, 'seam');
+    // The margin's cord runs past it, from the About pulley to the astrolabe.
+    expect(ports).toEqual({});
+    expect(a.querySelectorAll('.ln').length).toBeGreaterThan(150);
+    for (const note of ['Cucitura', 'La capra', 'La taglia', 'Il quadro calato', 'Moto del quadro']) expect(a.textContent).toContain(note);
+    expect(a.innerHTML.length).toBeLessThan(600_000);
   });
 
   it.each<[Stage, number, number]>([['quill', 560, 420], ['quillRest', 600, 160], ['compass', 520, 560], ['labyrinth', 600, 600]])('draws the page drawing %s at %ix%i', (stage, w, h) => {
@@ -36,7 +46,7 @@ describe('drawStage', () => {
     expect(maze.querySelector('[data-dead-end]')).not.toBeNull();
   });
 
-  it.each<Stage>(['about', 'exp', 'work', 'cart', 'fortress', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth'])('draws %s the same way every time', (stage) => {
+  it.each<Stage>(['about', 'seam', 'exp', 'work', 'cart', 'fortress', 'stack', 'sheet', 'quill', 'quillRest', 'compass', 'labyrinth'])('draws %s the same way every time', (stage) => {
     const a = svg();
     const b = svg();
     drawStage(a, stage);

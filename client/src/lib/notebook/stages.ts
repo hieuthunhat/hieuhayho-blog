@@ -2,6 +2,7 @@ import { NOTES } from './italian';
 import { Pen, type PageOptions } from './draw';
 import { astrolabe, binaryTree, boxOf, cart, circle, cistern, cursorStudy, dashed, fortressCircuit, hourglass, laptop, mouseStudy, poly, shade, stroke, text, tower, type P } from './studies';
 import { belt, braces, coin, dimension, eye, hanger, inset, keycap, rack, scaleBar, windRose } from './details';
+import { beam, candle, capra, flight, framedPicture, key, openBook, pendulum, ratchet, spectacles, stitches, tackle } from './hoist';
 
 /**
  * One drawing per journey stage; each adds to the last (spec 2026-12-19, "Notebook journey").
@@ -11,13 +12,14 @@ import { belt, braces, coin, dimension, eye, hanger, inset, keycap, rack, scaleB
  * middle (ABOUT_SLOT) and the studies show around it; `cart` and `fortress` sit beside the
  * two project headings (owner review rv2.0: "Renaissance mixed with modern IT").
  */
-export type Stage = 'about' | 'exp' | 'work' | 'cart' | 'fortress' | 'stack' | 'sheet' | 'quill' | 'quillRest' | 'compass' | 'labyrinth';
+export type Stage = 'about' | 'seam' | 'exp' | 'work' | 'cart' | 'fortress' | 'stack' | 'sheet' | 'quill' | 'quillRest' | 'compass' | 'labyrinth';
 
 /** Where the About card lies on the `about` drawing, in its units (one unit is 1px at the card's full width). */
 export const ABOUT_SLOT = { x: 300, y: 200, w: 1050, h: 600 };
 
 export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
   about: { w: 1650, h: 1000 },
+  seam: { w: 1440, h: 820 },
   exp: { w: 1200, h: 720 },
   work: { w: 1200, h: 600 },
   cart: { w: 560, h: 400 },
@@ -31,12 +33,13 @@ export const STAGE_SIZE: Record<Stage, { w: number; h: number }> = {
 };
 
 // Seeds match the approved mockup's bands, so the hatching falls the same way.
-const SEED: Record<Stage, number> = { about: 11, cart: 37, fortress: 41, exp: 20, work: 33, stack: 46, sheet: 72, quill: 85, quillRest: 91, compass: 103, labyrinth: 117 };
+const SEED: Record<Stage, number> = { about: 11, seam: 14, cart: 37, fortress: 41, exp: 20, work: 33, stack: 46, sheet: 72, quill: 85, quillRest: 91, compass: 103, labyrinth: 117 };
 
 // Drawings sit on the page tone (no paper of their own: a paper rect would show the
 // svg's edge); every page, footer included, is the same plain paper.
 const PAGE: Record<Stage, Omit<PageOptions, 'w' | 'h'>> = {
   about: { ink: '#3a2410' },
+  seam: { ink: '#3a2410' },
   exp: { ink: '#3a2410' },
   work: { ink: '#2f2a40' },
   cart: { ink: '#3a2410' },
@@ -163,8 +166,70 @@ const COMPOSE: Record<Stage, (pen: Pen) => Ports> = {
     pen.mirrorBlock(360, 112, 300, 4, 11, 0.5);
     pen.note(700, 126, NOTES.folio, 14);
     pen.mirrorBlock(470, 860, 280, 3, 10.5, 0.45);
+    // Owner review, second round: about 40% more. The candle the intro was lit by, the reading
+    // the Hobby tab speaks of (spectacles, an open history book), a ratchet: the page only turns forward.
+    pen.sanguine(820, 930, 60, 0.12);
+    candle(pen, 822, 962, 62);
+    spectacles(pen, 1140, 932, 15);
+    openBook(pen, 330, 16, 118, -3);
+    ratchet(pen, 762, 50, 20);
     const out = hanger(pen, bracket(pen, 1250, 852), 1262, 876, 11);
     return { out };
+  },
+  // The seam between About and Experience (hoist.ts): the two sheets sewn together; a hoist
+  // on an A-frame lowers a framed picture by a block and tackle; the picture's flight to the
+  // next page as a motion study down the right. It lies at the top of the Experience stage
+  // while the section arrives, under the About drawing's last band, and gives way to "work.".
+  // No ports: the margin's cord runs past it, from the About pulley to the astrolabe.
+  seam(pen) {
+    pen.sanguine(700, 500, 130, 0.15);
+    pen.sanguine(420, 330, 90, 0.12);
+    pen.sanguine(1160, 420, 90, 0.11);
+    stitches(pen, 230, 1150, 96);
+    // The A-frame on the left, the beam from its head to a post on the right.
+    const ground = 620;
+    const { head, drum } = capra(pen, 420, ground, 450);
+    pen.construction(700, 400, 150, { ext: 30, arcs: false });
+    beam(pen, 430, 910, head[1] + 8);
+    const bm = pen.g();
+    const post: P[] = [[890, head[1] + 24], [906, head[1] + 24], [906, ground], [890, ground]];
+    shade(pen, bm, poly([[899, head[1] + 24], [906, head[1] + 24], [906, ground], [899, ground]]), boxOf(post), { gap: 1.6, angle: 85, len: [4, 8], width: 0.4 });
+    stroke(pen, bm, `${poly(post)}M890 ${head[1] + 90}L830 ${head[1] + 24} M884 ${head[1] + 96}L824 ${head[1] + 30}`, 0.9);
+    // Ground under each foot, soil hatched.
+    for (const [x0, x1] of [[220, 640], [850, 960]]) {
+      const soil: P[] = [[x0, ground + 8], [x1, ground + 8], [x1, ground + 20], [x0, ground + 20]];
+      shade(pen, bm, poly(soil), boxOf(soil, 0), { gap: 2.6, len: [4, 9], width: 0.4, opacity: 0.7 });
+      stroke(pen, bm, `M${x0} ${ground + 8}H${x1}`, 0.9);
+    }
+    // The block and tackle from the beam, the picture on its hook, the hauling part over the
+    // A-frame's head sheave down to the windlass drum.
+    const { haul, hook } = tackle(pen, 700, head[1] + 44, 40);
+    stroke(pen, pen.g(), `M700 ${head[1] + 24}V${head[1] + 28}`, 1.2);
+    stroke(pen, pen.g(), `M${haul[0]} ${haul[1]}Q${(haul[0] + 420) / 2} ${haul[1] - 40} 420 ${head[1]}A10 10 0 0 0 410 ${head[1] + 10}L${drum[0]} ${drum[1]}`, 0.8);
+    const pic = framedPicture(pen, hook, 200, 140, 2);
+    dimension(pen, [pic.x, pic.y + pic.h + 12], [pic.x + pic.w, pic.y + pic.h + 12], -18, 'i braccio e mezzo');
+    pen.note(pic.x - 10, pic.y + pic.h + 70, NOTES.picture, 13);
+    pen.note(752, head[1] + 86, NOTES.tackle, 12);
+    pen.note(230, ground + 46, NOTES.capra, 12);
+    inset(pen, 560, 256, 34, [700, head[1] + 70], (g) => {
+      pen.el('circle', { cx: 0, cy: 0, r: 22, fill: 'none', stroke: pen.ink, 'stroke-width': 1.4 }, g);
+      pen.el('circle', { cx: 0, cy: 0, r: 16, fill: 'none', stroke: pen.ink, 'stroke-width': 0.6 }, g);
+      pen.el('circle', { cx: 0, cy: 0, r: 4, fill: 'none', stroke: pen.ink, 'stroke-width': 1 }, g);
+      stroke(pen, g, 'M-26 40V0A26 26 0 0 1 26 0V40 M-22 40V2 M22 40V2', 0.8);
+      let tw = '';
+      for (let y = 6; y < 40; y += 5) tw += `M-28 ${y}l4 3M24 ${y}l4 3`;
+      stroke(pen, g, tw, 0.5);
+      shade(pen, g, `${circle(0, 0, 22)}${circle(0, 0, 16)}`, { x: -22, y: -22, w: 44, h: 44 }, { gap: 1.5, len: [3, 5], width: 0.4, mask: pen.crescent(0, 0, 23, -8, -8, 1.02) });
+    }, 's');
+    pen.note(520, 312, NOTES.sheave, 11);
+    // The picture's flight to the next page, down the right of the sheet.
+    flight(pen, [990, 262], [1210, 150], [1250, 700]);
+    pen.note(1000, 180, NOTES.flight, 12, -12);
+    pen.mirrorBlock(230, 700, 280, 4, 10.5, 0.5);
+    pen.mirrorBlock(980, 610, 170, 3, 10.5, 0.45);
+    scaleBar(pen, 600, 770, 160, 4);
+    pen.note(1210, 800, 'F. 8 r.', 14);
+    return {};
   },
   // Beside the experience rows: the network as an astrolabe hung from its ring, a server
   // cabinet below it, a timeout as an hourglass; a wind rose for the routes, the dial measured.
@@ -180,6 +245,17 @@ const COMPOSE: Record<Stage, (pen: Pen) => Ports> = {
     stroke(pen, pen.g({ opacity: 0.6 }), 'M948 526Q1060 530 1112 584', 0.5);
     pen.mirrorBlock(760, 560, 150, 4, 10.5, 0.5);
     scaleBar(pen, 770, 700, 140);
+    // Second round, about 40% more: the heartbeat as a pendulum, the access key, the sand
+    // through the hourglass's neck magnified.
+    pen.sanguine(1080, 60, 50, 0.1);
+    pendulum(pen, 784, 200, 150, 0.1);
+    key(pen, 1030, 54, 84, -16);
+    inset(pen, 1052, 470, 22, [1125, 590], (g) => {
+      stroke(pen, g, 'M-22 -24Q-4 -6 -3 0Q-4 6 -22 24 M22 -24Q4 -6 3 0Q4 6 22 24', 1);
+      for (let i = 0; i < 16; i++) pen.el('circle', { cx: pen.jr(2.2), cy: -2 + i * 1.9, r: 0.7, fill: pen.ink }, g);
+      for (let i = 0; i < 26; i++) pen.el('circle', { cx: pen.jr(14) * (i / 26), cy: 20 - (i / 26) * 6 + pen.jr(1), r: 0.7, fill: pen.ink }, g);
+    }, 'g');
+    pen.note(940, 520, NOTES.grain, 10.5);
     const out = hanger(pen, [1125, 685], 1125, 696, 8);
     return { in: [975, 77], out };
   },

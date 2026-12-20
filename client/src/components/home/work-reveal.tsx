@@ -64,6 +64,8 @@ const T = {
   shrink: [0.3, 0.52],
   liftAway: [0.3, 0.44],
   expArt: 0.44,
+  /** The seam drawing (stages.ts `seam`) fades as the quill comes in and the prints drop. */
+  seamOut: [0.03, 0.1],
 } as const;
 /** When print `index` drops onto the page (the carried photo is already there). */
 const dropWindow = (index: number): [number, number] => [0.08 + index * 0.05, 0.14 + index * 0.05];
@@ -309,6 +311,7 @@ export default function WorkReveal(): JSX.Element {
     };
   }, [reduced, canvasAvailable]);
 
+  const seamFade = 1 - range(progress, ...T.seamOut);
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="relative text-foreground" style={staticView ? undefined : { height: '300svh' }}>
       <div ref={stageRef} className={staticView ? 'relative isolate px-4 py-16 sm:px-6' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
@@ -325,6 +328,16 @@ export default function WorkReveal(): JSX.Element {
         {/* The drawing fills the stage's right ~445px; at xl the rows stop short of it (EXP_ART_ROOM), below xl it hides. */}
         {/* Animated, it waits for the prints (which stand where it does) to lift away, then draws with the scroll as the rows come in. */}
         <NotebookArt stage="exp" progress={staticView ? undefined : range(progress, T.expArt, 0.84)} className={`absolute top-1/2 right-0 w-[min(100%,1200px)] -translate-y-1/2 opacity-80 max-xl:hidden ${staticView ? '-z-10' : ''}`} />
+        {/* The seam between the two sheets (owner review, second round): drawn while the section
+            arrives, it fills the paper the About photo is carried across, then gives way to the
+            quill. It starts below the About drawing's last band, which runs onto this page
+            (greeting.tsx: the pinned About stage clips only sideways), and fits what is left. */}
+        {!staticView && (
+          <div aria-hidden="true" data-seam className="pointer-events-none absolute inset-x-0 bottom-0 top-[max(0px,calc(540px-50svh))] max-md:hidden"
+            style={{ opacity: seamFade, visibility: seamFade > 0 ? 'visible' : 'hidden' }}>
+            <NotebookArt stage="seam" scrub className="block h-full w-full" />
+          </div>
+        )}
         {staticView && <WorkPrints items={items} layout="static" />}
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <WorkPrints items={items} layout="stage" />}
