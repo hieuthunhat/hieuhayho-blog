@@ -5,6 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>hieu.dev</title>
+    <!-- The faces the first screen is set in: fetched alongside the app, not once it has rendered. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../node_modules/@fontsource/tangerine/files/tangerine-latin-700-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../node_modules/@fontsource/kalam/files/kalam-latin-300-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../node_modules/@fontsource/kalam/files/kalam-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2" />
+    <!-- Home opens on the dark intro: be dark from the first paint, not cream until the app loads.
+         greeting.tsx takes this off once its own dark stage is up. -->
+    <script>
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.dataset.boot = 'dark';
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

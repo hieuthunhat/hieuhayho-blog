@@ -259,6 +259,9 @@ export default function Greeting(): JSX.Element {
     return () => { observer?.disconnect(); window.removeEventListener('resize', measure); };
   }, [intro, staticMode, active]);
 
+  // index.html boots home dark so the first paint is not cream; the stage is dark from here on.
+  useEffect(() => { delete document.documentElement.dataset.boot; }, []);
+
   useEffect(() => {
     if (!staticMode && sp < 0.6) document.documentElement.dataset.pageTone = 'dark';
     else delete document.documentElement.dataset.pageTone;

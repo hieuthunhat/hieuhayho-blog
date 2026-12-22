@@ -86,6 +86,12 @@ html {
 html[data-intro-lock] {
   overflow: hidden;
 }
+/* Before the app has loaded, home is already the intro's dark (index.html sets data-boot). */
+html[data-boot='dark'],
+html[data-boot='dark'] body,
+html[data-boot='dark'] body::before {
+  background: #0d0805;
+}
 /* While the intro is dark, so is the scrollbar's gutter. */
 html[data-page-tone='dark'] {
   background-color: #0d0805;

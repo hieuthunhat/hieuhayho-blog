@@ -73,6 +73,12 @@ describe('Greeting', () => {
     expect(screen.queryByRole('button', { name: /Light the candle/ })).toBeNull();
   });
 
+  it('takes over the dark the page booted in (index.html), once its own stage is up', () => {
+    document.documentElement.dataset.boot = 'dark';
+    render(<Greeting />);
+    expect(document.documentElement.dataset.boot).toBeUndefined();
+  });
+
   it('greeting clears page tone on unmount', () => {
     const { unmount } = render(<Greeting />);
     unmount();
