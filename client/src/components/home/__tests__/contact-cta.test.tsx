@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import ContactCTA from '@/components/home/contact-cta';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
+import { INK_BUTTON } from '@/lib/ink-button';
 
 function renderContact() {
   return render(<MemoryRouter><ContactCTA /></MemoryRouter>);
@@ -57,5 +58,10 @@ describe('<ContactCTA />', () => {
     expect(screen.queryByRole('link', { name: /open the contact form/ })).toBeNull();
     expect(container.querySelector('time')).toBeNull();
     expect(container.querySelector('[data-slot="card"]')).toBeNull();
+  });
+
+  it('the letter link is the one primary button the site uses', () => {
+    renderContact();
+    expect(screen.getByRole('link', { name: 'Write a letter →' }).className).toBe(`mt-8 ${INK_BUTTON}`);
   });
 });

@@ -64,7 +64,7 @@ export default function BlogDetail() {
 
       {state.status === 'not-found' && (
         <div className="flex flex-col items-start gap-3">
-          <h1 className="font-display text-5xl font-bold text-ink">Post not found.</h1>
+          <h1 className="font-display text-6xl font-bold leading-[0.9] text-ink md:text-7xl">Post not found.</h1>
           <Link to="/blogs" className={BACK}>
             back to writing
           </Link>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
+import { INK_BUTTON } from '@/lib/ink-button';
 
 /**
  * The contact sheet's body under its title (components/layout/footer.tsx): the email as
@@ -38,7 +39,7 @@ export default function ContactCTA() {
       </ul>
       <Link
         to="/contact"
-        className="mt-8 inline-block rounded-[2px] border-[1.5px] border-ink px-5 py-2 transition-colors hover:border-sanguine hover:text-sanguine"
+        className={`mt-8 ${INK_BUTTON}`}
       >
         Write a letter →
       </Link>

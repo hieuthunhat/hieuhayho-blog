@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowRight } from 'lucide-react';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { api } from '@/lib/api';
 import NotebookArt from '@/components/home/notebook-art';
+import { PageHeader } from '@/components/layout/page-header';
+import { INK_BUTTON } from '@/lib/ink-button';
 import { useDocumentTitle } from '@/lib/use-document-title';
 import type { ApiError } from '@/lib/types';
 
@@ -60,16 +61,13 @@ export default function Contact() {
   };
 
   return (
-    <section className="relative mx-auto flex max-w-2xl flex-col lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-12">
+    <section className="relative mx-auto flex max-w-3xl flex-col lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-12">
       {/* Beside the letter on wide screens; on narrow ones a small vignette under the title (below). Never inside the form. */}
       <NotebookArt stage="compass" className="order-last mt-24 w-full self-start max-lg:hidden" />
       <div className="min-w-0">
-        <h1 className="font-display text-6xl font-bold leading-[0.9] text-ink after:mt-2 after:block after:h-[3px] after:w-24 after:rounded-full after:bg-sanguine/75 md:text-7xl">
-          Say hello
-        </h1>
-        <p className="mt-3 text-ink/70">I'll get back within 24h.</p>
+        <PageHeader label="Contact" title="Say hello" subtitle="I'll get back within 24h." />
         {/* Every page on a phone: the title first, then its drawing, small. */}
-        <NotebookArt stage="compass" className="mx-auto mt-6 w-28 lg:hidden" />
+        <NotebookArt stage="compass" className="mx-auto -mt-2 w-28 lg:hidden" />
 
         <form onSubmit={onSubmit} className="mt-10 flex flex-col gap-7">
           <div className="flex flex-col gap-1">
@@ -120,13 +118,8 @@ export default function Contact() {
           {error && <p role="alert" className="text-sanguine">{error}</p>}
 
           <div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-ink/70 px-5 py-2 text-lg text-ink transition-colors hover:border-sanguine hover:text-sanguine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine disabled:opacity-60"
-            >
-              {submitting ? 'Sending…' : 'Send message'}
-              {!submitting && <ArrowRight className="h-4 w-4" />}
+            <button type="submit" disabled={submitting} className={INK_BUTTON}>
+              {submitting ? 'Sending…' : 'Send message →'}
             </button>
           </div>
         </form>

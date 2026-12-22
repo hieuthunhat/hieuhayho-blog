@@ -12,6 +12,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Contact from '@/routes/contact';
+import { INK_BUTTON } from '@/lib/ink-button';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -154,5 +155,23 @@ describe('<Contact />', () => {
     renderContact();
     await user.click(screen.getByRole('button', { name: /send message/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/please fill in all fields/i);
+  });
+
+  it('opens with the same page header as /blogs: label, title, subtitle', () => {
+    renderContact();
+    const title = screen.getByRole('heading', { level: 1, name: 'Say hello' });
+    expect(title.previousElementSibling).toHaveTextContent('Contact');
+    expect(title.nextElementSibling).toHaveTextContent("I'll get back within 24h.");
+    expect(title.nextElementSibling).toHaveClass('text-ink/65');
+  });
+
+  it('below the wide layout, the page is as wide as /blogs', () => {
+    const { container } = renderContact();
+    expect(container.querySelector('section')!.className.split(/\s+/)).toContain('max-w-3xl');
+  });
+
+  it('sends with the one primary button the site uses', () => {
+    renderContact();
+    expect(screen.getByRole('button', { name: /send message/i }).className).toBe(INK_BUTTON);
   });
 });

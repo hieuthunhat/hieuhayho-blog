@@ -143,4 +143,12 @@ describe('<BlogDetail />', () => {
     expect(art).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText(/Fewer colors/).compareDocumentPosition(art) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it('a missing post is headed like every other page', async () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    renderAt('/blogs/nope');
+    const heading = await screen.findByRole('heading', { level: 1, name: /post not found/i });
+    expect(heading.className).toMatch(/(^|\s)text-6xl(\s|$)/);
+    expect(heading.className).toMatch(/md:text-7xl/);
+  });
 });
