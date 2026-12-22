@@ -153,13 +153,15 @@ const COMPOSE: Record<Stage, (pen: Pen) => Ports> = {
     pen.sanguine(1480, 260, 120, 0.16);
     pen.sanguine(1460, 860, 120, 0.15);
     pen.sanguine(900, 150, 70, 0.14);
-    laptop(pen, 1262, 300, 0.9);
-    dimension(pen, [1262, 300], [1262 + 250 * 0.9, 300 + 34 * 0.9], 44, 'xiv pollici');
-    inset(pen, 1130, 100, 48, [1346, 252], (g) => hingeDetail(pen, g), 'e');
+    // The machine and the tree stop at x 1500, what a 1366px window still shows of the drawing.
+    const [lx, ly, lk] = [1205, 300, 0.75];
+    laptop(pen, lx, ly, lk);
+    dimension(pen, [lx, ly], [lx + 250 * lk, ly + 34 * lk], 44, 'xiv pollici');
+    inset(pen, 1130, 100, 48, [lx + 96 * lk, ly - 52 * lk], (g) => hingeDetail(pen, g), 'e');
     pen.note(1040, 172, NOTES.hinge, 12);
     keycap(pen, 862, 128, 34, 'H');
     cursorStudy(pen, 1440, 545, 74);
-    binaryTree(pen, 1462, 995, 0.8, -0.08);
+    binaryTree(pen, 1388, 995, 0.7, -0.08);
     mouseStudy(pen, 372, 880, 0.85, 135);
     braces(pen, 1000, 900, 78);
     scaleBar(pen, 520, 960, 210, 4);

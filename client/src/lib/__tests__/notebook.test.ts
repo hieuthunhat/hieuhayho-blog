@@ -19,6 +19,23 @@ describe('drawStage', () => {
     expect([...a.querySelectorAll('text')].map((t) => t.textContent).join(' ')).toMatch(/Macchina da calcolo.*Proporzione del puntatore.*Albero binario.*Il topo/s);
   });
 
+  it('keeps the machine and the tree inside a laptop screen: nothing solid past the right edge it shows', () => {
+    // The drawing is centred on the 1050px card at 1650px wide, so a 1366px window (scrollbar
+    // included) shows it up to x ≈ 1500, a 1440px one up to x ≈ 1538.
+    const a = svg();
+    drawStage(a, 'about');
+    const placed = (label: RegExp) => {
+      const g = [...a.querySelectorAll('g[transform^="translate("]')].find((el) => label.test(el.textContent ?? ''));
+      const m = /translate\(([-\d.]+),[-\d.]+\).*scale\(([-\d.]+)\)/.exec(g?.getAttribute('transform') ?? '');
+      return { x: Number(m?.[1]), k: Number(m?.[2]) };
+    };
+    const laptop = placed(/Macchina da calcolo/);
+    const tree = placed(/Albero binario/);
+    // The deck's far corner reaches 346 to the right of the laptop's origin, its shadow 392; the tree's leaves 160.
+    expect(laptop.x + 392 * laptop.k).toBeLessThanOrEqual(1500);
+    expect(tree.x + 160 * tree.k).toBeLessThanOrEqual(1500);
+  });
+
   it('draws the seam between About and Experience: the sheets sewn, the hoist, the picture in flight', () => {
     const a = svg();
     const ports = drawStage(a, 'seam');
