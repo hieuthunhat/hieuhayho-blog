@@ -81,16 +81,16 @@ function ProjectCard({ project: p }: { project: Project }) {
             ) : (
               <p className="text-base font-bold text-ink">{p.name}</p>
             )}
-            {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-faint">{subtitle}</p>}
           </div>
-          <div className="shrink-0 text-right text-xs text-muted-foreground">
+          <div className="shrink-0 text-right text-xs text-faint">
             <p>{formatPeriod(p.startDate, p.endDate)}</p>
             {p.github && p.github.stars > 0 && <p>{p.github.stars} {p.github.stars === 1 ? 'star' : 'stars'}</p>}
           </div>
         </div>
-        {summary && <p className="mt-2 text-sm text-ink/80">{summary}</p>}
+        {summary && <p className="mt-2 text-sm text-soft">{summary}</p>}
         {p.highlights.length > 0 && (
-          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-sm text-ink/80 marker:text-sanguine">
+          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-sm text-soft marker:text-sanguine">
             {p.highlights.map((h) => (
               <li key={h}>{h}</li>
             ))}
@@ -101,7 +101,7 @@ function ProjectCard({ project: p }: { project: Project }) {
           {p.tags.map((t, i) => (
             <Fragment key={t}>
               {i > 0 && <span aria-hidden className="text-sanguine">·</span>}
-              <span className="text-xs italic text-ink/75">{capFirst(t)}</span>
+              <span className="text-xs italic text-soft">{capFirst(t)}</span>
             </Fragment>
           ))}
           {repo && (

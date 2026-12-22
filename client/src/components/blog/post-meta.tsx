@@ -24,7 +24,7 @@ export function PostMeta({
   className?: string;
 }) {
   return (
-    <p className={cn('text-sm tracking-wide text-ink/60', className)}>
+    <p className={cn('text-sm tracking-wide text-faint', className)}>
       {post.publishedAt ? fmtDate(post.publishedAt) : 'Unpublished'} · {post.readingMinutes} min read
     </p>
   );
@@ -34,7 +34,7 @@ export function PostMeta({
 export function TagLine({ tags, className }: { tags: string[]; className?: string }) {
   if (tags.length === 0) return null;
   return (
-    <p className={cn('text-sm text-ink/60', className)}>
+    <p className={cn('text-sm text-faint', className)}>
       {tags.map((t) => (
         <span key={t} className="not-first:before:mx-1.5 not-first:before:content-['·']">
           {capFirst(t)}

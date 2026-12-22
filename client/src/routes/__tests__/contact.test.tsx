@@ -162,7 +162,7 @@ describe('<Contact />', () => {
     const title = screen.getByRole('heading', { level: 1, name: 'Say hello' });
     expect(title.previousElementSibling).toHaveTextContent('Contact');
     expect(title.nextElementSibling).toHaveTextContent("I'll get back within 24h.");
-    expect(title.nextElementSibling).toHaveClass('text-ink/65');
+    expect(title.nextElementSibling).toHaveClass('text-faint');
   });
 
   it('below the wide layout, the page is as wide as /blogs', () => {

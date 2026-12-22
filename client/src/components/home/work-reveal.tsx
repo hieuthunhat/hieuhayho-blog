@@ -353,21 +353,21 @@ export default function WorkReveal(): JSX.Element {
         {!staticView && <WorkPrints items={items} layout="stage" />}
         {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50 bg-primary bg-cover bg-center opacity-0" />}
         <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-6 top-0 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
-          <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — Experience</h3>
+          <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-faint"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — Experience</h3>
           <ol>
             {experience.map((row) => (
               <li key={row.org} data-experience-row className="grid gap-2 border-t border-border py-5 md:grid-cols-[130px_1fr_180px] md:gap-5">
                 <span className="text-sm text-sanguine">{row.years}</span>
                 <div>
-                  <p><strong className="text-lg font-semibold sm:text-[22px]">{row.role}</strong>{' '}<span className="text-muted-foreground md:ml-2">{row.org}</span></p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{row.line}</p>
+                  <p><strong className="text-lg font-semibold sm:text-[22px]">{row.role}</strong>{' '}<span className="text-faint md:ml-2">{row.org}</span></p>
+                  <p className="mt-2 text-sm leading-relaxed text-faint">{row.line}</p>
                   {row.points && (
-                    <ul aria-label={`${row.role} at ${row.org}`} className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted-foreground marker:text-primary">
+                    <ul aria-label={`${row.role} at ${row.org}`} className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-faint marker:text-primary">
                       {row.points.map((point) => <li key={point}>{point}</li>)}
                     </ul>
                   )}
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground md:text-right">{row.tags.map(capFirst).join(' · ')}</p>
+                <p className="text-xs leading-relaxed text-faint md:text-right">{row.tags.map(capFirst).join(' · ')}</p>
               </li>
             ))}
           </ol>

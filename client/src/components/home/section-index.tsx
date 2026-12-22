@@ -78,7 +78,7 @@ export default function SectionIndex({ items, onActiveChange }: { items: IndexIt
                   document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 className={cn(
-                  'group flex items-center gap-2 text-ink/50 transition-colors duration-500 hover:text-ink',
+                  'group flex items-center gap-2 text-faint transition-colors duration-500 hover:text-ink',
                   on && 'text-sanguine hover:text-sanguine'
                 )}
               >

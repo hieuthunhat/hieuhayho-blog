@@ -29,7 +29,7 @@ export default function PostArticle({ post }: { post: ArticlePost }) {
     <div>
       <PostMeta post={post} />
       <h1 className="mt-1 font-display text-[3.25rem] font-bold leading-[0.92] text-ink after:mt-3 after:block after:h-[3px] after:w-24 after:rounded-full after:bg-sanguine/75 md:text-[4rem]">
-        {post.title || <span className="text-ink/50">Untitled</span>}
+        {post.title || <span className="text-faint">Untitled</span>}
       </h1>
       <TagLine tags={post.tags} className="mt-3" />
       {post.coverImageUrl && (

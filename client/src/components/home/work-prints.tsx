@@ -43,7 +43,7 @@ export default function WorkPrints({ items, layout }: { items: PrintItem[]; layo
               onError={() => setFailed((prev) => new Set(prev).add(item.src))}
               className="aspect-[4/3] w-full object-cover"
             />
-            <figcaption className="mt-1.5 truncate text-center text-xs text-ink/80">{item.label}</figcaption>
+            <figcaption className="mt-1.5 truncate text-center text-xs text-soft">{item.label}</figcaption>
             <span data-seal className="absolute -top-5 left-1/2 block size-10 -translate-x-1/2">
               <WaxSeal className="size-full -rotate-6 drop-shadow-[0_2px_2px_rgb(40_14_6/0.45)]" />
             </span>

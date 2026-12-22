@@ -14,7 +14,7 @@ const baseLinks = [
 // Every target in the nav is at least 44px square, for a thumb (the bar keeps its height).
 const TAP = 'inline-flex min-h-11 min-w-11 items-center justify-center';
 // Ink links; the current page and hover in sanguine with a pen underline.
-const LINK = `${TAP} text-ink/85 transition-colors hover:text-sanguine`;
+const LINK = `${TAP} text-soft transition-colors hover:text-sanguine`;
 
 export default function Nav() {
   const { isAdmin } = useAuth();

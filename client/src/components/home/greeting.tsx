@@ -383,7 +383,7 @@ export default function Greeting(): JSX.Element {
                   {GREETING_PORTRAIT && <img src={GREETING_PORTRAIT} alt="" decoding="async" className="h-full w-full object-cover" />}
                 </div>
               </div>
-              <figcaption className="mt-2 whitespace-nowrap text-sm text-ink/80">Fig. 00 — Portrait</figcaption>
+              <figcaption className="mt-2 whitespace-nowrap text-sm text-soft">Fig. 00 — Portrait</figcaption>
             </figure>
             </div>
           </div>

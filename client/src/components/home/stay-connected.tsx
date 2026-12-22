@@ -63,7 +63,7 @@ export default function StayConnected({ id }: { id?: string }): JSX.Element {
           <span key={`in-${current}`} data-phrase-current className="stay-phrase stay-phrase-in">{phrase}</span>
         </span>
       </h2>
-      <p aria-hidden="true" className="m-0 h-[1.3em] font-sans text-sm italic opacity-70">— {language}</p>
+      <p aria-hidden="true" className="m-0 h-[1.3em] font-sans text-sm italic text-faint">— {language}</p>
     </div>
   );
 }

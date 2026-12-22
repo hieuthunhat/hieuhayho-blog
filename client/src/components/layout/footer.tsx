@@ -28,7 +28,7 @@ function backToTop() {
 function Note({ n, children }: { n: string; children: ReactNode }) {
   return (
     <li className="flex items-baseline">
-      <span className="w-8 shrink-0 text-[0.75em] opacity-50">{n}.</span>
+      <span className="w-8 shrink-0 text-[0.75em] text-faint">{n}.</span>
       {children}
     </li>
   );
@@ -60,7 +60,7 @@ function ContactSheet() {
     >
       <div className="mx-auto grid w-full max-w-[1200px] gap-x-16 gap-y-10 px-6 pt-14 pb-10 min-[860px]:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)] min-[860px]:px-12 min-[860px]:pt-20">
         <div data-sheet-head className="min-w-0 min-[860px]:col-span-2">
-          <p className="m-0 text-base tracking-[0.04em] opacity-60">Contact</p>
+          <p className="m-0 text-base tracking-[0.04em] text-faint">Contact</p>
           <StayConnected id="site-contact-title" />
           <div aria-hidden="true" className="mt-2 h-[3px] w-40 bg-sanguine opacity-75" />
         </div>
@@ -93,14 +93,14 @@ function ContactSheet() {
               {TIMELINE.map(({ year, label }) => (
                 <li key={year} className="flex flex-col items-center leading-tight">
                   <b className="font-normal">{year}</b>
-                  <span className="text-sm opacity-70">{label}</span>
+                  <span className="text-sm text-faint">{label}</span>
                 </li>
               ))}
             </ol>
           </div>
 
           <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-base">
-            <p className="m-0 opacity-75">
+            <p className="m-0 text-soft">
               © 2026 Nguyen Trong Hieu · Made with care · Ha Noi <time>{time}</time>
             </p>
             <button type="button" onClick={backToTop} className={`cursor-pointer ${link}`}>↑ Back to top</button>

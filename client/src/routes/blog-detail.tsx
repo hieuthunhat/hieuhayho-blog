@@ -73,7 +73,7 @@ export default function BlogDetail() {
 
       {state.status === 'error' && (
         <div className="flex flex-col items-start gap-3 py-6">
-          <p className="text-ink/70">{state.message}</p>
+          <p className="text-faint">{state.message}</p>
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}

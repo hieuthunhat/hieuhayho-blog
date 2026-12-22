@@ -21,6 +21,8 @@ const files = Object.keys(sources).sort();
 const VIETNAMESE = /[ăđơưĂĐƠƯ\u1EA0-\u1EF9]/;
 const BLUEPRINT = /\bblue-\d|#2563eb|#60a5fa|#1d4ed8|#3552a8|#172554|\bbg-white\b/i;
 const OLD_FONTS = /Geist|Cormorant|Dancing Script|Italianno/;
+// Secondary text comes in two tiers (UI audit #21), `text-soft` and `text-faint`, not a shade per element.
+const ADHOC_SHADE = /\btext-(?:ink|sepia|current)\/\d+|\btext-muted-foreground\b/;
 
 // Not restyled yet: each plan task removed the files it restyled; the site is done, so none are left.
 const PENDING = new Set<string>([]);
@@ -44,5 +46,15 @@ describe('notebook look', () => {
 
   it.each(files.filter((p) => !PENDING.has(p)))('%s has no blueprint colours', (path) => {
     expect(sources[path]).not.toMatch(BLUEPRINT);
+  });
+
+  it.each(files.filter((p) => !p.endsWith('.css')))('%s shades secondary text with text-soft or text-faint only', (path) => {
+    expect(sources[path]).not.toMatch(ADHOC_SHADE);
+  });
+
+  it('defines the two tiers from the text colour, both readable on paper (4.5:1 needs 70% ink)', () => {
+    const css = sources['/src/globals.css'];
+    expect(css).toMatch(/@utility text-soft\s*\{\s*color: color-mix\(in srgb, currentColor 80%, transparent\);/);
+    expect(css).toMatch(/@utility text-faint\s*\{\s*color: color-mix\(in srgb, currentColor 70%, transparent\);/);
   });
 });

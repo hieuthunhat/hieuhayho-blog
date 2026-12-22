@@ -23,7 +23,7 @@ export default function SectionTitle({ id, number, title, lede, size, as: Headin
   const drawn = useInView(ref);
   return (
     <div ref={ref} data-section-title data-drawn={drawn || undefined} className="section-title">
-      {number && <p className="mb-1 font-sans text-sm tabular-nums opacity-70">{number}</p>}
+      {number && <p className="mb-1 font-sans text-sm tabular-nums text-faint">{number}</p>}
       <Heading id={id} className={cn('section-title-heading font-display', size === 'chapter' ? 'text-[clamp(4.2rem,11vw,8.4rem)]' : 'text-[clamp(3.1rem,7vw,4.9rem)]')}>
         <span className="section-title-text">{title}</span>
         <svg aria-hidden viewBox="0 0 150 14" preserveAspectRatio="none" className="section-title-line">

@@ -11,7 +11,7 @@ export default function ToolsCard() {
               key={area}
               className="grid grid-cols-1 items-baseline gap-2 border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 min-[641px]:grid-cols-[150px_minmax(0,1fr)] min-[641px]:gap-5"
             >
-              <dt className="text-base text-muted-foreground">
+              <dt className="text-base text-faint">
                 <span className="mr-2 text-sanguine">{String(index + 1).padStart(2, '0')}</span>
                 {area}
               </dt>

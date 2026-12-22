@@ -13,7 +13,7 @@ type FormState = { name: string; email: string; message: string; website: string
 const empty: FormState = { name: '', email: '', message: '', website: '' };
 
 // The letter is written on ruled lines: no boxes, the line turns sanguine under the pen.
-const LABEL = 'text-sm tracking-wide text-ink/65';
+const LABEL = 'text-sm tracking-wide text-faint';
 const LINE =
   'w-full border-0 border-b border-sepia/40 bg-transparent px-0 text-lg text-ink outline-none transition-[border-color,box-shadow] focus:border-sanguine focus:shadow-[0_1px_0_var(--color-sanguine)]';
 // The message area repeats the rule every line, and the lines scroll with the text.
@@ -126,7 +126,7 @@ export default function Contact() {
 
         <hr className="my-10 border-0 border-t border-dashed border-sepia/30" />
 
-        <p className="text-ink/70">Or reach me at</p>
+        <p className="text-faint">Or reach me at</p>
         <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
           {socials.map(({ label, handle, href, Icon }) => (
             <li key={label}>

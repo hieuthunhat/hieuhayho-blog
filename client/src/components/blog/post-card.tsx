@@ -14,7 +14,7 @@ export default function PostCard({ post }: { post: PostSummary }) {
   const date = post.publishedAt ? dateParts(post.publishedAt) : null;
   return (
     <article className="group relative grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-4 py-6 sm:grid-cols-[4.5rem_1fr_9rem] sm:gap-x-6">
-      <p className="pt-1 text-sm leading-tight text-ink/65">
+      <p className="pt-1 text-sm leading-tight text-faint">
         {date ? (
           <>
             <span className="block">{date.dayMonth}</span>
@@ -23,7 +23,7 @@ export default function PostCard({ post }: { post: PostSummary }) {
         ) : (
           <span className="block">Draft</span>
         )}
-        <span className="mt-1.5 block text-xs text-ink/50">{post.readingMinutes} min read</span>
+        <span className="mt-1.5 block text-xs">{post.readingMinutes} min read</span>
       </p>
 
       <div className="min-w-0">
@@ -36,7 +36,7 @@ export default function PostCard({ post }: { post: PostSummary }) {
             {post.title}
           </Link>
         </h2>
-        <p className="mt-1.5 line-clamp-2 text-[17px] leading-snug text-ink/90">{post.excerpt}</p>
+        <p className="mt-1.5 line-clamp-2 text-[17px] leading-snug text-soft">{post.excerpt}</p>
         <TagLine tags={post.tags} className="mt-1" />
       </div>
 

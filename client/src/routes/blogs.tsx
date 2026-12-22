@@ -59,7 +59,7 @@ export default function Blogs() {
 
       {state.status === 'error' && (
         <div className="flex flex-col items-start gap-3 py-6">
-          <p className="text-ink/70">{state.message}</p>
+          <p className="text-faint">{state.message}</p>
           <button
             type="button"
             onClick={load}
@@ -71,7 +71,7 @@ export default function Blogs() {
       )}
 
       {state.status === 'ok' && state.posts.length === 0 && (
-        <p className="py-6 text-ink/70">No posts yet — check back soon.</p>
+        <p className="py-6 text-faint">No posts yet — check back soon.</p>
       )}
 
       {state.status === 'ok' && state.posts.length > 0 && (

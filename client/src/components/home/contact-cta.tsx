@@ -29,7 +29,7 @@ export default function ContactCTA() {
                 rel={external ? 'noreferrer' : undefined}
                 className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-baseline gap-3 border-b border-sepia/20 py-2.5 transition-colors hover:text-sanguine"
               >
-                <span className="text-[0.9em] opacity-70">{label}</span>
+                <span className="text-[0.9em] text-faint">{label}</span>
                 <span className="[overflow-wrap:anywhere]">{handle}</span>
                 <span aria-hidden="true" className="text-sanguine">{external ? '↗' : ''}</span>
               </a>

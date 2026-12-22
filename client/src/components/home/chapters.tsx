@@ -62,9 +62,9 @@ function ChapterSection({ chapter, index }: { chapter: Chapter; index: number })
       )}
       {chapter.titleNode ? (
         <header className="mb-10">
-          <p className="mb-3 text-sm tabular-nums opacity-70">{number}</p>
+          <p className="mb-3 text-sm tabular-nums text-faint">{number}</p>
           {chapter.titleNode}
-          {chapter.lede && <p className="mt-4 max-w-xl text-base leading-relaxed opacity-75">{chapter.lede}</p>}
+          {chapter.lede && <p className="mt-4 max-w-xl text-base leading-relaxed text-soft">{chapter.lede}</p>}
         </header>
       ) : (
         chapter.title && (
