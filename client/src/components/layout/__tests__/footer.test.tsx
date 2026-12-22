@@ -62,16 +62,15 @@ describe('Footer (the contact sheet)', () => {
     expect(s.getByText('Software engineer in Ha Noi — building web products end to end.')).toBeInTheDocument();
   });
 
-  it('numbers the pages I to IV, with projects not a link yet', () => {
+  it('numbers the pages I to III, with no placeholder for projects until they exist', () => {
     const { container } = renderFooter();
     const nav = strip(container).getByRole('navigation', { name: 'pages' });
     const pages = within(nav);
     expect(pages.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(pages.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/blogs');
     expect(pages.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-    expect(nav.textContent).toMatch(/I\.\s*Home\s*II\.\s*Writing\s*III\.\s*Contact\s*IV\.\s*Projects — soon/);
-    expect(pages.getByText('Projects').closest('a')).toBeNull();
-    expect(pages.getByText('soon')).toBeInTheDocument();
+    expect(nav.textContent).toMatch(/^I\.\s*Home\s*II\.\s*Writing\s*III\.\s*Contact$/);
+    expect(pages.queryByText(/projects|soon/i)).toBeNull();
   });
 
   it('keeps the timeline', () => {
@@ -87,7 +86,7 @@ describe('Footer (the contact sheet)', () => {
     const s = strip(container);
     expect(s.getByText(/© 2026 Nguyen Trong Hieu · Made with care · Ha Noi/)).toBeInTheDocument();
     expect(s.getByText('18:30').tagName).toBe('TIME');
-    expect(s.getByRole('link', { name: '↑ Back to top' })).toHaveAttribute('href', '#');
+    expect(s.getByRole('button', { name: '↑ Back to top' })).toHaveAttribute('type', 'button');
 
     // Move across a minute boundary to observe the first 30-second refresh.
     vi.setSystemTime(new Date('2026-12-17T11:30:45Z'));
@@ -116,5 +115,21 @@ describe('Footer (the contact sheet)', () => {
     expect(container.querySelector('[data-sheet-art]')?.contains(container.querySelector('[data-sheet-body]'))).toBe(false);
     expect(container.querySelector('[data-sheet-art]')?.contains(container.querySelector('[data-sheet-strip]'))).toBe(false);
     expect(container.querySelectorAll('[data-notebook-stage]')).toHaveLength(1);
+  });
+
+  it('back to top jumps to the top without a hash in the address, and the keyboard starts again from the top', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const { container } = render(
+      <MemoryRouter initialEntries={['/blogs']}>
+        <header><a href="/">hieu.dev</a></header>
+        <Footer />
+      </MemoryRouter>
+    );
+    const before = window.location.href;
+    act(() => { strip(container).getByRole('button', { name: '↑ Back to top' }).click(); });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
+    expect(window.location.href).toBe(before);
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'hieu.dev' }));
+    scrollTo.mockRestore();
   });
 });

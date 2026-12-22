@@ -19,6 +19,12 @@ const TIMELINE = [
 
 const link = 'decoration-sanguine/60 underline-offset-4 transition-colors hover:text-sanguine hover:underline';
 
+/** Straight to the top, with no hash left in the address, and the keyboard starts again from the first link. */
+function backToTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  document.querySelector<HTMLElement>('a[href], button:not([disabled])')?.focus({ preventScroll: true });
+}
+
 function Note({ n, children }: { n: string; children: ReactNode }) {
   return (
     <li className="flex items-baseline">
@@ -80,11 +86,6 @@ function ContactSheet() {
                 <Note n="I"><Link to="/" className={link}>Home</Link></Note>
                 <Note n="II"><Link to="/blogs" className={link}>Writing</Link></Note>
                 <Note n="III"><Link to="/contact" className={link}>Contact</Link></Note>
-                <Note n="IV">
-                  <span className="opacity-60" title="Coming later">
-                    <span>Projects</span> — <span>soon</span>
-                  </span>
-                </Note>
               </ol>
             </nav>
 
@@ -102,7 +103,7 @@ function ContactSheet() {
             <p className="m-0 opacity-75">
               © 2026 Nguyen Trong Hieu · Made with care · Ha Noi <time>{time}</time>
             </p>
-            <a href="#" className={link}>↑ Back to top</a>
+            <button type="button" onClick={backToTop} className={`cursor-pointer ${link}`}>↑ Back to top</button>
           </div>
         </div>
       </div>

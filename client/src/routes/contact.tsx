@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { CONTACT_EMAIL, socials } from '@/content/socials';
 import { api } from '@/lib/api';
 import NotebookArt from '@/components/home/notebook-art';
+import { useDocumentTitle } from '@/lib/use-document-title';
 import type { ApiError } from '@/lib/types';
 
 // `website` is a honeypot: visually hidden, so only bots fill it in.
@@ -23,6 +24,7 @@ export default function Contact() {
   const [form, setForm] = useState<FormState>(empty);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useDocumentTitle('Contact');
 
   const update = (field: keyof FormState) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -65,7 +67,7 @@ export default function Contact() {
         <h1 className="font-display text-6xl font-bold leading-[0.9] text-ink after:mt-2 after:block after:h-[3px] after:w-24 after:rounded-full after:bg-sanguine/75 md:text-7xl">
           Say hello
         </h1>
-        <p className="mt-3 text-ink/70">I'll get back within 24h. Booking from June 2026.</p>
+        <p className="mt-3 text-ink/70">I'll get back within 24h.</p>
         {/* Every page on a phone: the title first, then its drawing, small. */}
         <NotebookArt stage="compass" className="mx-auto mt-6 w-28 lg:hidden" />
 
@@ -115,7 +117,7 @@ export default function Contact() {
             />
           </div>
 
-          {error && <p className="text-sanguine">{error}</p>}
+          {error && <p role="alert" className="text-sanguine">{error}</p>}
 
           <div>
             <button

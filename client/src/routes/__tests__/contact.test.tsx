@@ -137,4 +137,22 @@ describe('<Contact />', () => {
     expect(narrow.getAttribute('class')).toMatch(/(^|\s)w-28(\s|$)/);
     expect(wide).toBeDefined();
   });
+
+  it('names the tab Contact', () => {
+    renderContact();
+    expect(document.title).toBe('Contact — hieu.dev');
+  });
+
+  it('promises a reply, with no booking date that will go stale', () => {
+    renderContact();
+    expect(screen.getByText("I'll get back within 24h.")).toBeInTheDocument();
+    expect(screen.queryByText(/booking/i)).toBeNull();
+  });
+
+  it('announces a validation error to screen readers', async () => {
+    const user = userEvent.setup();
+    renderContact();
+    await user.click(screen.getByRole('button', { name: /send message/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/please fill in all fields/i);
+  });
 });
