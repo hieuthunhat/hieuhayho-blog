@@ -31,7 +31,7 @@ export type Chapter = {
 export default function Chapters({ chapters }: { chapters: Chapter[] }) {
   return (
     // Content sits right of a left gutter, clear of the fixed section index (section-index.tsx).
-    <div className="mx-auto max-w-7xl px-8 lg:pl-[12.5rem]">
+    <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:pl-[12.5rem]">
       <div>
         {chapters.map((c, i) => (
           <ChapterSection key={c.id} chapter={c} index={i} />

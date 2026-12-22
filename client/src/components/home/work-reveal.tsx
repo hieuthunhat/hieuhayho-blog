@@ -324,7 +324,7 @@ export default function WorkReveal(): JSX.Element {
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="relative text-foreground" style={staticView ? undefined : { height: '300svh' }}>
       {!staticView && <div ref={svhRef} data-svh aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 h-svh w-0" />}
-      <div ref={stageRef} className={staticView ? 'relative isolate px-4 py-16 sm:px-6' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
+      <div ref={stageRef} className={staticView ? 'relative isolate px-6 py-16' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
         {staticView ? (
           <div className="mx-auto max-w-[1050px]">
             <h2 id="work-heading" className="sr-only">Work.</h2>
@@ -352,7 +352,7 @@ export default function WorkReveal(): JSX.Element {
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <WorkPrints items={items} layout="stage" />}
         {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50 bg-primary bg-cover bg-center opacity-0" />}
-        <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 top-0 sm:inset-x-6 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
+        <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-6 top-0 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
           <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — Experience</h3>
           <ol>
             {experience.map((row) => (

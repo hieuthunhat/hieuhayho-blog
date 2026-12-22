@@ -31,7 +31,7 @@ export default function Nav() {
     // (:focus-visible) brings it back; plain focus must not, because a clicked
     // nav link keeps focus after navigating home.
     <nav className="sticky top-0 z-40 mb-12 in-data-[page=home]:fixed in-data-[page=home]:inset-x-0 in-data-[layout=full]:mb-0 border-b border-sepia/20 bg-paper/90 backdrop-blur transition-[background-color,translate] duration-500 supports-[backdrop-filter]:bg-paper/75 in-data-[page-tone=dark]:bg-paper! in-data-[home-intro]:-translate-y-full in-data-[arriving]:transition-none has-focus-visible:translate-y-0!">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-2.5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-2.5 sm:px-8">
         <Link to="/" className={`${TAP} gap-2.5`}>
           <img src="/brand/logo-mark.svg" alt="" className="size-8 border border-ink/60 p-[2px] grayscale sepia contrast-125" />
           <span className="sr-only text-base font-bold text-ink sm:not-sr-only">hieu.dev</span>
