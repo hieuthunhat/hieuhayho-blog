@@ -89,14 +89,14 @@ describe('createCandleScene', () => {
     vi.unstubAllGlobals();
   });
 
-  it('once the paper of the page covers the screen, draws only the paper', () => {
+  // The hand-off to the page's paper is the page's: the canvas fades out over it (greeting.tsx).
+  // Filling this canvas with the paper's tile pattern threw Chrome off its fast path for good:
+  // on a phone every later frame took ~10x as long, scrolling back included.
+  it('once the paper of the page covers the screen, draws nothing', () => {
     const scene = createCandleScene(canvas())!;
     rec.calls.length = 0;
     scene.draw({ t: 9, lit: 9, open: HELLO_DONE, zoomIn: 1 });
-    expect(rec.count('fillRect')).toBeGreaterThan(0);
-    expect(rec.count('drawImage')).toBe(0);
-    expect(rec.count('stroke')).toBe(0);
-    expect(rec.count('createRadialGradient')).toBe(0);
+    expect(rec.calls).toEqual([]);
   });
 
   it('draws the end state still, without asking the clock', () => {

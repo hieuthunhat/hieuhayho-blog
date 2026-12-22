@@ -303,6 +303,9 @@ export default function Greeting(): JSX.Element {
   const centerX = lerp(frame.width / 2, frame.x + frame.photoWidth / 2, morph);
   const centerY = lerp(frame.height / 2, frame.y + frame.photoHeight / 2, morph);
   const toPaper = ease(range(sp, 0, 0.2));
+  // The dive's last step: the candle scene fades out onto the page's own paper below it,
+  // so the hand-off has no seam (candle-scene.ts never paints that paper itself).
+  const sceneFade = 1 - ease(range(toPaper, 0.6, 1));
   const background = `rgb(${DARK.map((c, i) => Math.round(lerp(c, PAPER[i], toPaper))).join(',')})`;
 
   return (
@@ -320,7 +323,7 @@ export default function Greeting(): JSX.Element {
         ) : (
           <canvas ref={canvasRef} aria-hidden="true"
             className={reduced ? 'mx-auto mb-12 block h-[min(70svh,640px)] w-[min(100%-24px,1050px)] rounded-sm shadow-[0_1px_0_rgba(58,36,16,.2)]' : 'absolute inset-0 h-full w-full'}
-            style={reduced ? undefined : { visibility: sp > 0.22 ? 'hidden' : 'visible' }} />
+            style={reduced ? undefined : { visibility: sp > 0.22 ? 'hidden' : 'visible', opacity: sceneFade }} />
         )}
         {shownPrompt && (
           <div className="absolute inset-x-0 bottom-[12%] z-10 flex justify-center">

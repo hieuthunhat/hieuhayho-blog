@@ -372,6 +372,21 @@ describe('candle intro', () => {
     expect(container.innerHTML).not.toMatch(/2563eb|text-white|blue/);
   });
 
+  it('fades the candle scene out onto the page paper as the dive ends, instead of painting paper into it', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.4 * 0.1);
+    const { rerender, container } = render(<Greeting />);
+    const canvasEl = () => container.querySelector('canvas')!;
+    expect(Number(canvasEl().style.opacity || 1)).toBe(1);
+    progress.mockReturnValue(0.4 * 0.17);
+    rerender(<Greeting />);
+    const mid = Number(canvasEl().style.opacity);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+    progress.mockReturnValue(0.4 * 0.2);
+    rerender(<Greeting />);
+    expect(Number(canvasEl().style.opacity)).toBe(0);
+  });
+
   it('sets the dark tone before sp .6 and clears it on paper and unmount', () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const { rerender, unmount, container } = render(<Greeting />);

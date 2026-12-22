@@ -595,8 +595,6 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
   if (!deskCtx || !sheetCtx) return null;
   const grainTile = makeGrain();
   let grain: CanvasPattern | null = null;
-  // Home's paper tile at the page's scale on screen, for the dive's last step.
-  let pagePaper: CanvasPattern | null = null;
   let L = layout(1, 1);
   let last: SceneState | null = null;
 
@@ -609,8 +607,6 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
     // The sheet is painted at the size it is seen fully zoomed in, so it stays crisp.
     // Capped at ~4 MP: plain paper has no detail that more pixels would show, only memory.
     const zoomed = Math.max(L.W / L.scroll.w, L.H / L.scroll.h) * 1.15;
-    const tile = ready('paper');
-    pagePaper = tile && ctx ? texturePattern(ctx, tile, PAPER_TILE_SCALE) : null;
     const k = Math.min(dpr * zoomed, 4096 / L.scroll.w, Math.sqrt(SHEET_MAX_PIXELS / (L.scroll.w * L.scroll.h)));
     sheet.width = Math.round(L.scroll.w * k); sheet.height = Math.round(L.scroll.h * k);
     sheetCtx.setTransform(k, 0, 0, k, 0, 0);
@@ -645,19 +641,10 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
     const unroll = open === null ? 0 : ease(range(open, TIMING.unroll[0], TIMING.unroll[1]));
     const write = open === null ? 0 : range(open, TIMING.write[0], TIMING.write[1]);
     const zoomIn = clamp(s.zoomIn);
-    // The last of the dive settles onto the page's own paper, so the hand-off has no seam:
-    // the same tile at the same scale, from the viewport's corner (globals.css, body::before).
-    const settle = range(zoomIn, 0.6, 1);
-    const paperOver = () => {
-      ctx.save();
-      ctx.globalAlpha = ease(settle);
-      ctx.fillStyle = PAPER;
-      ctx.fillRect(0, 0, W, H);
-      if (pagePaper) { ctx.fillStyle = pagePaper; ctx.fillRect(0, 0, W, H); }
-      ctx.restore();
-    };
-    // Once the paper covers it all, nothing under it would show.
-    if (settle >= 1) { paperOver(); return; }
+    // The last of the dive is the page's: the canvas fades out onto its paper (greeting.tsx,
+    // PAPER_SETTLE). Never paint that paper's tile in here: one fill with the pattern dropped
+    // the canvas off Chrome's fast path for good, ~10x slower every frame after on a phone.
+    if (zoomIn >= 1) return;
 
     // Camera: from the whole desk to the open paper, then (scrolling) into the paper itself.
     const paper = { x: scroll.x + scroll.w / 2, y: scroll.y + scroll.h / 2 };
@@ -755,7 +742,6 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
-    if (settle > 0) paperOver();
   }
 
   resize();
