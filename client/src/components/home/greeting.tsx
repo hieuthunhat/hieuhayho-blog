@@ -262,15 +262,22 @@ export default function Greeting(): JSX.Element {
   // index.html boots home dark so the first paint is not cream; the stage is dark from here on.
   useEffect(() => { delete document.documentElement.dataset.boot; }, []);
 
-  useEffect(() => {
-    if (!staticMode && sp < 0.6) document.documentElement.dataset.pageTone = 'dark';
+  // The page tone and the hidden nav follow the scroll, but only once it has been measured:
+  // the first render guesses 0, and a return to home past the intro must not flag the intro
+  // for a frame (the nav would start to slide away and back).
+  const [measured, setMeasured] = useState(false);
+  useLayoutEffect(() => setMeasured(true), []);
+
+  const dark = measured && !staticMode && sp < 0.6;
+  useLayoutEffect(() => {
+    if (dark) document.documentElement.dataset.pageTone = 'dark';
     else delete document.documentElement.dataset.pageTone;
     return () => { delete document.documentElement.dataset.pageTone; };
-  }, [sp, staticMode]);
+  }, [dark]);
 
   // The site nav and the section index stay out of the way until the about card lands.
-  const introPhase = !staticMode && sp < 0.62;
-  useEffect(() => {
+  const introPhase = measured && !staticMode && sp < 0.62;
+  useLayoutEffect(() => {
     if (introPhase) document.documentElement.dataset.homeIntro = '';
     else delete document.documentElement.dataset.homeIntro;
     return () => { delete document.documentElement.dataset.homeIntro; };

@@ -111,3 +111,9 @@ it('every link and button in the nav is a 44px tap target', () => {
     expect(cls, el.textContent ?? '').toMatch(/(^|\s)(min-w-11|size-11)(\s|$)/);
   }
 });
+
+it('does not slide while a page is arriving: it is already where that page wants it', () => {
+  renderNav();
+  expect(screen.getByRole('navigation').className).toMatch(/in-data-\[arriving\]:transition-none/);
+});
+

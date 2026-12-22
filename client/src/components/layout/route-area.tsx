@@ -50,6 +50,20 @@ export default function RouteArea(): null {
     return () => window.removeEventListener('scroll', save);
   }, []);
 
+  // A page's first frames are an arrival: what it sets up then (home hiding the nav while its
+  // intro plays, the scroll put back) is where things start, so the nav must not animate there.
+  useLayoutEffect(() => {
+    const { dataset } = document.documentElement;
+    dataset.arriving = '';
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => delete dataset.arriving);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      delete dataset.arriving;
+    };
+  }, [pathname]);
+
   // Before paint, so the new page never shows for a frame at the old offset:
   // a hash link goes to its section, Back returns to where the reader was, anything else starts at the top.
   useLayoutEffect(() => {

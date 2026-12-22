@@ -113,4 +113,22 @@ describe('RouteArea', () => {
     expect(window.scrollY).toBe(9000);
     scrollTo.mockRestore();
   });
+
+  it('marks the first frames of a page as an arrival, so the nav does not animate into its place', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    let go: ReturnType<typeof useNavigate> = () => {};
+    function Grab() { go = useNavigate(); return null; }
+    render(<MemoryRouter initialEntries={['/blogs']}><RouteArea /><Grab /></MemoryRouter>);
+    const flush = () => { const run = frames.splice(0); for (const cb of run) cb(0); };
+    expect(document.documentElement.dataset.arriving).toBe('');
+    flush(); flush();
+    expect(document.documentElement.dataset.arriving).toBeUndefined();
+    act(() => { go('/'); });
+    expect(document.documentElement.dataset.arriving).toBe('');
+    flush(); flush();
+    expect(document.documentElement.dataset.arriving).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
 });

@@ -365,6 +365,18 @@ describe('candle intro', () => {
     expect(document.documentElement.dataset.pageTone).toBeUndefined();
   });
 
+  it('a return to home past the intro never hides the nav, not even for the frame before the scroll is measured', () => {
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValueOnce(0).mockReturnValue(0.9);
+    const observer = new MutationObserver(() => {});
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-home-intro', 'data-page-tone'] });
+    const { unmount } = render(<Greeting />);
+    const flips = observer.takeRecords();
+    observer.disconnect();
+    expect(flips).toEqual([]);
+    expect(document.documentElement.dataset.homeIntro).toBeUndefined();
+    unmount();
+  });
+
   it('hides the nav and section index until the about card lands, and clears on unmount', () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const { rerender, unmount } = render(<Greeting />);
@@ -555,4 +567,5 @@ describe('Greeting intro content', () => {
     await screen.findByText('First paragraph.');
     expect(screen.queryByRole('list', { name: 'at a glance' })).not.toBeInTheDocument();
   });
+
 });

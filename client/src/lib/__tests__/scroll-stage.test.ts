@@ -64,7 +64,9 @@ describe('useScrollProgress', () => {
     const remove = vi.spyOn(window, 'removeEventListener');
     const ref = { current: element };
     const { result, unmount } = renderHook(() => useScrollProgress(ref));
-    expect(result.current).toBe(0);
+    // The first reading is taken before paint (see the next test).
+    expect(result.current).toBe(0.5);
+    rect.mockClear();
     act(() => {
       window.dispatchEvent(new Event('scroll'));
       window.dispatchEvent(new Event('resize'));
@@ -102,5 +104,15 @@ describe('useScrollProgress', () => {
     let now = 1000;
     while (frames.length) act(() => frames.shift()!((now += 16.7)));
     expect(result.current).toBe(1);
+  });
+
+  it('has the real position on its first committed value: measured before paint, not a frame later', () => {
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.stubGlobal('innerHeight', 800);
+    const element = document.createElement('section');
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ top: -600, height: 2000 } as DOMRect);
+    const { result } = renderHook(() => useScrollProgress({ current: element }));
+    expect(result.current).toBe(0.5);
   });
 });
