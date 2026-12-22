@@ -90,3 +90,11 @@ describe('AboutCard', () => {
     }
   });
 });
+
+it('the slide arrows are 44px tap targets that take no more room in the header', () => {
+  render(<AboutCard {...props} />);
+  for (const name of ['previous slide', 'next slide']) {
+    const arrow = screen.getByRole('button', { name });
+    expect(arrow).toHaveClass('min-h-11', 'min-w-11', '-my-2');
+  }
+});

@@ -333,7 +333,7 @@ export default function Greeting(): JSX.Element {
           </div>
         )}
         {introPhase && (
-          <div className="absolute right-4 top-4 z-40" style={{ color: toPaper < 0.5 ? 'var(--color-paper)' : 'var(--color-ink)' }}>
+          <div className="absolute right-2.5 top-2.5 z-40" style={{ color: toPaper < 0.5 ? 'var(--color-paper)' : 'var(--color-ink)' }}>
             <SoundToggle />
           </div>
         )}

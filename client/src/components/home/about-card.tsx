@@ -140,8 +140,8 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
           <span className="flex items-center gap-2 text-sm text-muted-foreground"><span className="text-sanguine">■</span>02 — About</span>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>{pad(slide ? active + 1 : 0)} / {pad(intro.slides.length)}</span>
-            <button type="button" aria-label="previous slide" disabled={active <= 0} onClick={() => select(active - 1)} className="px-1 text-lg text-ink hover:text-sanguine disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine">←</button>
-            <button type="button" aria-label="next slide" disabled={active >= intro.slides.length - 1} onClick={() => select(active + 1)} className="px-1 text-lg text-ink hover:text-sanguine disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine">→</button>
+            <button type="button" aria-label="previous slide" disabled={active <= 0} onClick={() => select(active - 1)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center text-lg text-ink hover:text-sanguine disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine">←</button>
+            <button type="button" aria-label="next slide" disabled={active >= intro.slides.length - 1} onClick={() => select(active + 1)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center text-lg text-ink hover:text-sanguine disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine">→</button>
           </div>
         </header>
         <div className="grid min-w-0 gap-3.5 py-3.5 md:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)] md:gap-10 md:py-7" style={{ opacity: reveal, transform: `translateY(${(1 - reveal) * 24}px)` }}>

@@ -99,3 +99,15 @@ it('takes Work to the projects chapter in place, without reloading the site', ()
   fireEvent.click(screen.getByRole('link', { name: 'Work' }));
   expect(where).toBe('/#chapter-work');
 });
+
+it('every link and button in the nav is a 44px tap target', () => {
+  renderNav(['/blogs']);
+  const nav = screen.getByRole('navigation');
+  const targets = [...nav.querySelectorAll('a, button')];
+  expect(targets.length).toBeGreaterThanOrEqual(5);
+  for (const el of targets) {
+    const cls = el.getAttribute('class') ?? '';
+    expect(cls, el.textContent ?? '').toMatch(/(^|\s)(min-h-11|size-11)(\s|$)/);
+    expect(cls, el.textContent ?? '').toMatch(/(^|\s)(min-w-11|size-11)(\s|$)/);
+  }
+});

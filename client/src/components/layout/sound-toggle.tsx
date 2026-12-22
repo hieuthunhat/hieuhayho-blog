@@ -18,7 +18,7 @@ export default function SoundToggle({ className }: { className?: string }): JSX.
         if (muted) getSound().unlock();
         setMuted(!muted);
       }}
-      className={cn('inline-flex size-8 items-center justify-center rounded-full text-current opacity-80 transition-[opacity,color] hover:text-sanguine hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine', className)}
+      className={cn('inline-flex size-11 items-center justify-center rounded-full text-current opacity-80 transition-[opacity,color] hover:text-sanguine hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanguine', className)}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
         {/* A quill: feather vane, then the shaft down to the nib. */}

@@ -44,3 +44,8 @@ describe('<SoundToggle />', () => {
     expect(localStorage.getItem(MUTE_KEY)).toBe('0');
   });
 });
+
+it('is a 44px tap target', () => {
+  render(<SoundToggle />);
+  expect(screen.getByRole('button', { name: 'sound on' })).toHaveClass('size-11');
+});
