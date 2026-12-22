@@ -232,3 +232,27 @@ it('the About photo flies to its print by transform: its place in the layout nev
   vi.unstubAllGlobals();
 });
 
+it('on a short phone the prints keep their places when the address bar shows or hides', () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(stubContext());
+  // The stage is at its 680px minimum; the small viewport (100svh) is 600px.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: -1500, width: 375, height: 680, right: 375, bottom: -820 } as DOMRect);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-svh') ? 600 : 0;
+  });
+  const run = () => { for (let i = 0; i < 5 && frames.length; i++) act(() => frames.shift()!(i * 16)); };
+  vi.stubGlobal('innerHeight', 600);
+  const { container } = render(<WorkReveal />);
+  run();
+  const places = () => [...container.querySelectorAll<HTMLElement>('[data-print]')].map((print) => [print.style.width, print.style.transform]);
+  const withBar = places();
+  expect(withBar.length).toBeGreaterThan(0);
+  vi.stubGlobal('innerHeight', 680);
+  act(() => { window.dispatchEvent(new Event('resize')); });
+  run();
+  expect(places()).toEqual(withBar);
+  vi.unstubAllGlobals();
+});
+

@@ -131,6 +131,8 @@ function StaticWord(): JSX.Element {
 export default function WorkReveal(): JSX.Element {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  // 100svh in px: the window's height with the browser bars shown, steady while they slide.
+  const svhRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const carryRef = useRef<HTMLDivElement>(null);
   const rowsRef = useRef<HTMLDivElement>(null);
@@ -189,8 +191,11 @@ export default function WorkReveal(): JSX.Element {
       const p = progressRef.current;
       const { prints, carriedIndex } = stagePrints(stage);
       // On short screens the stage (680px minimum) runs past the bottom of the window:
-      // lay the word and prints out in the part that shows.
-      const visible = Math.min(height, window.innerHeight - (parseFloat(getComputedStyle(stage).top) || 0));
+      // lay the word and prints out in the part that shows. That part is measured against the
+      // small viewport (100svh), not innerHeight, which on a phone grows and shrinks by ~80px as
+      // the address bar hides and shows, and would make the whole stage jump.
+      const small = svhRef.current?.offsetHeight || window.innerHeight;
+      const visible = Math.min(height, small - (parseFloat(getComputedStyle(stage).top) || 0));
       const { box, prints: spots, mobile } = stageLayout(width, visible, prints.length);
 
       // The word's way to the top left, as before: it lines up with the experience rows.
@@ -318,6 +323,7 @@ export default function WorkReveal(): JSX.Element {
   const seamFade = 1 - range(progress, ...T.seamOut);
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="relative text-foreground" style={staticView ? undefined : { height: '300svh' }}>
+      {!staticView && <div ref={svhRef} data-svh aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 h-svh w-0" />}
       <div ref={stageRef} className={staticView ? 'relative isolate px-4 py-16 sm:px-6' : 'sticky top-[var(--nav-h,4rem)] h-[calc(100svh-var(--nav-h,4rem))] min-h-[680px] overflow-hidden'}>
         {staticView ? (
           <div className="mx-auto max-w-[1050px]">
