@@ -94,4 +94,23 @@ describe('RouteArea', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 9000, left: 0, behavior: 'instant' });
     scrollTo.mockRestore();
   });
+
+  it('a scroll that lands as the next page opens is not saved as the offset of the last page', () => {
+    // The new page's own scroll to the top (or the browser clamping a shorter page) fires
+    // before the last page has let go of its listeners.
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(((options: ScrollToOptions) => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: options.top });
+      window.dispatchEvent(new Event('scroll'));
+    }) as typeof window.scrollTo);
+    let go: ReturnType<typeof useNavigate> = () => {};
+    function Grab() { go = useNavigate(); return null; }
+    render(<MemoryRouter initialEntries={['/']}><RouteArea /><Grab /></MemoryRouter>);
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 9000 });
+    window.dispatchEvent(new Event('scroll'));
+    act(() => { go('/blogs'); });
+    expect(window.scrollY).toBe(0);
+    act(() => { go(-1); });
+    expect(window.scrollY).toBe(9000);
+    scrollTo.mockRestore();
+  });
 });

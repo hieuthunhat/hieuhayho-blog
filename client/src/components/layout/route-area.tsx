@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 /** Where the reader was on each page they have visited this session, by history entry. */
@@ -40,11 +40,15 @@ export default function RouteArea(): null {
   }, []);
 
   // Remember where the reader is, for when they come back to this entry with Back.
+  // The entry is switched at commit: a scroll that lands as the next page opens (its jump to
+  // the top, a shorter page clamping) is that page's, never saved over the one just left.
+  const entry = useRef(key);
+  useLayoutEffect(() => { entry.current = key; }, [key]);
   useEffect(() => {
-    const save = () => offsets.set(key, window.scrollY);
+    const save = () => offsets.set(entry.current, window.scrollY);
     window.addEventListener('scroll', save, { passive: true });
     return () => window.removeEventListener('scroll', save);
-  }, [key]);
+  }, []);
 
   // Before paint, so the new page never shows for a frame at the old offset:
   // a hash link goes to its section, Back returns to where the reader was, anything else starts at the top.
