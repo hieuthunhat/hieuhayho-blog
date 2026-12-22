@@ -26,4 +26,17 @@ describe('<NotFound />', () => {
     // Above the line, not beside or under it.
     expect(art!.compareDocumentPosition(screen.getByText(/this page doesn't exist/i)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it('on a phone the line comes first and the labyrinth sits small under it, above the way home', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <NotFound />
+      </MemoryRouter>
+    );
+    const cls = (el: Element) => el.getAttribute('class') ?? '';
+    expect(cls(container.querySelector('svg[data-notebook-stage="labyrinth"]')!)).toMatch(/max-md:order-2/);
+    expect(cls(container.querySelector('svg[data-notebook-stage="labyrinth"]')!)).toMatch(/max-md:max-w-\[200px\]/);
+    expect(cls(screen.getByText(/this page doesn't exist/i))).toMatch(/max-md:order-1/);
+    expect(cls(screen.getByRole('link', { name: /back home/i }))).toMatch(/max-md:order-3/);
+  });
 });

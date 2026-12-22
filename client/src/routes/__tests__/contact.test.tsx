@@ -124,4 +124,17 @@ describe('<Contact />', () => {
     expect(container.querySelector('form')!.contains(art)).toBe(false);
     expect(screen.getByLabelText('Message')).toBeInTheDocument();
   });
+
+  it('on narrow screens the title comes first, with a small drawing under the page header, above the form', () => {
+    const { container } = renderContact();
+    const arts = [...container.querySelectorAll('svg[data-notebook-stage="compass"]')];
+    const narrow = arts.find((art) => /(^|\s)lg:hidden(\s|$)/.test(art.getAttribute('class') ?? ''))!;
+    const wide = arts.find((art) => /(^|\s)max-lg:hidden(\s|$)/.test(art.getAttribute('class') ?? ''))!;
+    expect(arts).toHaveLength(2);
+    const title = screen.getByRole('heading', { level: 1, name: 'Say hello' });
+    expect(title.compareDocumentPosition(narrow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(narrow.compareDocumentPosition(container.querySelector('form')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(narrow.getAttribute('class')).toMatch(/(^|\s)w-28(\s|$)/);
+    expect(wide).toBeDefined();
+  });
 });

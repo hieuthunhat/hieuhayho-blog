@@ -111,7 +111,10 @@ describe('<Blogs />', () => {
     const { container } = renderBlogs();
     const art = container.querySelector('svg[data-notebook-stage="quill"]')!;
     expect(art).toHaveAttribute('aria-hidden', 'true');
-    expect(art.getAttribute('class')).toMatch(/(^|\s)max-md:hidden(\s|$)/);
+    // On a phone it stays, small, under the title: the title first, as on every page.
+    expect(art.getAttribute('class')).not.toMatch(/max-md:hidden/);
+    expect(art.getAttribute('class')).toMatch(/max-md:w-36/);
     expect(art.closest('[data-page-header]')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).compareDocumentPosition(art) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

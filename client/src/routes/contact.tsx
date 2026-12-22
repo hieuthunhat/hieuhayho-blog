@@ -59,16 +59,15 @@ export default function Contact() {
 
   return (
     <section className="relative mx-auto flex max-w-2xl flex-col lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-12">
-      {/* Beside the letter on wide screens, a small vignette above it on narrow ones; never inside the form. */}
-      <NotebookArt
-        stage="compass"
-        className="order-first mx-auto mb-6 w-40 lg:order-last lg:mx-0 lg:mb-0 lg:mt-24 lg:w-full lg:self-start"
-      />
+      {/* Beside the letter on wide screens; on narrow ones a small vignette under the title (below). Never inside the form. */}
+      <NotebookArt stage="compass" className="order-last mt-24 w-full self-start max-lg:hidden" />
       <div className="min-w-0">
         <h1 className="font-display text-6xl font-bold leading-[0.9] text-ink after:mt-2 after:block after:h-[3px] after:w-24 after:rounded-full after:bg-sanguine/75 md:text-7xl">
           Say hello
         </h1>
         <p className="mt-3 text-ink/70">I'll get back within 24h. Booking from June 2026.</p>
+        {/* Every page on a phone: the title first, then its drawing, small. */}
+        <NotebookArt stage="compass" className="mx-auto mt-6 w-28 lg:hidden" />
 
         <form onSubmit={onSubmit} className="mt-10 flex flex-col gap-7">
           <div className="flex flex-col gap-1">

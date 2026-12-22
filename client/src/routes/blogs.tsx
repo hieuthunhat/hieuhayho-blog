@@ -35,7 +35,7 @@ export default function Blogs() {
     <section className="mx-auto max-w-3xl">
       <div data-page-header className="md:grid md:grid-cols-[1fr_220px] md:items-end md:gap-6">
         <PageHeader label="Writing" title="The Notebook" subtitle="Notes on design, code and shipping" />
-        <NotebookArt stage="quill" className="mb-6 w-full max-md:hidden" />
+        <NotebookArt stage="quill" className="mb-6 w-full max-md:mx-auto max-md:-mt-2 max-md:w-36" />
       </div>
 
       {state.status === 'loading' && (
