@@ -37,7 +37,8 @@ export default function PostArticle({ post }: { post: ArticlePost }) {
           <img
             src={post.coverImageUrl}
             alt=""
-            loading="lazy"
+            // The top of the page: wanted at once, ahead of anything below the fold.
+            fetchPriority="high"
             className={cn(DECKLE, 'aspect-[2/1] w-full object-cover')}
           />
           <WaxSeal className="absolute -left-4 -top-4 size-12" />

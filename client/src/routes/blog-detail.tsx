@@ -20,6 +20,7 @@ type State =
 export default function BlogDetail() {
   const { slug } = useParams<{ slug: string }>();
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const missing = state.status === 'not-found';
   useDocumentTitle(state.status === 'ok' ? state.post.title : missing ? 'Post not found' : 'Writing', { noindex: missing });
 
@@ -37,7 +38,7 @@ export default function BlogDetail() {
       .catch((e: ApiError) =>
         setState({ status: 'error', message: e.message ?? 'Failed to load post' })
       );
-  }, [slug]);
+  }, [slug, attempt]);
 
   return (
     <article className="mx-auto max-w-3xl">
@@ -46,12 +47,16 @@ export default function BlogDetail() {
         back to writing
       </Link>
 
+      {/* The shape of a post: meta, title, tags, cover, body. At least a screenful, so the footer
+          stays below the fold until the post arrives instead of jumping down when it does. */}
       {state.status === 'loading' && (
-        <div>
+        <div data-testid="post-loading" className="min-h-[85svh]">
           <Skeleton className="mb-3 h-4 w-1/3" />
-          <Skeleton className="mb-6 h-12 w-3/4" />
+          <Skeleton className="h-12 w-3/4 md:h-14" />
+          <Skeleton className="mt-6 h-4 w-1/4" />
+          <Skeleton className="mx-1 mb-2 mt-8 aspect-[2/1]" />
           <hr className="my-8 border-0 border-t border-dashed border-sepia/30" />
-          {[0, 1, 2, 3].map((i) => (
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} className="mb-3 h-4 w-full" />
           ))}
         </div>
@@ -66,7 +71,18 @@ export default function BlogDetail() {
         </div>
       )}
 
-      {state.status === 'error' && <p className="text-ink/70">{state.message}</p>}
+      {state.status === 'error' && (
+        <div className="flex flex-col items-start gap-3 py-6">
+          <p className="text-ink/70">{state.message}</p>
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="text-sanguine underline decoration-sanguine/50 decoration-2 underline-offset-4 transition-colors hover:decoration-sanguine"
+          >
+            retry
+          </button>
+        </div>
+      )}
 
       {state.status === 'ok' && <PostArticle post={state.post} />}
     </article>

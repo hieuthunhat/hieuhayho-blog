@@ -43,13 +43,15 @@ export default function Blogs() {
       {state.status === 'loading' && (
         <div data-testid="blogs-loading" className={RULED}>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="grid grid-cols-[3.5rem_1fr] gap-x-4 py-6 sm:grid-cols-[4.5rem_1fr]">
+            // The card's grid, cover included, so the list does not jump when the posts arrive.
+            <div key={i} className="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-4 py-6 sm:grid-cols-[4.5rem_1fr_9rem] sm:gap-x-6">
               <Skeleton className="h-8 w-12" />
               <div>
-                <Skeleton className="mb-3 h-8 w-2/3" />
+                <Skeleton className="mb-3 h-10 w-2/3" />
                 <Skeleton className="mb-2 h-4 w-full" />
                 <Skeleton className="h-3 w-1/3" />
               </div>
+              <Skeleton className="col-start-2 aspect-[3/2] w-40 sm:col-start-3 sm:w-full sm:self-start" />
             </div>
           ))}
         </div>

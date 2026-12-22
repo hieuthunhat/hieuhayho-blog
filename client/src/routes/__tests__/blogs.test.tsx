@@ -73,6 +73,13 @@ describe('<Blogs />', () => {
     expect(screen.getByTestId('blogs-loading')).toBeInTheDocument();
   });
 
+  it('each loading entry keeps a place for its cover, where the card pins it', () => {
+    renderBlogs();
+    const covers = screen.getByTestId('blogs-loading').querySelectorAll('[class*="aspect-[3/2]"]');
+    expect(covers).toHaveLength(3);
+    for (const cover of covers) expect(cover.className).toMatch(/sm:col-start-3/);
+  });
+
   it('lists every post as a notebook entry', async () => {
     const { container } = renderBlogs();
     const items = await screen.findAllByRole('listitem');

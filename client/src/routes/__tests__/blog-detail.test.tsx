@@ -8,6 +8,7 @@ vi.mock('@/lib/api', () => ({
 }));
 
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import BlogDetail from '@/routes/blog-detail';
 import { api } from '@/lib/api';
@@ -105,6 +106,33 @@ describe('<BlogDetail />', () => {
     expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     unmount();
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('while loading, holds the room of a post: a cover and a screenful, so the footer does not jump', () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockReturnValue(new Promise(() => {}));
+    renderAt('/blogs/calm-interfaces');
+    const loading = screen.getByTestId('post-loading');
+    expect(loading.className).toMatch(/min-h-\[/);
+    expect(loading.querySelector('[class*="aspect-[2/1]"]')).not.toBeNull();
+  });
+
+  it('a failed load offers a retry that loads the post again', async () => {
+    const get = api.posts.get as ReturnType<typeof vi.fn>;
+    get.mockRejectedValueOnce({ message: 'Network down' }).mockResolvedValueOnce(samplePost);
+    renderAt('/blogs/calm-interfaces');
+    expect(await screen.findByText('Network down')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'retry' }));
+    expect(await screen.findByText(/Fewer colors/)).toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads the cover at once: it is the top of the page, not below the fold', async () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue({ ...samplePost, coverImageUrl: '/c.jpg' });
+    const { container } = renderAt('/blogs/calm-interfaces');
+    await screen.findByText(/Fewer colors/);
+    const img = container.querySelector('img[src="/c.jpg"]')!;
+    expect(img).not.toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('fetchpriority', 'high');
   });
 
   it('ends the post with the quill laid down', async () => {
