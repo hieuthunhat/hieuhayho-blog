@@ -321,8 +321,15 @@ export default function Greeting(): JSX.Element {
               <span className="font-display text-5xl font-bold leading-none sm:text-6xl">{PROMPTS[shownPrompt]}</span>
               {/* Keyboard focus: a hand-drawn underline instead of a box. */}
               <span aria-hidden="true" className="mt-1 h-px w-0 bg-current opacity-60 transition-[width] duration-500 group-hover:w-3/4 group-focus-visible:w-3/4" />
-              <span className="mt-2 text-sm opacity-55">Click, or press Enter</span>
+              <span className="mt-2 text-sm opacity-55">{coarse ? 'Tap' : 'Click, or press Enter'}</span>
             </button>
+          </div>
+        )}
+        {/* Hello is written and the page is free again: say how to go on, until the reader does. */}
+        {!staticMode && state.phase === 'done' && sp === 0 && (
+          <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-[12%] z-10 flex animate-[intro-prompt_1.2s_ease-out_both] flex-col items-center px-6 py-2 text-[#f1dfb4] [text-shadow:0_0_14px_rgba(255,170,80,.5)]">
+            <span className="font-display text-5xl font-bold leading-none sm:text-6xl">Turn the page</span>
+            <span className="mt-2 text-sm opacity-55">{coarse ? 'Swipe up' : 'Scroll, or press ↓'}</span>
           </div>
         )}
         {introPhase && (

@@ -224,6 +224,46 @@ describe('candle intro', () => {
     }
   });
 
+  it('once Hello is written, a cue says to turn the page, and goes once the reader scrolls', () => {
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const { rerender } = render(<Greeting />);
+      unroll(frame);
+      expect(screen.queryByText('Turn the page')).toBeNull();
+      act(() => { vi.advanceTimersByTime(HELLO_DONE * 1000 + 200); });
+      expect(screen.getByText('Turn the page')).toBeInTheDocument();
+      expect(screen.getByText('Scroll, or press ↓')).toBeInTheDocument();
+      progress.mockReturnValue(0.02);
+      rerender(<Greeting />);
+      expect(screen.queryByText('Turn the page')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('on a touch screen the prompts say tap and swipe, not click and press', () => {
+    vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
+      matches: query === '(pointer: coarse)',
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+    vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
+    const frame = manualFrames();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      render(<Greeting />);
+      frame(1300);
+      expect(screen.getByText('Tap')).toBeInTheDocument();
+      expect(screen.queryByText('Click, or press Enter')).toBeNull();
+      unroll(frame);
+      act(() => { vi.advanceTimersByTime(HELLO_DONE * 1000 + 200); });
+      expect(screen.getByText('Swipe up')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('scrolling before the first press skips to the end state, silently', () => {
     const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0);
     const frame = manualFrames();
