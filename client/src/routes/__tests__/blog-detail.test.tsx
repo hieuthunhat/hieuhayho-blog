@@ -88,6 +88,25 @@ describe('<BlogDetail />', () => {
     await waitFor(() => expect(screen.getByText(/Post not found/i)).toBeInTheDocument());
   });
 
+  it('names the tab after the post', async () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue(samplePost);
+    const { unmount } = renderAt('/blogs/calm-interfaces');
+    await waitFor(() => expect(document.title).toBe('On building calm interfaces — hieu.dev'));
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+    unmount();
+    expect(document.title).toBe('hieu.dev');
+  });
+
+  it('a missing post names the tab, has a page heading and keeps out of search results', async () => {
+    (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    const { unmount } = renderAt('/blogs/nope');
+    await screen.findByRole('heading', { level: 1, name: /post not found/i });
+    expect(document.title).toBe('Post not found — hieu.dev');
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    unmount();
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
   it('ends the post with the quill laid down', async () => {
     (api.posts.get as ReturnType<typeof vi.fn>).mockResolvedValue(samplePost);
     const { container } = renderAt('/blogs/calm-interfaces');

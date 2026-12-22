@@ -39,4 +39,17 @@ describe('<NotFound />', () => {
     expect(cls(screen.getByText(/this page doesn't exist/i))).toMatch(/max-md:order-1/);
     expect(cls(screen.getByRole('link', { name: /back home/i }))).toMatch(/max-md:order-3/);
   });
+
+  it('names the tab, keeps out of search results and has a page heading', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <NotFound />
+      </MemoryRouter>
+    );
+    expect(document.title).toBe('Page not found — hieu.dev');
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    expect(screen.getByRole('heading', { level: 1, name: /this page doesn't exist/i })).toBeInTheDocument();
+    unmount();
+    expect(document.title).toBe('hieu.dev');
+  });
 });

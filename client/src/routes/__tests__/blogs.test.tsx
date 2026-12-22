@@ -63,6 +63,11 @@ describe('<Blogs />', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'The Notebook' })).toHaveClass('font-display');
   });
 
+  it('names the tab Writing', () => {
+    renderBlogs();
+    expect(document.title).toBe('Writing — hieu.dev');
+  });
+
   it('shows a loading state initially', () => {
     renderBlogs();
     expect(screen.getByTestId('blogs-loading')).toBeInTheDocument();

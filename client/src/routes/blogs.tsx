@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import PostCard from '@/components/blog/post-card';
 import { PageHeader } from '@/components/layout/page-header';
 import NotebookArt from '@/components/home/notebook-art';
+import { useDocumentTitle } from '@/lib/use-document-title';
 
 type State =
   | { status: 'loading' }
@@ -16,6 +17,7 @@ const RULED = 'divide-y divide-dashed divide-sepia/30';
 
 export default function Blogs() {
   const [state, setState] = useState<State>({ status: 'loading' });
+  useDocumentTitle('Writing');
 
   const load = () => {
     setState({ status: 'loading' });
