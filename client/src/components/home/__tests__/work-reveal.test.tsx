@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { api } from '@/lib/api';
+import { resetIntroCache } from '@/lib/use-intro';
 import { defaultIntro } from '@/content/default-intro';
 import { experience } from '@/content/experience';
 import { seedProjects } from '@/content/seed-projects';
@@ -11,6 +12,7 @@ vi.mock('@/lib/api', () => ({ api: { projects: { list: vi.fn() }, intro: { get: 
 
 beforeEach(() => {
   resetProjectsCache();
+  resetIntroCache();
   vi.mocked(api.projects.list).mockClear();
   vi.mocked(api.intro.get).mockClear();
   vi.mocked(api.projects.list).mockResolvedValue(seedProjects);

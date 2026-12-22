@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { defaultIntro } from '@/content/default-intro';
 import { api } from '@/lib/api';
+import { resetIntroCache } from '@/lib/use-intro';
 import type { Intro } from '@/lib/types';
 import * as scrollStage from '@/lib/scroll-stage';
 import { getSound, resetSoundForTests } from '@/lib/sound';
@@ -14,6 +15,7 @@ import { capFirst } from '@/lib/cap-first';
 vi.mock('@/lib/api', () => ({ api: { intro: { get: vi.fn().mockResolvedValue(null) } } }));
 
 beforeEach(() => {
+  resetIntroCache();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   introSession.done = false;
   resetSoundForTests();

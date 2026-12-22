@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { resetProjectsCache } from '@/lib/use-projects';
+import { resetIntroCache } from '@/lib/use-intro';
 import { getSound } from '@/lib/sound';
 import Home from '../home';
 
@@ -14,6 +15,7 @@ vi.mock('@/lib/api', () => ({
 
 beforeEach(() => {
   resetProjectsCache();
+  resetIntroCache();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.stubGlobal('matchMedia', vi.fn(() => ({
     matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),

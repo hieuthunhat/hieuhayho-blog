@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { StateMessage } from '@/components/admin/admin-states';
 import ImageUploader from '@/components/admin/image-uploader';
 import { defaultIntro } from '@/content/default-intro';
+import { resetIntroCache } from '@/lib/use-intro';
 import { api } from '@/lib/api';
 import type { IntroInput, IntroSlide, IntroStat } from '@/lib/types';
 
@@ -89,6 +90,8 @@ function IntroForm({ initial }: { initial: IntroInput }) {
         })),
         stats: stats.map((s) => ({ label: s.label.trim(), value: s.value.trim() })),
       });
+      // Home caches the intro for the page load; the next visit reads what was just saved.
+      resetIntroCache();
       toast.success('Saved');
     } catch (e) {
       toast.error((e as { message?: string }).message ?? 'Save failed');

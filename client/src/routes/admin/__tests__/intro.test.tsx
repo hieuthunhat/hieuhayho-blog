@@ -1,11 +1,11 @@
 import { vi, beforeEach } from 'vitest';
 
 vi.mock('@/lib/api', () => ({
-  api: { admin: { intro: { get: vi.fn(), update: vi.fn() } } },
+  api: { intro: { get: vi.fn() }, admin: { intro: { get: vi.fn(), update: vi.fn() } } },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-import { render, screen } from '@testing-library/react';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -13,6 +13,7 @@ import AdminIntro from '@/routes/admin/intro';
 import { api } from '@/lib/api';
 import { defaultIntro } from '@/content/default-intro';
 import type { Intro } from '@/lib/types';
+import { resetIntroCache, useIntro } from '@/lib/use-intro';
 
 const stored: Intro = {
   slides: [
@@ -30,7 +31,10 @@ const renderPage = () =>
     </MemoryRouter>
   );
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  resetIntroCache();
+});
 
 describe('/admin/intro', () => {
   it('loads the saved intro into the form, one label and body per slide', async () => {
@@ -80,6 +84,24 @@ describe('/admin/intro', () => {
       stats: [{ label: 'rating', value: '4.9★' }],
     });
     expect(toast.success).toHaveBeenCalledWith('Saved');
+  });
+
+  it('after a save, home reads the new intro instead of the one cached on this page load', async () => {
+    vi.mocked(api.intro.get).mockResolvedValue(stored);
+    const before = renderHook(useIntro);
+    await waitFor(() => expect(before.result.current).toBe(stored));
+    before.unmount();
+
+    vi.mocked(api.admin.intro.get).mockResolvedValue(stored);
+    vi.mocked(api.admin.intro.update).mockResolvedValue(stored);
+    renderPage();
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'save' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Saved'));
+
+    const edited = { ...stored, stats: [] };
+    vi.mocked(api.intro.get).mockResolvedValue(edited);
+    const after = renderHook(useIntro);
+    await waitFor(() => expect(after.result.current).toBe(edited));
   });
 
   it('shows the API message when saving fails', async () => {
