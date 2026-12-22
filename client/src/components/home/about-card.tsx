@@ -67,7 +67,22 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
   const previous = useRef(active);
   const [transition, setTransition] = useState({ from: active, to: active, elapsed: SLIDE_MS });
   const [pill, setPill] = useState({ left: 4, width: 0 });
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
   const slide = intro.slides[active];
+
+  // On a short phone the text scrolls inside the panel: fade its foot only while there is more below.
+  const measureMore = () => {
+    const panel = panelRef.current;
+    if (panel) setMore(panel.scrollHeight - panel.clientHeight - panel.scrollTop > 4);
+  };
+  useLayoutEffect(() => {
+    if (panelRef.current) panelRef.current.scrollTop = 0;
+    measureMore();
+    const observer = typeof ResizeObserver === 'undefined' || !panelRef.current ? null : new ResizeObserver(measureMore);
+    if (panelRef.current) observer?.observe(panelRef.current);
+    return () => observer?.disconnect();
+  }, [active]);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -143,12 +158,16 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
             <div aria-hidden className="mb-4 flex max-w-[260px] gap-1.5">
               {intro.slides.map((_, index) => <span key={index} className="h-px flex-1 overflow-hidden bg-ink/20"><span data-rail-fill className="block h-full bg-sanguine" style={{ width: `${(index < active ? 1 : index === active ? clamp(railProgress) : 0) * 100}%` }} /></span>)}
             </div>
-            <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className={cn('text-[15px] leading-[1.6] text-muted-foreground md:min-h-[11.2em] md:text-lg', !reduced && 'max-md:h-[9.6em] max-md:overflow-hidden max-md:[mask-image:linear-gradient(#000_80%,transparent)]')}>
-              <div style={{ opacity: textOpacity, transform: `translateX(${textOffset}px)`, filter: `blur(${(1 - textOpacity) * 6}px)` }}><Body body={(outgoing ? intro.slides[transition.from] : slide)?.body ?? ''} /></div>
+            {/* As tall as the longest slide (every body sits in it unseen), so the card does not jump between slides.
+                On a phone the pinned stage is one screen: when the text would push the card past it, the text scrolls here. */}
+            <div ref={panelRef} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} data-more={more ? '' : undefined} onScroll={measureMore}
+              className={cn('grid text-[15px] leading-[1.6] text-muted-foreground md:min-h-[11.2em] md:text-lg', !reduced && 'max-md:max-h-[max(6.4em,calc(100svh-610px))] max-md:overflow-y-auto max-md:data-more:[mask-image:linear-gradient(#000_75%,transparent)] max-md:[@media(max-height:760px)]:max-h-[max(6.4em,calc(100svh-540px))]')}>
+              {intro.slides.map((item, index) => <div key={index} data-body-sizer aria-hidden="true" className="invisible [grid-area:1/1]"><Body body={item.body} /></div>)}
+              <div className="[grid-area:1/1]" style={{ opacity: textOpacity, transform: `translateX(${textOffset}px)`, filter: `blur(${(1 - textOpacity) * 6}px)` }}><Body body={(outgoing ? intro.slides[transition.from] : slide)?.body ?? ''} /></div>
             </div>
           </div>
           <figure className="min-w-0 max-md:-order-1">
-            <div ref={photoRef} className="relative aspect-video overflow-hidden border border-ink/70 bg-secondary outline outline-1 outline-offset-[3px] outline-ink/30 md:aspect-[4/3]">
+            <div ref={photoRef} className="relative aspect-video overflow-hidden max-md:[@media(max-height:760px)]:aspect-[21/9] border border-ink/70 bg-secondary outline outline-1 outline-offset-[3px] outline-ink/30 md:aspect-[4/3]">
               {intro.slides.map((item, index) => item.image && <img key={index} src={item.image} alt="" decoding="async" data-carry-source={index === active && !reduced ? '' : undefined} data-carry-src={index === active && !reduced ? item.image : undefined} className="absolute inset-0 h-full w-full object-cover" style={{
                 opacity: index === active || moving && index === transition.from ? 1 : 0,
                 zIndex: index === active ? 2 : moving && index === transition.from ? 1 : 0,
@@ -160,7 +179,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
           </figure>
         </div>
         {intro.stats.length > 0 && <ul aria-label="at a glance" className="-mx-6 -mb-6 grid grid-cols-2 border-t md:grid-cols-4" style={{ opacity: reveal }}>
-          {intro.stats.map((stat, index) => <li key={`${index}-${stat.value}`} className="min-w-0 border-l px-6 py-3 first:border-l-0 max-md:[&:nth-child(odd)]:border-l-0 max-md:[&:nth-child(n+3)]:border-t md:py-4">
+          {intro.stats.map((stat, index) => <li key={`${index}-${stat.value}`} className="min-w-0 border-l px-6 py-3 first:border-l-0 max-md:[&:nth-child(odd)]:border-l-0 max-md:[&:nth-child(n+3)]:border-t max-md:[@media(max-height:760px)]:py-2 md:py-4">
             <StatValue value={stat.value} revealed={revealProgress >= 1} reduced={reduced} />
             <span className="text-xs text-muted-foreground">{capFirst(stat.label)}</span>
           </li>)}

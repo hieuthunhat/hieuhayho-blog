@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
+
+// Text in an unseen sizer (about-card.tsx: every slide's body, only to hold the panel's height) is not content.
+configure({ defaultIgnore: 'script, style, [data-body-sizer], [data-body-sizer] *' });
 
 afterEach(() => {
   cleanup();

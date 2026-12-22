@@ -29,6 +29,33 @@ describe('AboutCard', () => {
     fireEvent.keyDown(screen.getAllByRole('tab')[0], { key: 'ArrowRight' });
     expect(onSelect).toHaveBeenLastCalledWith(1);
   });
+  it('on phones the text is never cut: the panel is as tall as the longest slide, and scrolls when the screen is short', () => {
+    const { rerender } = render(<AboutCard {...props} active={0} />);
+    const panel = screen.getByRole('tabpanel');
+    expect(panel.className).not.toMatch(/max-md:h-\[|max-md:overflow-hidden/);
+    expect(panel.className).toMatch(/max-md:overflow-y-auto/);
+    // Every slide's text sits in the panel unseen, so its height is the longest one's and does not jump between slides.
+    const sizers = panel.querySelectorAll('[data-body-sizer]');
+    expect(sizers).toHaveLength(defaultIntro.slides.length);
+    sizers.forEach(sizer => { expect(sizer).toHaveAttribute('aria-hidden', 'true'); expect(sizer.className).toMatch(/invisible/); });
+    rerender(<AboutCard {...props} active={2} />);
+    expect(screen.getByRole('tabpanel').querySelectorAll('[data-body-sizer]')).toHaveLength(defaultIntro.slides.length);
+  });
+  it('fades the foot of the panel only while there is more text below', () => {
+    render(<AboutCard {...props} />);
+    const panel = screen.getByRole('tabpanel');
+    const box = (scrollTop: number) => {
+      Object.defineProperty(panel, 'scrollHeight', { configurable: true, value: 210 });
+      Object.defineProperty(panel, 'clientHeight', { configurable: true, value: 120 });
+      panel.scrollTop = scrollTop;
+      fireEvent.scroll(panel);
+    };
+    expect(panel).not.toHaveAttribute('data-more');
+    box(0);
+    expect(panel).toHaveAttribute('data-more');
+    box(90);
+    expect(panel).not.toHaveAttribute('data-more');
+  });
   it('counter reads 02 / 03', () => {
     render(<AboutCard {...props} active={1} />);
     expect(screen.getByText('02 / 03')).toBeInTheDocument();
