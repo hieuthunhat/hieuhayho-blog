@@ -581,6 +581,9 @@ function makeGrain(): HTMLCanvasElement | null {
   return tile;
 }
 
+// A phone's 3x screen shows the scene no sharper than 2x (a dim, soft-lit room), but costs 2.25x the pixels every frame.
+const pixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
+
 /** Seconds since mount and the two presses drive the scene; scroll drives the hand-off. */
 export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; draw(s: SceneState): void; dispose?(): void } | null {
   const ctx = canvas.getContext('2d');
@@ -599,7 +602,7 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
 
   function paint() {
     if (!deskCtx || !sheetCtx) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = pixelRatio();
     desk.width = Math.round(L.W * dpr); desk.height = Math.round(L.H * dpr);
     deskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     paintDesk(deskCtx, L);
@@ -618,7 +621,7 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
   function resize() {
     if (!ctx) return;
     const W = Math.max(1, canvas.clientWidth), H = Math.max(1, canvas.clientHeight);
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = pixelRatio();
     // Phones fire resize when the address bar slides; if nothing changed, keep what is painted.
     if (`${W}x${H}@${dpr}` === size) return;
     size = `${W}x${H}@${dpr}`;
@@ -642,6 +645,19 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
     const unroll = open === null ? 0 : ease(range(open, TIMING.unroll[0], TIMING.unroll[1]));
     const write = open === null ? 0 : range(open, TIMING.write[0], TIMING.write[1]);
     const zoomIn = clamp(s.zoomIn);
+    // The last of the dive settles onto the page's own paper, so the hand-off has no seam:
+    // the same tile at the same scale, from the viewport's corner (globals.css, body::before).
+    const settle = range(zoomIn, 0.6, 1);
+    const paperOver = () => {
+      ctx.save();
+      ctx.globalAlpha = ease(settle);
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, W, H);
+      if (pagePaper) { ctx.fillStyle = pagePaper; ctx.fillRect(0, 0, W, H); }
+      ctx.restore();
+    };
+    // Once the paper covers it all, nothing under it would show.
+    if (settle >= 1) { paperOver(); return; }
 
     // Camera: from the whole desk to the open paper, then (scrolling) into the paper itself.
     const paper = { x: scroll.x + scroll.w / 2, y: scroll.y + scroll.h / 2 };
@@ -739,17 +755,7 @@ export function createCandleScene(canvas: HTMLCanvasElement): { resize(): void; 
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
-    // The last of the dive settles onto the page's own paper, so the hand-off has no seam:
-    // the same tile at the same scale, from the viewport's corner (globals.css, body::before).
-    const settle = range(zoomIn, 0.6, 1);
-    if (settle > 0) {
-      ctx.save();
-      ctx.globalAlpha = ease(settle);
-      ctx.fillStyle = PAPER;
-      ctx.fillRect(0, 0, W, H);
-      if (pagePaper) { ctx.fillStyle = pagePaper; ctx.fillRect(0, 0, W, H); }
-      ctx.restore();
-    }
+    if (settle > 0) paperOver();
   }
 
   resize();

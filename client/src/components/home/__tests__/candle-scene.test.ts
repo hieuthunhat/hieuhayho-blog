@@ -80,6 +80,25 @@ describe('createCandleScene', () => {
     expect(create.mock.calls.filter(([tag]) => tag === 'canvas').length).toBe(afterBuild);
   });
 
+  it('paints at most 2 device pixels per CSS pixel: a 3x phone gains nothing visible, and pays 2.25x the raster', () => {
+    vi.stubGlobal('devicePixelRatio', 3);
+    const el = canvas();
+    createCandleScene(el);
+    expect(el.width).toBe(1440 * 2);
+    expect(el.height).toBe(900 * 2);
+    vi.unstubAllGlobals();
+  });
+
+  it('once the paper of the page covers the screen, draws only the paper', () => {
+    const scene = createCandleScene(canvas())!;
+    rec.calls.length = 0;
+    scene.draw({ t: 9, lit: 9, open: HELLO_DONE, zoomIn: 1 });
+    expect(rec.count('fillRect')).toBeGreaterThan(0);
+    expect(rec.count('drawImage')).toBe(0);
+    expect(rec.count('stroke')).toBe(0);
+    expect(rec.count('createRadialGradient')).toBe(0);
+  });
+
   it('draws the end state still, without asking the clock', () => {
     const scene = createCandleScene(canvas())!;
     const now = vi.spyOn(performance, 'now');
