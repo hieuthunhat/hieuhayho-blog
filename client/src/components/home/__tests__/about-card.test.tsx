@@ -98,3 +98,13 @@ it('the slide arrows are 44px tap targets that take no more room in the header',
     expect(arrow).toHaveClass('min-h-11', 'min-w-11', '-my-2');
   }
 });
+
+it('the tab underline slides by transform, not by left and width', () => {
+  const { container } = render(<AboutCard {...props} />);
+  const pill = container.querySelector<HTMLElement>('[role="tablist"] > span[aria-hidden]')!;
+  expect(pill.style.left).toBe('');
+  expect(pill.style.width).toBe('');
+  expect(pill.style.transform).toMatch(/translateX\(.+\) scaleX\(.+\)/);
+  expect(pill.className).toMatch(/transition-transform/);
+});
+

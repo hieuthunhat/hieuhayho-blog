@@ -83,6 +83,8 @@ export default function Greeting(): JSX.Element {
   const railProgress = staticMode ? 1 : clamp(stretches - active);
   const morph = ease(range(sp, 0.5, 0.7));
   const curtain = ease(range(sp, 0.72, 0.82));
+  const sheetX = frame.width ? lerp(1, frame.photoWidth / frame.width, morph) : 1;
+  const sheetY = frame.height ? lerp(1, frame.photoHeight / frame.height, morph) : 1;
   const onScreen = !staticMode && sp < 0.22;
 
   // Every phase change goes through here: the ref is updated at once (a double press sees it),
@@ -353,13 +355,15 @@ export default function Greeting(): JSX.Element {
             revealProgress={staticMode ? 1 : ease(range(sp, 0.62, 0.76))} photoRef={photoRef} />}
         </div>
         {!staticMode && <>
-          {/* A sheet of the same paper: it fills the screen, then shrinks into the portrait slot. */}
-          <div aria-hidden="true" className="pointer-events-none absolute z-20 bg-paper" style={{
+          {/* A sheet of the same paper: it fills the screen, then shrinks into the portrait slot.
+              Its box stays the stage's; only the transform moves it, so a scroll step costs no layout.
+              The radius and the hairline are divided by the scale so they land at 10px and 1px. */}
+          <div aria-hidden="true" data-cover-sheet className="pointer-events-none absolute z-20 bg-paper" style={{
             opacity: sp >= 0.2 && curtain < 1 ? 1 : 0,
-            left: lerp(0, frame.x, morph), top: lerp(0, frame.y, morph),
-            width: lerp(frame.width, frame.photoWidth, morph), height: lerp(frame.height, frame.photoHeight, morph),
-            borderRadius: 10 * morph, clipPath: `inset(0 0 ${curtain * 100}% 0)`,
-            boxShadow: `inset 0 0 0 1px rgba(${INK_RGB},${0.35 * morph})`,
+            left: 0, top: 0, width: frame.width, height: frame.height, transformOrigin: '0 0',
+            transform: `translate(${lerp(0, frame.x, morph)}px, ${lerp(0, frame.y, morph)}px) scale(${sheetX}, ${sheetY})`,
+            borderRadius: `${10 * morph / sheetX}px / ${10 * morph / sheetY}px`, clipPath: `inset(0 0 ${curtain * 100}% 0)`,
+            border: `solid rgba(${INK_RGB},${0.35 * morph})`, borderWidth: `${1 / sheetY}px ${1 / sheetX}px`,
           }} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden text-ink [container-type:size]" style={{
             opacity: range(sp, 0.19, 0.21) * (1 - range(sp, 0.6, 0.7)), transformOrigin: '0 0',

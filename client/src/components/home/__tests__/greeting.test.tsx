@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { defaultIntro } from '@/content/default-intro';
 import { api } from '@/lib/api';
@@ -340,6 +340,28 @@ describe('candle intro', () => {
     expect(document.documentElement.dataset.pageTone).toBeUndefined();
     expect(document.documentElement.dataset.homeIntro).toBeUndefined();
     expect(sound.unlock).not.toHaveBeenCalled();
+  });
+
+  it('the paper sheet shrinks into the portrait slot by transform: its box never changes, so no layout per frame', async () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const cls = this.getAttribute('class') ?? '';
+      if (/(^|\s)sticky(\s|$)/.test(cls)) return { left: 0, top: 0, width: 400, height: 800 } as DOMRect;
+      if (/aspect-video/.test(cls)) return { left: 20, top: 100, width: 300, height: 200 } as DOMRect;
+      return { left: 0, top: 0, width: 0, height: 0 } as DOMRect;
+    });
+    const progress = vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.4 * 0.6);
+    const { container, rerender } = render(<Greeting />);
+    const sheet = () => container.querySelector<HTMLElement>('[data-cover-sheet]')!;
+    await waitFor(() => expect(sheet().style.transform).toMatch(/scale\(/));
+    const box = (el: HTMLElement) => [el.style.left, el.style.top, el.style.width, el.style.height];
+    const mid = { box: box(sheet()), transform: sheet().style.transform };
+    expect(mid.box).toEqual(['0px', '0px', '400px', '800px']);
+    progress.mockReturnValue(0.4 * 0.7);
+    rerender(<Greeting />);
+    expect(box(sheet())).toEqual(mid.box);
+    expect(sheet().style.transform).not.toBe(mid.transform);
+    // Fully shrunk, it sits exactly on the slot: 300x200 at (20, 100).
+    expect(sheet().style.transform).toBe('translate(20px, 100px) scale(0.75, 0.25)');
   });
 
   it('writes the panel in ink on paper, not white on blue', () => {

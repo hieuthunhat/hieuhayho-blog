@@ -228,9 +228,12 @@ export default function WorkReveal(): JSX.Element {
         const t = ease(arrival);
         // The photo inside the print: its paper border is 8px, its caption below.
         const to = { x: landing.x + 8, y: landing.y + 8, w: landing.w - 16, h: (landing.w - 16) * 0.75 };
+        // Moved by transform from the top left corner, so its place in the layout never changes;
+        // the size stays width and height, as a scale would stretch the photo between the two shapes.
+        const x = lerp(from.left, to.x + sr.left, t);
+        const y = lerp(from.top, to.y + sr.top, t) + Math.sin(arrival * Math.PI) * 40;
         Object.assign(overlay.style, {
-          left: `${lerp(from.left, to.x + sr.left, t)}px`,
-          top: `${lerp(from.top, to.y + sr.top, t) + Math.sin(arrival * Math.PI) * 40}px`,
+          transform: `translate(${x}px, ${y}px)`,
           width: `${lerp(from.width, to.w, t)}px`, height: `${lerp(from.height, to.h, t)}px`,
           borderRadius: `${lerp(0, 2, t)}px`, backgroundImage: `url(${JSON.stringify(carriedSrc)})`,
         });
@@ -281,7 +284,8 @@ export default function WorkReveal(): JSX.Element {
         drawQuill(ctx, qx, qy, -0.75, len);
       }
 
-      rows.style.top = `${rowsTop - shift}px`;
+      // A transform, not `top`: the rows move every scroll frame, and top would lay them out again.
+      rows.style.transform = `translateY(${rowsTop - shift}px)`;
       rows.querySelectorAll<HTMLElement>('[data-experience-row]').forEach((row, index) => {
         const reveal = ease(range(p, 0.46 + index * 0.05, 0.58 + index * 0.05));
         row.style.opacity = String(reveal);
@@ -303,7 +307,7 @@ export default function WorkReveal(): JSX.Element {
       window.removeEventListener('resize', schedule);
       restoreSource();
       overlay.style.opacity = '0';
-      rows.style.top = '';
+      rows.style.transform = '';
       rows.querySelectorAll<HTMLElement>('[data-experience-row]').forEach((row) => {
         row.style.opacity = '';
         row.style.transform = '';
@@ -341,8 +345,8 @@ export default function WorkReveal(): JSX.Element {
         {staticView && <WorkPrints items={items} layout="static" />}
         {!staticView && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />}
         {!staticView && <WorkPrints items={items} layout="stage" />}
-        {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed z-50 bg-primary bg-cover bg-center opacity-0" />}
-        <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 sm:inset-x-6 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
+        {!staticView && <div ref={carryRef} data-work-carry aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50 bg-primary bg-cover bg-center opacity-0" />}
+        <div ref={rowsRef} className={`${staticView ? 'mx-auto max-w-[1050px]' : 'absolute inset-x-4 top-0 sm:inset-x-6 mx-auto max-w-[1050px]'} ${EXP_ART_ROOM}`}>
           <h3 data-experience-row className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 bg-sanguine" aria-hidden="true" />03 — Experience</h3>
           <ol>
             {experience.map((row) => (

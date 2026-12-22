@@ -152,7 +152,7 @@ export default function AboutCard({ intro, active, onSelect, railProgress, revea
               const focused = Number((event.target as HTMLElement).closest('[data-slide-index]')?.getAttribute('data-slide-index') ?? active);
               select(focused + (event.key === 'ArrowRight' ? 1 : -1), true);
             }}>
-              <span aria-hidden className="absolute bottom-0 h-[2px] bg-sanguine transition-[left,width] duration-400 motion-reduce:transition-none" style={{ left: pill.left, width: pill.width, transitionTimingFunction: 'cubic-bezier(.6,0,.2,1)' }} />
+              <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-px origin-left bg-sanguine transition-transform duration-400 motion-reduce:transition-none" style={{ transform: `translateX(${pill.left}px) scaleX(${pill.width})`, transitionTimingFunction: 'cubic-bezier(.6,0,.2,1)' }} />
               {intro.slides.map((item, index) => <button key={index} id={`${id}-tab-${index}`} data-slide-index={index} type="button" role="tab" aria-selected={index === active} aria-controls={`${id}-panel`} tabIndex={index === active ? 0 : -1} onClick={() => select(index)} className={cn('relative shrink-0 px-2.5 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-sanguine md:px-3.5 md:text-sm', index === active ? 'text-foreground' : 'text-muted-foreground')}><span className="mr-1.5 text-[11px] text-sanguine">{pad(index + 1)}</span>{capFirst(item.label)}</button>)}
             </div>
             <div aria-hidden className="mb-4 flex max-w-[260px] gap-1.5">

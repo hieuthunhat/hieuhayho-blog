@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { api } from '@/lib/api';
 import { resetIntroCache } from '@/lib/use-intro';
 import { defaultIntro } from '@/content/default-intro';
@@ -196,3 +196,39 @@ it('the prints wait until the stage nears the screen', async () => {
   for (const img of container.querySelectorAll('[data-work-prints] img')) expect(img).not.toHaveAttribute('src');
   vi.unstubAllGlobals();
 });
+
+it('the experience rows rise by transform, never by top: no layout per scroll frame', () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(stubContext());
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: -2000, width: 400, height: 800, right: 400, bottom: 800 } as DOMRect);
+  const { container } = render(<WorkReveal />);
+  for (let i = 0; i < 5 && frames.length; i++) act(() => frames.shift()!(i * 16));
+  const rows = container.querySelector<HTMLElement>('[data-experience-row]')!.parentElement!;
+  expect(rows.style.top).toBe('');
+  expect(rows.style.transform).toMatch(/^translateY\(-?[\d.]+px\)$/);
+  vi.unstubAllGlobals();
+});
+
+it('the About photo flies to its print by transform: its place in the layout never moves', () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(stubContext());
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 300, width: 400, height: 800, right: 400, bottom: 1100 } as DOMRect);
+  const source = document.createElement('div');
+  source.dataset.carrySource = '';
+  source.dataset.carrySrc = '/intro/reading.jpg';
+  document.body.append(source);
+  const { container } = render(<WorkReveal />);
+  for (let i = 0; i < 5 && frames.length; i++) act(() => frames.shift()!(i * 16));
+  const overlay = container.querySelector<HTMLElement>('[data-work-carry]')!;
+  expect(overlay.style.opacity).not.toBe('0');
+  expect(overlay.style.left).toBe('');
+  expect(overlay.style.top).toBe('');
+  expect(overlay.style.transform).toMatch(/^translate\(/);
+  source.remove();
+  vi.unstubAllGlobals();
+});
+
