@@ -30,7 +30,7 @@ export default function App() {
         <RouteArea />
         <SheetThread />
         <Nav />
-        <main className="mx-auto max-w-7xl px-6 pb-16 sm:px-8 pt-4 in-data-[layout=full]:max-w-none in-data-[layout=full]:p-0">
+        <main className="mx-auto max-w-7xl px-6 pb-16 sm:px-8 pt-4 in-data-[layout=full]:max-w-none in-data-[layout=full]:p-0!">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/blogs" element={<Blogs />} />
