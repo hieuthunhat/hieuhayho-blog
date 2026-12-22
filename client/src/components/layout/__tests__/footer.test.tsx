@@ -67,9 +67,9 @@ describe('Footer (the contact sheet)', () => {
     const nav = strip(container).getByRole('navigation', { name: 'pages' });
     const pages = within(nav);
     expect(pages.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(pages.getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blogs');
+    expect(pages.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/blogs');
     expect(pages.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-    expect(nav.textContent).toMatch(/I\.\s*Home\s*II\.\s*Blog\s*III\.\s*Contact\s*IV\.\s*Projects — soon/);
+    expect(nav.textContent).toMatch(/I\.\s*Home\s*II\.\s*Writing\s*III\.\s*Contact\s*IV\.\s*Projects — soon/);
     expect(pages.getByText('Projects').closest('a')).toBeNull();
     expect(pages.getByText('soon')).toBeInTheDocument();
   });

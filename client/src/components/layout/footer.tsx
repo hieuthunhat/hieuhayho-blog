@@ -78,7 +78,7 @@ function ContactSheet() {
             <nav aria-label="pages">
               <ol className="m-0 list-none p-0 leading-snug">
                 <Note n="I"><Link to="/" className={link}>Home</Link></Note>
-                <Note n="II"><Link to="/blogs" className={link}>Blog</Link></Note>
+                <Note n="II"><Link to="/blogs" className={link}>Writing</Link></Note>
                 <Note n="III"><Link to="/contact" className={link}>Contact</Link></Note>
                 <Note n="IV">
                   <span className="opacity-60" title="Coming later">

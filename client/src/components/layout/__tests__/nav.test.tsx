@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/lib/auth-provider';
 import Nav from '@/components/layout/nav';
 import { beforeEach, vi } from 'vitest';
@@ -41,6 +41,8 @@ describe('<Nav />', () => {
   it('renders three nav links: work, writing, contact', () => {
     renderNav();
     expect(screen.getByRole('link', { name: 'Work' })).toBeInTheDocument();
+    // The projects chapter (04 — Work), reached without reloading the site.
+    expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#chapter-work');
     expect(screen.getByRole('link', { name: 'Writing' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Contact' })).toBeInTheDocument();
   });
@@ -81,4 +83,19 @@ describe('<Nav />', () => {
     expect(screen.queryByRole('link', { name: /unread message/ })).not.toBeInTheDocument();
     expect(api.admin.messages.unreadCount).not.toHaveBeenCalled();
   });
+});
+
+it('takes Work to the projects chapter in place, without reloading the site', () => {
+  let where = '';
+  function Where() { const l = useLocation(); where = l.pathname + l.hash; return null; }
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/blogs']}>
+        <Nav />
+        <Where />
+      </MemoryRouter>
+    </AuthProvider>
+  );
+  fireEvent.click(screen.getByRole('link', { name: 'Work' }));
+  expect(where).toBe('/#chapter-work');
 });

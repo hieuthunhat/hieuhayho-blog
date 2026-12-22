@@ -6,7 +6,7 @@ import { useGestureUnlock } from '@/lib/sound';
 import SoundToggle from './sound-toggle';
 
 const baseLinks = [
-  { to: '/#work', label: 'Work' },
+  { to: '/#chapter-work', label: 'Work' },
   { to: '/blogs', label: 'Writing' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -41,9 +41,10 @@ export default function Nav() {
             if (isAnchor) {
               return (
                 <li key={l.label}>
-                  <a href={l.to} className={LINK}>
+                  {/* A router link: a plain <a> reloads the site and lands back on the intro. */}
+                  <Link to={l.to} className={LINK}>
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               );
             }

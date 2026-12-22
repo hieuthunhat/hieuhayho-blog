@@ -1,14 +1,66 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+
+/** Where the reader was on each page they have visited this session, by history entry. */
+const offsets = new Map<string, number>();
+
+/**
+ * Scroll to `top()` now, and again while the page is still settling (home grows once its
+ * intro data arrives, so a target can move or the page be too short at first). Stops after
+ * a second, or as soon as the reader scrolls on their own.
+ */
+function settle(top: () => number | null): () => void {
+  let frame = 0;
+  const until = performance.now() + 1000;
+  const go = () => {
+    const y = top();
+    if (y !== null && Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  };
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    for (const type of ['wheel', 'touchstart', 'keydown'] as const) window.removeEventListener(type, stop);
+  };
+  const tick = () => {
+    go();
+    frame = performance.now() < until ? requestAnimationFrame(tick) : 0;
+  };
+  for (const type of ['wheel', 'touchstart', 'keydown'] as const) window.addEventListener(type, stop, { passive: true });
+  go();
+  frame = requestAnimationFrame(tick);
+  return stop;
+}
 
 export default function RouteArea(): null {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const navigation = useNavigationType();
 
-  // SPA navigation keeps the old scroll offset; home is many screens tall, so
-  // without this /contact opens halfway down. Hash links scroll themselves.
   useEffect(() => {
-    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [pathname, hash]);
+    // The router puts the reader back itself; the browser's own restoring would fight it.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  }, []);
+
+  // Remember where the reader is, for when they come back to this entry with Back.
+  useEffect(() => {
+    const save = () => offsets.set(key, window.scrollY);
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [key]);
+
+  // Before paint, so the new page never shows for a frame at the old offset:
+  // a hash link goes to its section, Back returns to where the reader was, anything else starts at the top.
+  useLayoutEffect(() => {
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      return settle(() => window.scrollY + target.getBoundingClientRect().top);
+    }
+    if (navigation === 'POP' && offsets.has(key)) {
+      const top = offsets.get(key)!;
+      return settle(() => top);
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash, key, navigation]);
 
   useEffect(() => {
     const { dataset } = document.documentElement;
