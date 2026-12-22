@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import WaxSeal from '@/components/blog/wax-seal';
+import NearImage from '@/components/ui/near-image';
 
 /** One project photo pinned beside "work.": its picture, what it shows, and its handwritten label. */
 export type PrintItem = { src: string; alt: string; label: string; carried: boolean };
@@ -35,10 +36,9 @@ export default function WorkPrints({ items, layout }: { items: PrintItem[]; layo
           style={stage ? undefined : { transform: `rotate(${PRINT_TILTS[index % PRINT_TILTS.length]}deg)` }}
         >
           <figure className="relative m-0 rounded-[2px] bg-card p-2 pb-1.5 shadow-[0_1px_2px_rgb(58_36_16/0.14),0_14px_26px_-12px_rgb(58_36_16/0.45)]">
-            <img
+            <NearImage
               src={item.src}
               alt={item.alt}
-              loading="lazy"
               decoding="async"
               onError={() => setFailed((prev) => new Set(prev).add(item.src))}
               className="aspect-[4/3] w-full object-cover"

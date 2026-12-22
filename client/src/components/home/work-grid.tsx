@@ -7,6 +7,7 @@ import type { Project, ProjectKind } from '@/lib/types';
 import SectionTitle from './section-title';
 import NotebookArt from './notebook-art';
 import WaxSeal from '@/components/blog/wax-seal';
+import NearImage from '@/components/ui/near-image';
 import { capFirst } from '@/lib/cap-first';
 
 /** No photo: the project's shape sketched in ink (its admin colours are not used on paper). */
@@ -52,10 +53,9 @@ function ProjectCard({ project: p }: { project: Project }) {
         {p.image ? (
           // The photo is sealed to the card with the same red wax as the About photo and the blog's covers.
           <figure className="relative m-0 mb-3">
-            <img
+            <NearImage
               src={p.image}
               alt={p.name}
-              loading="lazy"
               decoding="async"
               className="aspect-[2/1] w-full border border-ink/80 object-cover p-[3px] outline outline-1 outline-offset-2 outline-ink/30"
             />

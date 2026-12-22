@@ -140,6 +140,14 @@ describe('<WorkGrid />', () => {
     expect(container.querySelector('#work')).toBeNull();
   });
 
+  it('the project photos wait until the section nears the screen: the intro above is not slowed by them', async () => {
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+    vi.mocked(api.projects.list).mockResolvedValue([{ ...workProject, image: '/projects/ppu.jpg' }]);
+    render(<WorkGrid />);
+    expect(await screen.findByRole('img', { name: 'AOV.ai Post Purchase Upsell' })).not.toHaveAttribute('src');
+    vi.unstubAllGlobals();
+  });
+
   it('shows the project image when set, with the project name as alt text', async () => {
     vi.mocked(api.projects.list).mockResolvedValue([
       { ...workProject, image: '/projects/ppu.jpg' },

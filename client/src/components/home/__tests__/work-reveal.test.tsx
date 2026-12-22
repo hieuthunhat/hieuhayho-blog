@@ -188,3 +188,11 @@ it('leaves a print whose picture failed out of the stage, and the carried photo 
   stage.querySelector('li')!.hidden = false;
   expect(stagePrints(stage).carriedIndex).toBe(0);
 });
+
+it('the prints wait until the stage nears the screen', async () => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+  const { container } = render(<WorkReveal />);
+  await waitFor(() => expect(container.querySelectorAll('[data-work-prints] img').length).toBeGreaterThan(0));
+  for (const img of container.querySelectorAll('[data-work-prints] img')) expect(img).not.toHaveAttribute('src');
+  vi.unstubAllGlobals();
+});
