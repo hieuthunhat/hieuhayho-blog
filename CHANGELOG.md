@@ -18,6 +18,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 - Home boot: clicks and keys before the bar reaches 100% do nothing; at 100% two buttons, `Vie` / `Eng` (also `V`/`E`, arrows + Enter), start the boot sound and draw `xin chào` or `hello`.
 - Home greeting panel: a portrait frame (placeholder hatch until `GREETING_PORTRAIT` in `content/default-intro.ts` is set).
+- Fig. 00 in the greeting panel shows a drawn portrait (`client/public/intro/greeting-portrait.svg`) instead of the placeholder hatch.
 - Home notebook journey: from experience on, each chapter's paper ages (white → vellum → ivory → parchment) and gains a procedural Leonardo-style drawing (construction lines, gears, sanguine wash, tempietto, mirror-written Italian notes) that draws in on first view; hidden below 768px, static under reduced motion.
 - Home section titles (highlight projects, personal projects, stack, chapters): uppercase Cormorant display titles with an ink reveal and a sanguine underline; more space and a divider between the two project groups.
 - Home stack chips link to each technology's site.

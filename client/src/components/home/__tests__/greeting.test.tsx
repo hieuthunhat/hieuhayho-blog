@@ -428,13 +428,13 @@ describe('candle intro', () => {
     expect(document.documentElement.dataset.homeIntro).toBeUndefined();
   });
 
-  it('shows a portrait frame with a placeholder until a photo is set', () => {
+  it('shows the drawn portrait in the Fig. 00 frame', () => {
     vi.spyOn(scrollStage, 'useScrollProgress').mockReturnValue(0.1);
     const { container } = render(<Greeting />);
     const frame = container.querySelector<HTMLElement>('[data-greeting-portrait]');
     expect(frame).not.toBeNull();
     expect(frame).toHaveTextContent('Fig. 00 — Portrait');
-    expect(frame!.querySelector('img')).toBeNull();
+    expect(frame!.querySelector('img')).toHaveAttribute('src', '/intro/greeting-portrait.svg');
   });
 
   it('sets the portrait beside the name, as one centred group sized by the panel', () => {
