@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 90 640 800" width="640" height="800" role="img" aria-label="Drawn portrait of Hieu">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- jacket -->
+    <path d="M100 890 C96 760 128 668 236 622 L318 590 L400 640 L486 586 L566 616 C668 652 704 744 700 890 Z"
+          fill="#d9d6d3" stroke="#bdb9b5" stroke-width="3"/>
+    <path d="M118 880 C114 770 146 684 246 640" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <path d="M684 880 C688 770 660 690 576 640" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <path d="M196 700 C178 760 166 820 160 880" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M250 700 C246 740 244 770 246 800" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M222 838 L246 878" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M622 706 C640 760 650 820 652 880" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M598 700 L604 760" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M630 650 C650 680 660 700 664 720" fill="none" stroke="#111" stroke-width="3"/>
+
+    <!-- shirt -->
+    <path d="M300 660 C340 676 460 676 500 650 L528 680 C540 760 542 830 536 890 L292 890 C280 820 284 740 300 660 Z"
+          fill="#141414" stroke="#111" stroke-width="3"/>
+    <g fill="none" stroke="#fff" stroke-width="3.5">
+      <path d="M318 712 C380 708 450 704 512 698"/>
+      <path d="M306 752 C380 746 452 742 520 736"/>
+      <path d="M302 794 C380 788 456 782 524 776"/>
+      <path d="M300 836 C380 830 458 824 528 818"/>
+      <path d="M298 876 C380 870 458 864 530 858"/>
+    </g>
+
+    <!-- neck -->
+    <path d="M344 520 L338 640 C366 664 440 664 470 638 L460 520 Z" fill="#ee9461" stroke="none"/>
+    <path d="M338 610 L338 640" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M470 596 L470 636" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M332 646 C368 672 440 672 476 640" fill="none" stroke="#111" stroke-width="3"/>
+
+    <!-- collar flaps -->
+    <path d="M318 590 L292 646 L356 704 L376 668 Z" fill="#f4f3f1" stroke="#111" stroke-width="3"/>
+    <path d="M486 586 L520 640 L466 690 L452 650 Z" fill="#f4f3f1" stroke="#111" stroke-width="3"/>
+
+    <!-- ear -->
+    <path d="M524 360 C552 336 580 352 578 396 C576 440 554 470 524 468" fill="#ee9461" stroke="#111" stroke-width="3"/>
+    <path d="M540 380 C556 376 562 400 552 428" fill="none" stroke="#111" stroke-width="2.5"/>
+
+    <!-- face -->
+    <path d="M262 290 C250 390 270 488 352 540 C392 564 440 562 476 538 C520 504 534 420 528 290 Z"
+          fill="#ee9461" stroke="#111" stroke-width="3"/>
+
+    <!-- hair -->
+    <path d="M244 352 C232 300 226 252 238 212 C236 186 256 176 268 168 C272 144 296 136 314 140 C326 118 352 116 368 124
+             C384 104 414 106 428 118 C446 104 476 110 486 126 C510 120 532 138 534 160 C556 170 566 198 556 222
+             C566 250 562 300 548 350 L530 346 C534 320 532 300 528 290
+             L516 282 L504 298 L490 280 L476 296 L462 282 L448 298 L432 282 L418 298 L402 282 L386 298 L370 282 L354 298
+             L338 282 L322 298 L306 282 L290 298 L276 284 C270 306 266 330 266 352 Z"
+          fill="#111" stroke="#111" stroke-width="3"/>
+    <g fill="none" stroke="#7a7a7a" stroke-width="2.5">
+      <path d="M290 220 C300 196 322 184 344 186"/>
+      <path d="M368 170 C388 156 414 156 430 166"/>
+      <path d="M452 200 C470 192 490 196 502 210"/>
+      <path d="M318 256 C330 236 352 226 372 228"/>
+      <path d="M410 238 C426 222 448 220 464 228"/>
+      <path d="M262 270 C266 252 276 240 288 236"/>
+    </g>
+
+    <!-- glasses -->
+    <g fill="none" stroke="#111" stroke-width="4.5">
+      <ellipse cx="328" cy="384" rx="54" ry="38" transform="rotate(4 328 384)"/>
+      <ellipse cx="470" cy="388" rx="50" ry="36" transform="rotate(-3 470 388)"/>
+      <path d="M382 382 C394 370 408 370 420 380"/>
+      <path d="M520 382 L566 368"/>
+      <path d="M274 380 L262 376"/>
+    </g>
+    <!-- eyes -->
+    <g stroke="#111" stroke-width="3" fill="#111">
+      <path d="M298 392 L352 392" fill="none"/>
+      <circle cx="344" cy="388" r="4"/>
+      <path d="M446 394 L494 392" fill="none"/>
+      <circle cx="486" cy="389" r="4"/>
+    </g>
+
+    <!-- nose and mouth -->
+    <path d="M402 400 C398 430 392 456 394 472 C398 478 408 478 414 474" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M382 512 L418 510" fill="none" stroke="#111" stroke-width="3"/>
+  </g>
+</svg>
