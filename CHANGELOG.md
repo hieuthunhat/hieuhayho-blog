@@ -46,6 +46,7 @@ User-visible and operator-visible changes. Newest first. Add a line under `[Unre
 
 ### Changed
 
+- About me: the AOV.ai sentence says Hieu worked at Avada Group on AOV.ai (a provider of Shopify apps) from 2025 to 2026 and names his part, instead of claiming he built it.
 - Type: Tangerine (display) and Kalam (reading) replace Geist, Cormorant, Dancing Script and Italianno; all copy is English without Vietnamese diacritics.
 - Period details only: the about card is sealed with red wax; pill tabs, round arrow buttons, chips and rounded photos become ink rules, plain arrows, ink words and ink frames; ratings read `4.9/5`; blog covers carry a wax seal instead of tape.
 - Every sentence, paragraph and label opens with a capital letter (nav, tabs, captions, tags, form labels, footer, whose pages are numbered I–IV).

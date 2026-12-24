@@ -8,7 +8,7 @@ export const defaultIntro: IntroInput = {
   slides: [
     {
       label: 'about me',
-      body: 'I’m Nguyen Trong Hieu, a software engineer in Ha Noi. I started writing code at 17 and have kept at it ever since.\n\nSince 2025 I’ve built AOV.ai at Avada Group — Shopify apps that ~5,500 stores run on, rated 4.9/5. I take features end to end: flows and schema first, then Koa and React, then the support tickets after launch.',
+      body: 'I’m Nguyen Trong Hieu, a software engineer in Ha Noi. I started writing code at 17 and have kept at it ever since.\n\nFrom 2025 to 2026 I worked at Avada Group on AOV.ai, a provider of Shopify apps used by about 5,500 stores and rated 4.9/5. My part was providing flows and data schema, Koa and React code, and support after launch.',
       // Portrait of the owner — photo supplied by the owner (2026-12-18).
       image: '/intro/portrait.jpg',
     },
